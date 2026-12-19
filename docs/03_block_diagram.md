@@ -59,6 +59,7 @@ Each study in `studies/` runs one experiment through these blocks and writes its
 | `sim_bumper` | array, bumper, calib, doa, eval | `reports/bumper` |
 | `sim_partcal` | array, partcal, tdm, doa, bounds, eval | `reports/partcal` |
 | `timing` | doa | `reports/runtime` |
-| `real_extract` | frontend | `data/cache` (snapshot file) |
-| `real_calibration`, `real_evaluate`, `real_receiver_mismatch`, `real_two_objects` | real, calib, doa, eval | `reports/real` |
+| `real_fetch` | (downloads the recordings) | the data folder, outside the repository |
+| `real_extract` | frontend | `data/cache/frontend`, `data/export/mimo_snapshots.mat` |
+| `real_calibration` (tuning days), `real_receiver_mismatch`, `real_evaluate` (test days, once; two-object cases and demo pairs) | real, calib, doa, eval | `reports/real` |
 | `figures` | report | `reports/figures`, `assets` |

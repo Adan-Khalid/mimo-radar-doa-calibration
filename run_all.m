@@ -169,7 +169,8 @@ end
 function steps = step_list(ctx)
 % One row per step: name, modes, inputs (paths hashed for resuming), outputs, readiness.
 always = @(~) deal(true, '');
-src = @(varargin) [{'src/+mimo/+util', 'src/+mimo/+array', 'configs/arrays.json'}, varargin];
+src = @(varargin) [{'src/+mimo/+util', 'src/+mimo/+array', 'configs/arrays.json', ...
+    'studies/private'}, varargin];
 steps = struct('name', {}, 'modes', {}, 'inputs', {}, 'outputs', {}, 'ready', {}, 'run', {});
 steps(end + 1) = make_step('design', {'quick', 'full'}, ...
     {'design', 'configs/radar.json', 'configs/arrays.json', 'configs/bumper.json'}, ...
@@ -210,8 +211,9 @@ for i = 1:size(simParts, 1)
             @(c) feval(study, c.mode, c.outRoot, parts{j})); %#ok<AGROW>
     end
 end
+% The real-data studies also depend on the snapshot file, so a new extraction reruns them.
 realSrc = src('src/+mimo/+real', 'src/+mimo/+calib', 'src/+mimo/+doa', 'src/+mimo/+eval', ...
-    'configs/real.json');
+    'configs/real.json', 'configs/frozen_choices.json', 'data/export/mimo_snapshots.mat');
 steps(end + 1) = make_step('real_fetch', {'full'}, {'configs/recordings.json', ...
     'studies/real_fetch.m'}, @(~) {}, @fetch_ready, @(c) real_fetch(c.mode, c.outRoot, 'all'));
 steps(end + 1) = make_step('real_extract', {'full'}, src('src/+mimo/+frontend', ...

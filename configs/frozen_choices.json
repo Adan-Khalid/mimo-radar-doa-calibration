@@ -1,0 +1,24 @@
+{
+  "_about": "Calibration and estimator choices for the recordings. They were fixed on the tuning days before the test days were scored, and they stay fixed: the studies read them and never choose them again (docs/01_theory.md, section 1.16).",
+  "chain": {
+    "name": "gains_structured",
+    "tdm": false,
+    "tdm_sign": 1,
+    "angle_scale": 1.0
+  },
+  "_chain_note": "Transmit kron receive gains, no correction of the motion phase, no angle scale (a chain of mimo.real.chain_candidates). Only the gain values are fitted: studies/real_calibration.m fits them to all tuning-day pilots and stores them with a SHA-256 in reports/real/frozen_chain.json, which scores the test days once.",
+  "array": "uw_2x4",
+  "pilot_rule": {
+    "text": "label matched, SNR >= 15 dB",
+    "min_snr_db": 15
+  },
+  "_pilot_rule_note": "A pilot is a detection matched to its label (every row of the snapshot file) with an SNR of at least 15 dB.",
+  "estimators": {
+    "music_L": 6,
+    "esprit_L": 6,
+    "sbl_noise": "learned"
+  },
+  "_estimators_note": "Subarray length 6 of 8 for MUSIC and ESPRIT; SBL learns the noise power. The same settings as the simulation studies.",
+  "selection": "leave one tuning recording out, angle FFT, lowest pooled median absolute error; a more complex chain is chosen only if it beats every simpler one by more than 0.02 deg",
+  "selection_margin_deg": 0.02
+}
