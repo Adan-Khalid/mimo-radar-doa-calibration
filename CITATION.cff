@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "MIMO radar direction finding and calibration"
+type: software
+authors:
+  - family-names: Khalid
+    given-names: Adan
+    affiliation: "NUST College of Electrical and Mechanical Engineering"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/Adan-Khalid/mimo-radar-doa-calibration"
+keywords:
+  - radar
+  - MIMO radar
+  - direction of arrival
+  - virtual array
+  - array calibration
+  - mutual coupling
+  - radome
+  - automotive radar
+  - Cramer-Rao bound
+  - signal processing
+  - MATLAB
+references:
+  - type: dataset
+    title: "Raw ADC Data of 77GHz MMWave radar for Automotive Object Detection"
+    authors:
+      - family-names: Gao
+      - family-names: Luo
+      - family-names: Xing
+      - family-names: Roy
+      - family-names: Liu
+    publisher:
+      name: IEEE DataPort
+    year: 2022
+    doi: 10.21227/xm40-jx59
+    license: CC-BY-4.0
