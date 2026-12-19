@@ -31,5 +31,5 @@ Base MATLAB only (no toolbox). The code is one package, `src/+mimo`, with one su
 | OS-CFAR threshold factor | `integral`, `fzero`, `gammainc`, `gammaincinv`, Beta density from `gammaln` |
 | order statistics, quantiles | `sort`; quantiles by linear interpolation between order statistics |
 | bootstrap intervals | resampling with `randi` |
-| run times | `timeit` |
+| run times | `tic` and `toc` around each call, after one warm-up call; median and 90th percentile over the repeats |
 | animations | frames written with `imwrite` as an animated GIF |
