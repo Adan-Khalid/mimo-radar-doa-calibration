@@ -264,14 +264,13 @@ end
 end
 
 function [ok, why] = data_ready(~)
+% The recordings are either the downloaded archive (unpacked one recording at a time) or
+% folders unpacked by hand (read in place).
 ok = false;
 why = '';
 try
-    folder = mimo.frontend.data_root();
-    ok = isfolder(folder);
-    if ~ok
-        why = 'the data root is not a folder (see data/README.md)';
-    end
+    mimo.frontend.recording_source();
+    ok = true;
 catch err
     why = ['no recordings: ', err.message];
 end

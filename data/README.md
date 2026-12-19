@@ -33,14 +33,14 @@ mimo.util.sha256_file('data/export/mimo_snapshots.mat')   % compare with the rel
 run_all('full', 'fetch', true)
 ```
 
-The fetch step (`studies/real_fetch.m`) downloads `Automotive.zip` (15,798,165,115 bytes, from the Google Drive link in the dataset repository's README, https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection) into the data root, checks its size, and unpacks only the radar frames and the labels (about 26 GB unpacked with the camera images, which are not used). An interrupted download continues, and a finished one is not repeated. The data root is `fullfile(tempdir, 'radar_data')` unless one of these sets it:
+The fetch step (`studies/real_fetch.m`) downloads `Automotive.zip` (15,798,165,115 bytes, from the Google Drive link in the dataset repository's README, https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection) into the data root and checks its size. An interrupted download continues, and a finished one is not repeated. Nothing is unpacked up front: the front end unpacks one recording at a time (its radar frames and labels; the camera images are not used), processes it and deletes it again, so the disk holds the archive and at most one recording. The data root is `fullfile(tempdir, 'radar_data')` unless one of these sets it:
 
 - `run_all('full', 'dataRoot', 'D:/data/uw-raw-adc')`;
 - the environment variable `MIMO_DATA_ROOT`;
 - `configs/paths.local.json` (not in git): `{"data_root": "D:/data/uw-raw-adc"}`;
 - `data_root` in `configs/recordings.json`.
 
-A copy downloaded by hand works too: unpack it anywhere and point the data root at it. Each recording is a folder such as `2019_04_30_mlms000/` with `radar_raw_frame/` and `text_labels/`.
+A copy unpacked by hand works too: point the data root at the folder that holds the recording folders (such as `2019_04_30_mlms000/` with `radar_raw_frame/` and `text_labels/`); they are then read in place and never changed.
 
 The front end (range and Doppler FFTs, OS-CFAR, label matching) then runs over every recording and writes one cache file per recording to `data/cache/frontend/`, so an interrupted run continues with the next recording. It merges them into `data/export/mimo_snapshots.mat`.
 
@@ -48,4 +48,4 @@ The recordings are read in place; the code never changes them.
 
 ## Long runs in MATLAB Online
 
-`run_all` keeps a copy of every finished step's small outputs (tables, markers, the snapshot caches) in `/MATLAB Drive/mimo_ckpt/`. A new session with a fresh copy of the code continues from there, so a run that outlives a session loses at most the step in progress. The zipped results (`quick_results.zip`, `full_results.zip`) are copied there too. Large files (the recordings, the archive) stay in `tempdir`.
+`run_all` keeps a copy of every finished step's small outputs (tables, markers, the snapshot caches) in `/MATLAB Drive/mimo_ckpt/`. A new session with a fresh copy of the code continues from there, so a run that outlives a session loses at most the step in progress. The zipped results (`quick_results.zip`, `full_results.zip`) are copied there too. Large files (the archive and the recording being processed) stay in `tempdir`.
