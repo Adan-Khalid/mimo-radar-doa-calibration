@@ -1,0 +1,23 @@
+{
+  "_about": "Chirp settings of the recordings, from config.py in the dataset's repository (https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection). Values not in config.py say where they come from.",
+  "start_frequency_hz": 77000000000.0,
+  "slope_hz_per_s": 21000000000000.0,
+  "adc_samples": 128,
+  "sample_rate_hz": 4000000.0,
+  "complex_samples": true,
+  "chirp_duration_s": 6e-05,
+  "loops": 255,
+  "frame_period_s": 0.03333333,
+  "n_tx": 2,
+  "n_rx": 4,
+  "rx_spacing_wavelengths": 0.5,
+  "_rx_spacing_note": "not in config.py: the dataset's mimo.png shows RX spacing d and TX spacing 4d; d = half a wavelength is assumed (TI board layout). The antenna order and angle sign were checked against the labels; the spacing itself was not measured.",
+  "frame_shape": [
+    128,
+    255,
+    4,
+    2
+  ],
+  "_frame_shape_note": "stored order of one frame (variable adcData): samples x chirp loops x RX x TX",
+  "speed_of_light_m_per_s": 299792458.0
+}

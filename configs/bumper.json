@@ -1,0 +1,84 @@
+{
+  "_about": "Bumper models for the simulation. Layers from the outside of the car inwards; permittivity eps' (1 - j tan d). Values with a source are in docs/RESEARCH_LOG.md (section on bumper materials); values marked assumed have no published value and are swept.",
+  "bumpers": {
+    "default": {
+      "description": "Painted polypropylene bumper: clear coat, metallic base coat, plastic.",
+      "layers": [
+        {
+          "name": "clear coat",
+          "eps_real": 3.5,
+          "loss_tangent": 0.0,
+          "thickness_um": 30,
+          "_note": "25 to 30 um, eps about 3.5; loss assumed zero"
+        },
+        {
+          "name": "base coat (aluminium flakes)",
+          "eps_real": 43.0,
+          "loss_tangent": 0.0,
+          "thickness_um": 15,
+          "_note": "10 to 25 um, eps 37 to 49, low loss"
+        },
+        {
+          "name": "polypropylene",
+          "eps_real": 2.47,
+          "loss_tangent": 0.003,
+          "thickness_um": 2900,
+          "_note": "eps 2.23 to 3.25, tan d 0.0005 to 0.011; 2.8 to 2.92 mm"
+        }
+      ],
+      "distance_m": 0.011,
+      "_distance_note": "10 to 12 mm",
+      "tilt_deg": 0.0,
+      "_tilt_note": "no published value: swept",
+      "curvature_radius_m": null,
+      "_curvature_note": "null means flat; no published value: swept",
+      "face_reflection": -0.6,
+      "_face_note": "array face reflection coefficient: assumed, swept",
+      "round_trips": 2,
+      "freq_hz": 77000000000.0,
+      "pol": "TE",
+      "_pol_note": "vertical polarisation, wave in the horizontal plane (assumed)"
+    },
+    "unpainted": {
+      "description": "Plastic only (for the transmission figure).",
+      "layers": [
+        {
+          "name": "polypropylene",
+          "eps_real": 2.47,
+          "loss_tangent": 0.003,
+          "thickness_um": 2900
+        }
+      ],
+      "distance_m": 0.011,
+      "tilt_deg": 0.0,
+      "curvature_radius_m": null,
+      "face_reflection": -0.6,
+      "round_trips": 2,
+      "freq_hz": 77000000000.0,
+      "pol": "TE"
+    }
+  },
+  "sweeps": {
+    "tilt_deg": [
+      0,
+      5,
+      10,
+      15
+    ],
+    "curvature_radius_m": [
+      null,
+      0.5,
+      0.2
+    ],
+    "face_reflection": [
+      -0.3,
+      -0.6,
+      -0.9
+    ],
+    "plastic_eps_real": [
+      2.23,
+      2.47,
+      3.25
+    ]
+  }
+}

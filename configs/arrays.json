@@ -1,0 +1,100 @@
+{
+  "_about": "Transmitter and receiver positions in units of half a wavelength, columns [x, z] (horizontal, vertical). The virtual array is every TX + RX sum, transmitter-major: k = t * n_rx + r. Transmitters fire in the order listed.",
+  "uw_2x4": {
+    "description": "The 2 TX x 4 RX layout of the University of Washington recordings: the dataset's TX1 and TX2 four receiver spacings apart on one horizontal line (dataset README and its mimo.png). Which two of the board's three transmitters these are is not documented; this line matches the board's TX1 and TX3 (an inference, checked on the tuning days).",
+    "tx": [
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "rx": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ]
+  },
+  "uw_2x4_alt": {
+    "description": "Alternative geometry for the recordings if the dataset's TX2 were the board's TX2: second transmitter two receiver spacings across and one spacing up.",
+    "tx": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "rx": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ]
+  },
+  "awr1843_3x4": {
+    "description": "TI AWR1843BOOST antennas (user's guide SPRUIM4B, section 2.7, figure 10): receivers half a wavelength apart, TX1 and TX3 two wavelengths apart in the same row, TX2 one wavelength from TX1 and raised by half a wavelength. Firing order TX1, TX2, TX3.",
+    "tx": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "rx": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ]
+  }
+}

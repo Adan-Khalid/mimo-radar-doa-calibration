@@ -1,0 +1,47 @@
+{
+  "_about": "The problem this project solves, as numbers. design_calculations.m reads this file with configs/radar.json, configs/arrays.json and configs/bumper.json, and derives the design table (reports/design/design_table.csv). Targets are design choices for this study, not measured results.",
+  "problem": "Find the azimuth of road users with a 77 GHz TDM-MIMO radar (2 TX x 4 RX, 8 virtual antennas on one line), separate two road users closer than the angle FFT can, and keep the angle error small when the channels are not identical, the target moves during the transmit cycle, and a painted bumper sits in front of the antennas.",
+  "radar_config": "configs/radar.json",
+  "layouts": {
+    "recordings": "uw_2x4",
+    "board": "awr1843_3x4"
+  },
+  "scenario": {
+    "range_m": [1.0, 27.0],
+    "azimuth_deg": [-50, 50],
+    "radial_speed_mps": [-24, 24],
+    "snapshots_per_detection": 1,
+    "example_angles_deg": [0, 40],
+    "detection_snr_db": 20
+  },
+  "targets": {
+    "angle_std_deg": 1.0,
+    "separation_deg": 10,
+    "calibrated_angle_std_deg": 0.5,
+    "pilots": 8
+  },
+  "bumper": {
+    "config": "configs/bumper.json",
+    "model": "default",
+    "plastic_layer": 3,
+    "ripple_angles_deg": [30, 60],
+    "samples_per_ripple": 2,
+    "measured_case": {
+      "_source": "one pass through a polypropylene sheet, the published measured case in docs/RESEARCH_LOG.md",
+      "thickness_mm": 2.92,
+      "eps_real": 2.47,
+      "freq_hz": 76.5e9
+    }
+  },
+  "statistics": {
+    "confidence": 0.95,
+    "rmse_relative_halfwidth": 0.10,
+    "probability_halfwidth": 0.06
+  },
+  "cfar": {
+    "pfa": 1e-4,
+    "guard_cells": [2, 2],
+    "training_cells": [8, 4],
+    "rank_fraction": 0.75
+  }
+}
