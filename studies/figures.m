@@ -821,6 +821,8 @@ R = report_table(ctx, 'real/receiver_mismatch.csv');
 ax = new_axes(tl, S);
 groups = {'tuning', 'Tuning days', S.blue, 'o', -0.1
     'test, refitted', 'Test days (refitted)', S.orange, '^', 0.1};
+% The quick run has only the tuning-day row.
+groups = groups(ismember(groups(:, 1), R.data), :);
 h = row_dots(ax, R, groups, arrayfun(@(k) sprintf('d_rx%d', k), 1:4, 'UniformOutput', false));
 yline(ax, 0, 'Color', S.muted, 'LineWidth', 0.6, 'HandleVisibility', 'off');
 set(ax, 'XTick', 1:4, 'XTickLabel', {'RX1', 'RX2', 'RX3', 'RX4'}, 'XLim', [0.5, 4.5], ...
@@ -835,6 +837,7 @@ cols = {'jump', 'Measured'; 'jump_rx_removed', 'RX phases removed'
 groups = {'tuning', 'Tuning days', S.blue, 'o', -0.12
     'test, receivers from tuning days', 'Test days, RX phases from tuning days', S.orange, ...
     '^', 0.12};
+groups = groups(ismember(groups(:, 1), R.data), :);
 h = row_dots(ax, R, groups, cols(:, 1).');
 yline(ax, 0, 'Color', S.muted, 'LineWidth', 0.6, 'HandleVisibility', 'off');
 set(ax, 'XTick', 1:size(cols, 1), 'XTickLabel', cols(:, 2), ...
@@ -903,6 +906,16 @@ if height(sweep) == 0
     error('figures:demo', 'no sweep pairs in demo_pairs.csv');
 end
 shown = {'fft', 'esprit', 'sbl'};
+% Pairs drawn per separation; a quick run may draw fewer at some separations.
+nPairs = unique(W.pairs);
+pairText = sprintf('%d per separation', max(nPairs));
+if numel(nPairs) > 1
+    pairText = sprintf('%d to %d per separation', min(nPairs), max(nPairs));
+end
+dayText = 'tuning-day';
+if ctx.full
+    dayText = 'test-day';
+end
 frames = cell(1, height(sweep));
 for i = 1:height(sweep)
     pair = sweep(i, :);
@@ -925,12 +938,11 @@ for i = 1:height(sweep)
             'MarkerFaceColor', st.color, 'MarkerSize', 3.5, 'LineWidth', 1.6, ...
             'DisplayName', st.short);
     end
-    n = unique(W.pairs);
     xline(ax, sep, '-', 'Color', S.text, 'LineWidth', 0.9, 'HandleVisibility', 'off');
     set(ax, 'XLim', [1, 21], 'YLim', [-0.02, 1.02]);
     xlab(ax, S, 'Separation (deg)');
-    ylab(ax, S, sprintf('Share of %d pairs separated', n));
-    ttl(ax, S, sprintf('All test-day pairs (%d per separation)', n));
+    ylab(ax, S, 'Share of pairs separated');
+    ttl(ax, S, sprintf('All %s pairs (%s)', dayText, pairText));
     leg_in(ax, S, h, 'southeast');
     frames{i} = fullfile(ctx.figDir, sprintf('demo_frame_%02d.png', i));
     mimo.report.save_exact(fig, frames{i}, widthPx, heightPx);

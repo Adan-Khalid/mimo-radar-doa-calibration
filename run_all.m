@@ -201,7 +201,7 @@ simParts = {
     'sim_partcal', {'bounds', 'offset', 'snr', 'speed', 'wraps'}, src('src/+mimo/+partcal', ...
     'src/+mimo/+tdm', 'src/+mimo/+doa', 'src/+mimo/+bounds', 'src/+mimo/+signal', ...
     'src/+mimo/+eval', 'configs/studies/partcal.json')
-    'timing', {'all'}, src('src/+mimo/+doa', 'src/+mimo/+signal', ...
+    'timing', {'all'}, src('src/+mimo/+doa', 'src/+mimo/+signal', 'src/+mimo/+eval', ...
     'configs/studies/estimators.json', 'studies/private/sim_estimators_opts.m')
     };
 for i = 1:size(simParts, 1)
@@ -220,8 +220,8 @@ for i = 1:size(simParts, 1)
 end
 % The real-data studies also depend on the snapshot file, so a new extraction reruns them.
 realSrc = [src('src/+mimo/+real', 'src/+mimo/+calib', 'src/+mimo/+doa', 'src/+mimo/+eval', ...
-    'configs/real.json', 'configs/frozen_choices.json', 'data/export/mimo_snapshots.mat'), ...
-    realHelpers];
+    'src/+mimo/+frontend', 'configs/radar.json', 'configs/real.json', ...
+    'configs/frozen_choices.json', 'data/export/mimo_snapshots.mat'), realHelpers];
 steps(end + 1) = make_step('real_fetch', {'full'}, {'configs/recordings.json', ...
     'studies/real_fetch.m'}, @(~) {}, @fetch_ready, @(c) real_fetch(c.mode, c.outRoot, 'all'));
 steps(end + 1) = make_step('real_extract', {'full'}, [src('src/+mimo/+frontend', ...
@@ -336,8 +336,11 @@ if strcmp(c.mode, 'quick')
 else
     folders = {'reports', 'assets'};
 end
-problems = mimo.report.check_outputs(folders, c.root, 'exclude', ...
-    {'reports/logs/', 'reports/state/', 'reports/quick/'});
+exclude = {'reports/logs/', 'reports/state/'};
+if strcmp(c.mode, 'full')
+    exclude{end + 1} = 'reports/quick/';
+end
+problems = mimo.report.check_outputs(folders, c.root, 'exclude', exclude);
 file = fullfile(c.root, 'reports', 'logs', ['check_outputs_', c.mode, '.csv']);
 if isempty(problems)
     problems = cell2table({'all files', 'none'}, 'VariableNames', {'file', 'problem'});
@@ -489,7 +492,22 @@ else
     parts = [strcat('reports/', {d.name}), {'assets', 'data/export'}];
     parts = parts(cellfun(@(p) isfolder(fullfile(root, p)), parts));
 end
-zip(out, parts, root);
+try
+    zip(out, parts, root);
+catch err
+    % Without MATLAB's zip (for example no Java), fall back to the system's tar.
+    if ~isunix
+        rethrow(err);
+    end
+    name = [mode, '_results.tar.gz'];
+    out = fullfile(root, name);
+    [status, msg] = system(sprintf('cd ''%s'' && env -u LD_LIBRARY_PATH tar -czf ''%s'' %s', ...
+        root, name, strjoin(parts, ' ')));
+    if status ~= 0
+        error('run_all:pack', 'could not pack the results (zip: %s; tar: %s)', ...
+            err.message, strtrim(msg));
+    end
+end
 fprintf('packed %s\n', name);
 if ~isempty(ckpt)
     if ~isfolder(ckpt)

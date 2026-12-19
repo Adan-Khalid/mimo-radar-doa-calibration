@@ -15,7 +15,7 @@ files = files(~[files.isdir]);
 for i = 1:numel(files)
     src = fullfile(files(i).folder, files(i).name);
     rel = src(numel(folder) + 2:end);
-    if endsWith(rel, '.part') || (~contains(rel, {'/', '\'}) && endsWith(rel, '.zip'))
+    if endsWith(rel, '.part') || (~contains(rel, {'/', '\'}) && endsWith(rel, {'.zip', '.tar.gz'}))
         continue
     end
     dst = fullfile(root, rel);

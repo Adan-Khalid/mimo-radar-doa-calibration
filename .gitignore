@@ -19,6 +19,8 @@ reports/state/
 reports/quick/
 /quick_results.zip
 /full_results.zip
+/quick_results.tar.gz
+/full_results.tar.gz
 
 # OS
 Thumbs.db

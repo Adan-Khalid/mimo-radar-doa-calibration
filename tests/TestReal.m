@@ -34,14 +34,16 @@ classdef TestReal < matlab.unittest.TestCase
 
         function circular_line_fit_recovers_slope_and_intercept(tc)
             rs = RandStream('mrg32k3a', 'Seed', 1);
-            v = 16 * rand(rs, 1, 400) - 8;
+            % Speeds over +-20 m/s wind the motion phase about 1.4 turns, so with no slope
+            % the phases spread and the resultant is about |sin(4.27) / 4.27| = 0.21.
+            v = 40 * rand(rs, 1, 400) - 20;
             slope = 427 / 2000;
             psi = angle(exp(1j * (0.7 + slope * v + 0.05 * randn(rs, 1, 400))));
             fit = mimo.real.circular_line_fit(psi, v);
             tc.verifyEqual(fit.slope, slope, 'AbsTol', 0.002);
             tc.verifyEqual(fit.intercept, 0.7, 'AbsTol', 0.02);
             tc.verifyGreaterThan(fit.resultant, 0.99);
-            tc.verifyLessThan(fit.resultantAtZeroSlope, 0.5);
+            tc.verifyLessThan(fit.resultantAtZeroSlope, 0.4);
             fit = mimo.real.circular_line_fit(psi, v, 'slopes', [0, slope]);
             tc.verifyEqual(fit.slope, slope);
         end
