@@ -1,0 +1,19 @@
+{
+  "_about": "TDM motion-phase study. One target, one snapshot from the range-Doppler cell, angle FFT on the whole virtual array.",
+  "seed": 2026,
+  "freq_hz": 77000000000.0,
+  "chirp_s": 6e-05,
+  "doppler_bins": 255,
+  "layouts": [
+    "uw_2x4",
+    "awr1843_3x4"
+  ],
+  "speeds_mps": {
+    "start": 0.0,
+    "stop": 24.0,
+    "step": 1.0
+  },
+  "angle_range_deg": 40,
+  "snr_db": 20,
+  "trials": 150
+}

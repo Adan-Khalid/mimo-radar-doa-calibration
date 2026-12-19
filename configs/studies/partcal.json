@@ -1,0 +1,49 @@
+{
+  "_about": "Partly calibrated virtual array study. One snapshot from the range-Doppler cell, targets at zero elevation, an unknown phase on every transmitter block after the first. Forward-backward averaging in RARE and ESPRIT inside blocks: on for 2 transmitters, and for 3 only in the speed and wraps parts (motion phases grow linearly with the block index).",
+  "seed": 2026,
+  "layouts": [
+    "uw_2x4",
+    "awr1843_3x4"
+  ],
+  "angle_range_deg": 40,
+  "two_targets": {
+    "separation_deg": 10,
+    "centre_range_deg": 30
+  },
+  "block_m": 3,
+  "esprit_L": 6,
+  "offset": {
+    "offsets_deg": {
+      "start": 0,
+      "stop": 180,
+      "step": 15
+    },
+    "snr_db": 20,
+    "trials": 300
+  },
+  "snr": {
+    "snr_db": {
+      "start": 0,
+      "stop": 30,
+      "step": 5
+    },
+    "trials": 300
+  },
+  "speed": {
+    "freq_hz": 77000000000.0,
+    "chirp_s": 6e-05,
+    "doppler_bins": 255,
+    "speeds_mps": {
+      "start": 0.0,
+      "stop": 24.0,
+      "step": 2.0
+    },
+    "snr_db": 20,
+    "trials": 200
+  },
+  "wraps": {
+    "base_speed_mps": 2.0,
+    "snr_db": 20,
+    "trials": 400
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "_about": "Imperfection and pilot calibration study. Recordings layout (2 TX x 4 RX, 8 virtual antennas on one line), one snapshot per target. Effect of each imperfection alone, no calibration (reports/sim/imperfections.csv). Pilot calibration (reports/sim/calibration_*.csv). Every trial draws a new array.",
+  "seed": 2026,
+  "layout": "uw_2x4",
+  "imperfection": {
+    "methods": [
+      "fft",
+      "music",
+      "esprit",
+      "iaa",
+      "sbl"
+    ],
+    "sources": {
+      "separation_deg": 20,
+      "centre_range_deg": 30
+    },
+    "snr_db": 20,
+    "trials": 100,
+    "gain_phase": {
+      "phase_deg_std": [
+        0,
+        5,
+        10,
+        20,
+        30
+      ]
+    },
+    "coupling": {
+      "level_db": [
+        -40,
+        -30,
+        -20,
+        -15,
+        -10
+      ]
+    },
+    "position": {
+      "std": [
+        0,
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ]
+    }
+  },
+  "calibration": {
+    "errors": {
+      "gain_db_std": 1.0,
+      "phase_deg_std": 20,
+      "coupling_db": [
+        -20,
+        -26
+      ]
+    },
+    "coupling_band_rx": 2,
+    "pilot_range_deg": 60,
+    "test_range_deg": 50,
+    "test_targets": 20,
+    "test_snr_db": 20,
+    "methods": [
+      "none",
+      "gain",
+      "gain_structured",
+      "coupling_structured",
+      "global"
+    ],
+    "vs_pilots": {
+      "snr_db": 30,
+      "pilots": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        12,
+        20
+      ]
+    },
+    "vs_snr": {
+      "pilots": 8,
+      "snr_db": [
+        10,
+        20,
+        30,
+        40
+      ]
+    },
+    "trials": 100
+  }
+}

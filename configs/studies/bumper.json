@@ -1,0 +1,59 @@
+{
+  "_about": "Bumper study. Bumper models: configs/bumper.json. Recordings layout; the bumper acts on the transmit and the receive path (two way). Angle-dependent calibration: responses measured at P calibration angles spread evenly over +-60 deg; scored on test angles on a grid offset by half a step, leaving out any that coincide with a calibration angle (held-out angles only). Rule: a learned model is kept only if it beats the best interpolation baseline (table).",
+  "seed": 2026,
+  "layout": "uw_2x4",
+  "sector_deg": 60,
+  "error_step_deg": 0.5,
+  "calibration": {
+    "cases": [
+      {
+        "name": "tilt_5",
+        "tilt_deg": 5
+      },
+      {
+        "name": "tilt_10",
+        "tilt_deg": 10
+      },
+      {
+        "name": "curved_0.2m",
+        "curvature_radius_m": 0.2
+      }
+    ],
+    "methods": [
+      "none",
+      "boresight",
+      "global",
+      "table",
+      "fourier",
+      "fourier_loo",
+      "global+gp"
+    ],
+    "calibration_angles": [
+      9,
+      17,
+      25,
+      33,
+      41,
+      61,
+      81,
+      121
+    ],
+    "calibration_snr_db": 40,
+    "test_step_deg": 0.5,
+    "test_range_deg": 55,
+    "test_snr_db": 30,
+    "snr_sweep": {
+      "calibration_angles": 61,
+      "calibration_snr_db": [
+        20,
+        30,
+        40,
+        50
+      ]
+    },
+    "estimators": {
+      "calibration_angles": 61,
+      "test_step_deg": 1.0
+    }
+  }
+}
