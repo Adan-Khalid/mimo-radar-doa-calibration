@@ -1,0 +1,5 @@
+# Keep LF line endings in the repository and in every checkout, so that regenerated
+# reports compare byte for byte on every platform.
+* text=auto eol=lf
+*.png binary
+*.gif binary

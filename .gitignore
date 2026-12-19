@@ -1,0 +1,21 @@
+# Recordings and caches stay outside git (data/README.md).
+data/raw/
+data/cache/
+data/export/
+configs/paths.local.json
+
+# MATLAB editor and build files
+*.asv
+*.autosave
+*.mex*
+slprj/
+codegen/
+resources/project/
+
+# Run state of run_all (reports/logs keeps the logs themselves)
+reports/state/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
