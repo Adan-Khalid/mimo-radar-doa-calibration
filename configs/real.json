@@ -1,0 +1,46 @@
+{
+  "_about": "Rules for turning the recordings into one snapshot per labelled road user (docs/01_theory.md, sections 1.1 and 1.16), used by mimo.frontend.extract_sequence and the studies on recordings.",
+  "_data_root_note": "The recordings come from mimo.frontend.recording_source: the archive named in configs/recordings.json, if it lies with its expected size in the data root (mimo.frontend.data_root('base', true): the environment variable MIMO_DATA_ROOT, else data_root in configs/paths.local.json, kept out of git, else data_root in configs/recordings.json, where empty means fullfile(tempdir, 'radar_data')), unpacked one recording at a time and deleted after use; else the recording folders that mimo.frontend.data_root finds there (or in its one subfolder that holds them), read in place. See data/README.md.",
+  "splits": {
+    "tuning": ["2019-04-09", "2019-04-30"],
+    "test": ["2019-05-09", "2019-05-29"]
+  },
+  "_splits_note": "Split by recording day. Every calibration choice is made on the tuning days; the test days are scored once, with the chain frozen on the tuning days.",
+  "frame_step": {
+    "tuning": 3,
+    "test": 1
+  },
+  "_frame_step_note": "The front end runs on the first frame file of a recording and then on every frame_step-th file: every third file on the tuning days (about 300 frames per recording), every file on the test days (898 frames per recording).",
+  "test_score_frame_divisor": 3,
+  "_test_score_note": "The test-day scores use only the rows whose frame number is divisible by this (every third frame), fixed before the test days were scored.",
+  "label_speed": {
+    "half_window": 5,
+    "max_ground_speed_mps": 20.0
+  },
+  "_label_speed_note": "Labelled speeds: straight-line fits of px, py and range against time over frames k - 5 to k + 5 (at least 10 of these 11 frames, identifier not doubled in the frame); a fitted ground speed above 20 m/s is a label jump and is dropped.",
+  "label_limits": {
+    "max_range_margin_m": 1.0,
+    "max_abs_azimuth_deg": 50.0
+  },
+  "_label_limits_note": "An object gives a row when its labelled range is from min_range_m of configs/frontend.json to 1 m short of the largest range, and its labelled azimuth is within +-50 degrees (about the antenna's 6 dB beamwidth).",
+  "moving_threshold_mps": 0.5,
+  "_moving_note": "An object is moving when its fitted ground speed is at least this.",
+  "moving_point_mps": 0.3,
+  "_moving_point_note": "A point, or an object's labelled radial speed, counts as moving from this speed; for an object moving radially the strongest moving point in its gate is used.",
+  "speed_tolerance_mps": 0.5,
+  "_speed_tolerance_note": "speed_matched: the point's speed is within this of the labelled radial speed, after folding by twice the largest unambiguous speed.",
+  "gates": {
+    "classes": [0, 80, 1, 2, 3, 5, 7],
+    "metres": [1.5, 1.5, 1.5, 2.5, 2.0, 4.0, 4.0],
+    "default": 2.0
+  },
+  "_gates_note": "Matching gate (radius in metres around the labelled position) by class code: 0 pedestrian, 80 cyclist, 1 undocumented, 2 car, 3 motorbike, 5 bus, 7 truck; other classes use default.",
+  "match_tolerance": {
+    "snr_db": 1e-05,
+    "speed_mps": 1e-06,
+    "azimuth_deg": 1e-05
+  },
+  "_match_tolerance_note": "The point chosen by the matching rule is found again among the frame's points by its SNR, speed and azimuth within these tolerances; the row is kept only when exactly one point fits.",
+  "cache_dir": "data/cache/frontend",
+  "export_file": "data/export/mimo_snapshots.mat"
+}
