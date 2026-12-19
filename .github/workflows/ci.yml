@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    name: MATLAB tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026a
+          cache: true
+      - name: Run the tests (tests tagged Slow are left out; tests that need the recordings skip themselves)
+        uses: matlab-actions/run-command@v3
+        with:
+          command: addpath("src"); suite = matlab.unittest.TestSuite.fromFolder("tests"); suite = suite.selectIf(~matlab.unittest.selectors.HasTag("Slow")); results = run(suite); disp(table(results)); assertSuccess(results);
+
+  style:
+    name: MISS_HIT style and lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up the MISS_HIT tools
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install MISS_HIT
+        run: pip install miss_hit==0.9.44
+      - name: Style
+        run: mh_style src tests studies design run_all.m
+      - name: Lint
+        run: mh_lint src tests studies design run_all.m
+      - name: Metrics
+        run: mh_metric --ci src tests studies design run_all.m
