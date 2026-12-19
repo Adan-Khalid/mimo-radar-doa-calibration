@@ -169,7 +169,7 @@ end
 function steps = step_list(ctx)
 % One row per step: name, modes, inputs (paths hashed for resuming), outputs, readiness.
 always = @(~) deal(true, '');
-src = @(varargin) [{'src/+mimo/+util', 'src/+mimo/+array'}, varargin];
+src = @(varargin) [{'src/+mimo/+util', 'src/+mimo/+array', 'configs/arrays.json'}, varargin];
 steps = struct('name', {}, 'modes', {}, 'inputs', {}, 'outputs', {}, 'ready', {}, 'run', {});
 steps(end + 1) = make_step('design', {'quick', 'full'}, ...
     {'design', 'configs/radar.json', 'configs/arrays.json', 'configs/bumper.json'}, ...
