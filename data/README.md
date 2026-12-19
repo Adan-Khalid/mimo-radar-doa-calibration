@@ -29,15 +29,23 @@ mimo.util.sha256_file('data/export/mimo_snapshots.mat')   % compare with the rel
 
 ### B. From the recordings
 
-1. Download `Automotive.zip` (about 16 GB, about 26 GB unpacked) from the Google Drive link in the dataset repository's README: https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection
-2. Unpack it anywhere. Each recording is a folder such as `2019_04_30_mlms000/` with `radar_raw_frame/` and `text_labels/`.
-3. Tell the code where it is, in `configs/paths.local.json` (not in git):
+```matlab
+run_all('full', 'fetch', true)
+```
 
-   ```json
-   {"data_root": "D:/data/uw-raw-adc"}
-   ```
+The fetch step (`studies/real_fetch.m`) downloads `Automotive.zip` (15,798,165,115 bytes, from the Google Drive link in the dataset repository's README, https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection) into the data root, checks its size, and unpacks only the radar frames and the labels (about 26 GB unpacked with the camera images, which are not used). An interrupted download continues, and a finished one is not repeated. The data root is `fullfile(tempdir, 'radar_data')` unless one of these sets it:
 
-   or set the environment variable `MIMO_DATA_ROOT`.
-4. Run `run_all('full')`. Its first real-data step runs the front end (range and Doppler FFTs, OS-CFAR, label matching) over every recording and writes one cache file per recording to `data/cache/frontend/`, so an interrupted run continues with the next recording. It then merges them into `data/export/mimo_snapshots.mat`.
+- `run_all('full', 'dataRoot', 'D:/data/uw-raw-adc')`;
+- the environment variable `MIMO_DATA_ROOT`;
+- `configs/paths.local.json` (not in git): `{"data_root": "D:/data/uw-raw-adc"}`;
+- `data_root` in `configs/recordings.json`.
+
+A copy downloaded by hand works too: unpack it anywhere and point the data root at it. Each recording is a folder such as `2019_04_30_mlms000/` with `radar_raw_frame/` and `text_labels/`.
+
+The front end (range and Doppler FFTs, OS-CFAR, label matching) then runs over every recording and writes one cache file per recording to `data/cache/frontend/`, so an interrupted run continues with the next recording. It merges them into `data/export/mimo_snapshots.mat`.
 
 The recordings are read in place; the code never changes them.
+
+## Long runs in MATLAB Online
+
+`run_all` keeps a copy of every finished step's small outputs (tables, markers, the snapshot caches) in `/MATLAB Drive/mimo_ckpt/`. A new session with a fresh copy of the code continues from there, so a run that outlives a session loses at most the step in progress. The zipped results (`quick_results.zip`, `full_results.zip`) are copied there too. Large files (the recordings, the archive) stay in `tempdir`.

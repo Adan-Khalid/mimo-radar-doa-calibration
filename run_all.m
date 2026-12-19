@@ -7,26 +7,72 @@ function run_all(mode, opts)
 %   into quick_results.zip.
 %
 %   run_all('full') runs everything with the trial counts of configs/studies/*.json:
-%   the front end over the recordings (when the data root is set, see data/README.md),
+%   the front end over the recordings (when they are unpacked, see data/README.md),
 %   every study, the run times, the test-day scoring (once) and the figures, into
-%   reports/ and assets/.
+%   reports/ and assets/, packed into full_results.zip.
 %
 %   Each step is resumable. A step writes its outputs and then a marker
 %   (reports/state/<mode>/<step>.json) with a hash of its inputs: the code and configs it
 %   depends on and the mode. A later run skips a step whose marker matches, so an
-%   interrupted run continues where it stopped. run_all(mode, 'force', {'step', ...})
-%   reruns the named steps. reports/logs/progress.csv gets one row per step with its
-%   status and duration; reports/logs/run_<mode>.txt keeps the printed log.
+%   interrupted run continues where it stopped. reports/logs/progress.csv gets one row
+%   per step with its status and duration; reports/logs/run_<mode>.txt keeps the log.
 %
-%   Base MATLAB only. Uses two computation threads.
+%   Options (name-value):
+%     'force'        cell of step names to run again
+%     'stopOnError'  stop at the first failed step (default false: run the others)
+%     'fetch'        true lets the full run download and unpack the recordings
+%                    (studies/real_fetch.m, about 16 GB); default false
+%     'dataRoot'     folder for the recordings (default: configs/recordings.json, which
+%                    means fullfile(tempdir, 'radar_data'))
+%     'checkpoint'   folder that keeps a copy of every finished step's small outputs,
+%                    so a new session with a fresh copy of the code continues from there.
+%                    'auto' (default) uses /MATLAB Drive/mimo_ckpt in MATLAB Online and
+%                    none elsewhere; '' turns it off. The zipped results go there too.
+%     'threads'      computation threads (default: all in MATLAB Online, 2 elsewhere)
+%     'workers'      background threads for independent sweep points and recordings
+%                    (default: the number of threads in MATLAB Online, 1 elsewhere)
+%   Base MATLAB only.
 arguments
     mode {mustBeMember(mode, {'quick', 'full'})} = 'quick'
     opts.force cell = {}
     opts.stopOnError (1, 1) logical = false
+    opts.fetch (1, 1) logical = false
+    opts.dataRoot (1, :) char = ''
+    opts.checkpoint (1, :) char = 'auto'
+    opts.threads (1, 1) double = NaN
+    opts.workers (1, 1) double = NaN
 end
 root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root, 'src'), fullfile(root, 'studies'), fullfile(root, 'design'));
-maxNumCompThreads(2);
+isOnline = mimo.util.online();
+threads = opts.threads;
+if isnan(threads)
+    threads = maxNumCompThreads;
+    if ~isOnline
+        threads = min(threads, 2);
+    end
+end
+workers = opts.workers;
+if isnan(workers)
+    workers = 1;
+    if isOnline
+        workers = threads;
+    end
+end
+ckpt = opts.checkpoint;
+if strcmp(ckpt, 'auto')
+    ckpt = '';
+    if isOnline
+        ckpt = fullfile('/MATLAB Drive', 'mimo_ckpt');
+    end
+end
+if ~isempty(opts.dataRoot)
+    setenv('MIMO_DATA_ROOT', opts.dataRoot);
+end
+previousThreads = maxNumCompThreads(threads);
+setappdata(0, 'mimo_workers', workers);
+setappdata(0, 'mimo_checkpoint', ckpt);
+restorer = onCleanup(@() reset_session(previousThreads));
 
 if strcmp(mode, 'quick')
     outRoot = fullfile(root, 'reports', 'quick');
@@ -37,22 +83,33 @@ logDir = fullfile(root, 'reports', 'logs');
 stateDir = fullfile(root, 'reports', 'state', mode);
 make_folder(logDir);
 make_folder(stateDir);
+restored = mimo.util.checkpoint_restore(ckpt);
 logFile = fullfile(logDir, sprintf('run_%s.txt', mode));
 diary('off');
-if isfile(logFile)
-    delete(logFile);
-end
 diary(logFile);
-cleaner = onCleanup(@() finish_log(logFile, root));
+cleaner = onCleanup(@() finish_log(logFile, root, ckpt));
 
-ctx = struct('root', root, 'mode', mode, 'outRoot', outRoot);
+ctx = struct('root', root, 'mode', mode, 'outRoot', outRoot, 'fetch', opts.fetch, ...
+    'checkpoint', ckpt);
 steps = step_list(ctx);
-fprintf('run_all(''%s''), %s, %d steps\n', mode, ...
-    char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), numel(steps));
+fprintf(['\nrun_all(''%s''), %s, %d steps, %d threads, %d workers, checkpoint %s, ', ...
+    '%d files restored\n'], mode, char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), ...
+    numel(steps), threads, workers, on_off(ckpt), restored);
 failed = {};
 for i = 1:numel(steps)
     st = steps(i);
     if ~any(strcmp(st.modes, mode))
+        continue
+    end
+    inputHash = hash_inputs(root, st.inputs, mode);
+    markerRel = ['reports/state/', mode, '/', regexprep(st.name, '[^\w]', '_'), '.json'];
+    marker = fullfile(root, markerRel);
+    outputs = st.outputs(ctx);
+    % A step with no outputs in the repository (the download) checks its own state.
+    if ~isempty(outputs) && ~any(strcmp(opts.force, st.name)) && ...
+            is_done(marker, inputHash) && outputs_exist(root, outputs)
+        fprintf('[%2d] %-34s up to date\n', i, st.name);
+        log_progress(logDir, mode, st.name, 'up to date', 0, '');
         continue
     end
     [ready, why] = st.ready(ctx);
@@ -61,33 +118,31 @@ for i = 1:numel(steps)
         log_progress(logDir, mode, st.name, 'not run', 0, why);
         continue
     end
-    inputHash = hash_inputs(root, st.inputs, mode);
-    marker = fullfile(stateDir, [regexprep(st.name, '[^\w]', '_'), '.json']);
-    if ~any(strcmp(opts.force, st.name)) && is_done(marker, inputHash) && ...
-            outputs_exist(root, st.outputs(ctx))
-        fprintf('[%2d] %-34s up to date\n', i, st.name);
-        log_progress(logDir, mode, st.name, 'up to date', 0, '');
-        continue
-    end
     fprintf('[%2d] %-34s running ...\n', i, st.name);
     t0 = tic;
     try
         st.run(ctx);
-        missing = missing_outputs(root, st.outputs(ctx));
+        outputs = st.outputs(ctx);
+        missing = missing_outputs(root, outputs);
         if ~isempty(missing)
             error('run_all:missingOutput', 'step wrote no %s', strjoin(missing, ', '));
         end
         seconds = toc(t0);
-        mimo.report.write_json(struct('step', st.name, 'mode', mode, 'input_hash', inputHash, ...
-            'seconds', round(seconds, 1), 'finished', ...
-            char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'))), marker);
+        if ~isempty(outputs)
+            mimo.report.write_json(struct('step', st.name, 'mode', mode, ...
+                'input_hash', inputHash, 'seconds', round(seconds, 1), 'finished', ...
+                char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'))), marker);
+        end
         fprintf('[%2d] %-34s done in %s\n', i, st.name, duration_text(seconds));
         log_progress(logDir, mode, st.name, 'done', seconds, '');
+        mimo.util.checkpoint([outputs(:).', {markerRel, 'reports/logs/progress.csv', ...
+            ['reports/logs/run_', mode, '.txt']}]);
     catch err
         seconds = toc(t0);
         note = error_text(err, root);
         fprintf(2, '[%2d] %-34s FAILED after %s: %s\n', i, st.name, duration_text(seconds), note);
         log_progress(logDir, mode, st.name, 'failed', seconds, note);
+        mimo.util.checkpoint({'reports/logs/progress.csv'});
         failed{end + 1} = st.name; %#ok<AGROW>
         if opts.stopOnError
             break
@@ -101,15 +156,14 @@ else
         strjoin(failed, ', '));
 end
 diary('off');
-finish_log(logFile, root);
+finish_log(logFile, root, ckpt);
 problems = mimo.report.check_outputs({'reports/logs'}, root);
 if ~isempty(problems)
     disp(problems);
     fprintf(2, 'the logs need a look before they are published (see above)\n');
 end
-if strcmp(mode, 'quick')
-    pack_quick(root);
-end
+mimo.util.checkpoint({'reports/logs/progress.csv', ['reports/logs/run_', mode, '.txt']});
+pack_results(root, mode, ckpt);
 end
 
 function steps = step_list(ctx)
@@ -158,6 +212,8 @@ for i = 1:size(simParts, 1)
 end
 realSrc = src('src/+mimo/+real', 'src/+mimo/+calib', 'src/+mimo/+doa', 'src/+mimo/+eval', ...
     'configs/real.json');
+steps(end + 1) = make_step('real_fetch', {'full'}, {'configs/recordings.json', ...
+    'studies/real_fetch.m'}, @(~) {}, @fetch_ready, @(c) real_fetch(c.mode, c.outRoot, 'all'));
 steps(end + 1) = make_step('real_extract', {'full'}, src('src/+mimo/+frontend', ...
     'configs/radar.json', 'configs/frontend.json', 'configs/real.json', ...
     'studies/real_extract.m'), ...
@@ -177,7 +233,7 @@ steps(end + 1) = make_step('real_evaluate', {'quick', 'full'}, ...
     @test_ready, @(c) real_evaluate(c.mode, c.outRoot, 'all'));
 steps(end + 1) = make_step('figures', {'quick', 'full'}, {'src/+mimo/+report', ...
     'src/+mimo/+array', 'configs/arrays.json', 'configs/studies/estimators.json', ...
-    'studies/figures.m', 'reports'}, @(c) {fullfile(rel_out(c), 'figures', 'figures.csv')}, ...
+    'studies/figures.m', rel_out(ctx)}, @(c) {fullfile(rel_out(c), 'figures', 'figures.csv')}, ...
     always, @(c) figures(c.mode, c.outRoot));
 steps(end + 1) = make_step('check_outputs', {'quick', 'full'}, {'reports', 'assets'}, ...
     @(c) {fullfile('reports', 'logs', ['check_outputs_', c.mode, '.csv'])}, always, @run_checks);
@@ -199,6 +255,14 @@ files = cellfun(@(f) strrep(strrep(f, [c.root, filesep], ''), '\', '/'), files, 
     'UniformOutput', false);
 end
 
+function [ok, why] = fetch_ready(c)
+ok = c.fetch;
+why = '';
+if ~ok
+    why = 'downloading the recordings was not asked for (run_all(''full'', ''fetch'', true))';
+end
+end
+
 function [ok, why] = data_ready(~)
 ok = false;
 why = '';
@@ -209,7 +273,7 @@ try
         why = 'the data root is not a folder (see data/README.md)';
     end
 catch err
-    why = ['no data root: ', err.message];
+    why = ['no recordings: ', err.message];
 end
 end
 
@@ -228,7 +292,9 @@ if ok && ~isfile(fullfile(c.outRoot, 'real', 'frozen_chain.json'))
     ok = false;
     why = 'the frozen chain is not there (real_calibration first)';
 end
-if ok && strcmp(c.mode, 'full') && isfile(fullfile(c.root, 'reports', 'real', 'test_scored.json'))
+scored = fullfile('reports', 'real', 'test_scored.json');
+if ok && strcmp(c.mode, 'full') && (isfile(fullfile(c.root, scored)) || ...
+        (~isempty(c.checkpoint) && isfile(fullfile(c.checkpoint, scored))))
     ok = false;
     why = 'the test days are already scored (reports/real/test_scored.json); they are scored once';
 end
@@ -294,7 +360,8 @@ for i = 1:numel(inputs)
     for j = 1:numel(names)
         rel = strrep(strrep(names{j}, [root, filesep], ''), '\', '/');
         if startsWith(rel, {'reports/state/', 'reports/logs/', 'assets/'}) || ...
-                contains(rel, '/figures/')
+                contains(rel, '/figures/') || ...
+                (strcmp(mode, 'full') && startsWith(rel, 'reports/quick/'))
             continue
         end
         parts{end + 1} = [rel, '=', mimo.util.sha256_file(names{j})]; %#ok<AGROW>
@@ -368,15 +435,29 @@ if ~isfolder(p)
 end
 end
 
-function finish_log(logFile, root)
-% Stop the log and replace the repository folder with <repo> in it.
+function finish_log(logFile, root, ckpt)
+% Stop the log and replace session folders in it: the repository with <repo>, the
+% checkpoint folder with <checkpoint>, the recordings folder with <data>, tempdir with
+% <tempdir>.
 diary('off');
 if ~isfile(logFile)
     return
 end
 txt = fileread(logFile);
-txt = strrep(txt, root, '<repo>');
-txt = strrep(txt, strrep(root, '\', '/'), '<repo>');
+pairs = {root, '<repo>'};
+if ~isempty(ckpt)
+    pairs(end + 1, :) = {ckpt, '<checkpoint>'};
+end
+try
+    pairs(end + 1, :) = {mimo.frontend.data_root('base', true), '<data>'};
+catch
+    % no data root configured: nothing to replace
+end
+pairs(end + 1, :) = {regexprep(tempdir, '[\\/]+$', ''), '<tempdir>'};
+for i = 1:size(pairs, 1)
+    txt = strrep(txt, pairs{i, 1}, pairs{i, 2});
+    txt = strrep(txt, strrep(pairs{i, 1}, '\', '/'), pairs{i, 2});
+end
 fid = fopen(logFile, 'w', 'n', 'UTF-8');
 if fid >= 0
     fprintf(fid, '%s', txt);
@@ -384,12 +465,45 @@ if fid >= 0
 end
 end
 
-function pack_quick(root)
-% Zip the quick results and the logs for download from MATLAB Online.
-out = fullfile(root, 'quick_results.zip');
+function pack_results(root, mode, ckpt)
+% Zip the results for download from MATLAB Online, and copy the zip to the checkpoint.
+name = [mode, '_results.zip'];
+out = fullfile(root, name);
 if isfile(out)
     delete(out);
 end
-zip(out, {'reports/quick', 'reports/logs'}, root);
-fprintf('packed quick_results.zip\n');
+if strcmp(mode, 'quick')
+    parts = {'reports/quick', 'reports/logs'};
+else
+    d = dir(fullfile(root, 'reports'));
+    d = d([d.isdir] & ~ismember({d.name}, {'.', '..', 'quick', 'state'}));
+    parts = [strcat('reports/', {d.name}), {'assets', 'data/export'}];
+    parts = parts(cellfun(@(p) isfolder(fullfile(root, p)), parts));
+end
+zip(out, parts, root);
+fprintf('packed %s\n', name);
+if ~isempty(ckpt)
+    if ~isfolder(ckpt)
+        mkdir(ckpt);
+    end
+    copyfile(out, fullfile(ckpt, [name, '.part']), 'f');
+    movefile(fullfile(ckpt, [name, '.part']), fullfile(ckpt, name), 'f');
+    fprintf('copied %s to the checkpoint folder\n', name);
+end
+end
+
+function s = on_off(folder)
+s = 'off';
+if ~isempty(folder)
+    s = 'on';
+end
+end
+
+function reset_session(previousThreads)
+maxNumCompThreads(previousThreads);
+for key = {'mimo_workers', 'mimo_checkpoint'}
+    if isappdata(0, key{1})
+        rmappdata(0, key{1});
+    end
+end
 end
