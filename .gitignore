@@ -15,6 +15,11 @@ resources/project/
 # Run state of run_all (reports/logs keeps the logs themselves)
 reports/state/
 
+# The quick run is a smoke test, and the result zips are only for download
+reports/quick/
+/quick_results.zip
+/full_results.zip
+
 # OS
 Thumbs.db
 desktop.ini
