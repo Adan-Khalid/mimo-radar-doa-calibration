@@ -23,7 +23,8 @@ archive = fullfile(base, cfg.file);
 note = '';
 if isfile(archive)
     d = dir(archive);
-    if d.bytes == cfg.bytes
+    bad = mimo.frontend.archive_problem(archive);
+    if d.bytes == cfg.bytes && isempty(bad)
         [prefix, names, frames] = archive_listing(archive, d.bytes, d.datenum);
         src = struct('kind', 'zip', 'names', {names}, 'frames', frames, ...
             'root', fullfile(base, regexprep(prefix, '/$', '')), 'base', base, ...
@@ -31,6 +32,9 @@ if isfile(archive)
         return
     end
     note = sprintf(' (%s has %d bytes, not the expected %d)', archive, d.bytes, cfg.bytes);
+    if ~isempty(bad)
+        note = sprintf(' (%s is not the archive: %s)', archive, bad);
+    end
 end
 try
     root = mimo.frontend.data_root();

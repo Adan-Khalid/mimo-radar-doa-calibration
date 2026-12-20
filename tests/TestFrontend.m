@@ -447,6 +447,25 @@ classdef TestFrontend < matlab.unittest.TestCase
             tc.verifyEqual(infoM.rowsPerRecording, 3);
         end
 
+        function archive_check_spots_a_quota_page(tc)
+            folder = tc.temp_folder();
+            tc.verifyEmpty(mimo.frontend.archive_problem(fullfile(folder, 'none.zip')));
+            write_bytes(fullfile(folder, 'empty.zip'), uint8([]));
+            tc.verifyEmpty(mimo.frontend.archive_problem(fullfile(folder, 'empty.zip')));
+            write_bytes(fullfile(folder, 'good.zip'), uint8([80, 75, 3, 4, 20, 0]));
+            tc.verifyEmpty(mimo.frontend.archive_problem(fullfile(folder, 'good.zip')));
+            write_bytes(fullfile(folder, 'quota.zip'), uint8(['<!DOCTYPE html><html><head>', ...
+                '<title>Google Drive - Quota exceeded</title></head></html>']));
+            tc.verifySubstring(mimo.frontend.archive_problem(fullfile(folder, 'quota.zip')), ...
+                'quota exceeded');
+            write_bytes(fullfile(folder, 'page.zip'), uint8('<html><title>Sign in</title>'));
+            tc.verifySubstring(mimo.frontend.archive_problem(fullfile(folder, 'page.zip')), ...
+                'page title: Sign in');
+            write_bytes(fullfile(folder, 'other.zip'), uint8([1, 2, 3, 4]));
+            tc.verifySubstring(mimo.frontend.archive_problem(fullfile(folder, 'other.zip')), ...
+                'does not start like a zip archive');
+        end
+
     end
 
     methods (Test, TestTags = {'Slow'})
@@ -561,4 +580,10 @@ end
 
 function save_cache_file(file, rows, X, info) %#ok<INUSD>
     save(file, 'rows', 'X', 'info', '-v7');
+end
+
+function write_bytes(file, bytes)
+    fid = fopen(file, 'w');
+    fwrite(fid, bytes, 'uint8');
+    fclose(fid);
 end

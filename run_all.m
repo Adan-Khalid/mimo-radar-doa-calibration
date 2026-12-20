@@ -282,7 +282,7 @@ try
     mimo.frontend.recording_source();
     ok = true;
 catch err
-    why = ['no recordings: ', err.message];
+    why = err.message;
 end
 end
 
