@@ -4,7 +4,10 @@ function h = sha256_bytes(bytes)
 %   temporary file and hashes it with the system tool (mimo.util.sha256_system).
 if usejava('jvm')
     md = java.security.MessageDigest.getInstance('SHA-256');
-    md.update(typecast(uint8(bytes(:)), 'int8'));
+    % Java refuses an empty array as the byte[] argument; no bytes means no update.
+    if ~isempty(bytes)
+        md.update(typecast(uint8(bytes(:)), 'int8'));
+    end
     d = typecast(md.digest(), 'uint8');
     h = lower(reshape(dec2hex(d, 2).', 1, []));
     return
