@@ -230,8 +230,8 @@ end
 linkaxes(axs, 'y');
 ylim(axs(1), [-0.02, 1.02]);
 ylab(axs(1), S, 'Probability of resolution');
-text(axs(1), beamwidth + 0.3, 0.04, 'beamwidth 2/M', 'Color', S.tick, 'FontSize', 7.5, ...
-    'Interpreter', 'none');
+text(axs(1), beamwidth - 0.3, 0.04, 'beamwidth 2/M', 'Color', S.tick, 'FontSize', 7.5, ...
+    'Interpreter', 'none', 'HorizontalAlignment', 'right');
 leg_in(axs(1), S, hFirst, 'northwest');
 note = save_one(fig, ctx, name);
 end
@@ -1221,7 +1221,9 @@ end
 
 function nice_log(axs, axisName)
 % Ticks at 1, 2 and 5 times powers of ten on a log axis, labelled as plain numbers; only
-% the powers of ten when that would give more than seven ticks.
+% the powers of ten when that would give more than seven ticks. The limits are first widened
+% so that no marker sits on the frame (pad_log).
+pad_log(axs, axisName);
 for ax = axs(:).'
     lim = ax.([axisName, 'Lim']);
     k = floor(log10(lim(1))):ceil(log10(lim(2)));
@@ -1234,6 +1236,44 @@ for ax = axs(:).'
         ax.([axisName, 'Tick']) = t;
         ax.([axisName, 'TickLabel']) = num_labels(t);
     end
+end
+end
+
+function pad_log(axs, axisName)
+% Widen log limits to the plotted data (lines, bands, error bars, hidden ones included) plus
+% 5 % of its span in decades at each end, so markers at the extremes are not cut by the
+% frame. Limits that are already wider stay.
+v = [];
+for ax = axs(:).'
+    for h = allchild(ax).'
+        if ~isprop(h, [axisName, 'Data'])
+            continue
+        end
+        base = double(h.([axisName, 'Data']));
+        d = base(:).';
+        if isprop(h, [axisName, 'NegativeDelta'])
+            neg = double(h.([axisName, 'NegativeDelta']));
+            pos = double(h.([axisName, 'PositiveDelta']));
+            if numel(neg) == numel(base)
+                d = [d, base(:).' - neg(:).']; %#ok<AGROW>
+            end
+            if numel(pos) == numel(base)
+                d = [d, base(:).' + pos(:).']; %#ok<AGROW>
+            end
+        end
+        v = [v, d]; %#ok<AGROW>
+    end
+end
+v = v(isfinite(v) & v > 0);
+if isempty(v)
+    return
+end
+lo = log10(min(v));
+hi = log10(max(v));
+pad = max(0.05 * (hi - lo), 0.02);
+for ax = axs(:).'
+    lim = ax.([axisName, 'Lim']);
+    ax.([axisName, 'Lim']) = [min(lim(1), 10^(lo - pad)), max(lim(2), 10^(hi + pad))];
 end
 end
 

@@ -316,6 +316,9 @@ classdef TestFrontend < matlab.unittest.TestCase
                 'mimo:frontend:badFrame');
             other = 1; %#ok<NASGU>
             save(fullfile(folder, 'other.mat'), 'other');
+            % load warns about the missing variable before read_frame raises its own error.
+            tc.applyFixture(matlab.unittest.fixtures.SuppressedWarningsFixture( ...
+                'MATLAB:load:variableNotFound'));
             tc.verifyError(@() mimo.frontend.read_frame(fullfile(folder, 'other.mat')), ...
                 'mimo:frontend:badFrame');
             tc.verifyError(@() mimo.frontend.read_frame(fullfile(folder, 'none.mat')), ...
