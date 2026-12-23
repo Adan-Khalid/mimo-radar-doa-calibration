@@ -14,7 +14,7 @@ jobs:
       - name: Set up MATLAB
         uses: matlab-actions/setup-matlab@v3
         with:
-          release: R2026a
+          release: R2026b
           cache: true
       - name: Run the tests (synthetic data only; the test tagged Slow is left out)
         uses: matlab-actions/run-command@v3
