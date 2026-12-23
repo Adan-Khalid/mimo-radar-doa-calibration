@@ -26,6 +26,8 @@ Array for the estimator studies: 8-element half-wavelength line (the virtual arr
 
 ## Recordings, tuning days
 
+The recordings evaluation is not part of this version and follows in an update. The rows below stay as they were written before any recording was processed, so that update cannot be tuned after the fact.
+
 Days 2019-04-09 and 2019-04-30, 12 recordings, every third frame. Choices only; intervals resample whole recordings. The settings and criteria below were fixed before the recordings run; the results are filled in from `reports/real/` after it.
 
 | ID | What | Settings | Output | Result | Decision |

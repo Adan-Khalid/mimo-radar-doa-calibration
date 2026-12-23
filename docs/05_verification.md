@@ -1,6 +1,6 @@
 # 5. Verification
 
-Before any number is used to compare methods, each block is checked against a case whose answer is known. This page has two parts: known-truth simulation (below), and the recordings, which follow once they have been processed. Every number quoted here comes from a table in `reports/`; the design values come from `reports/design/design_table.csv` (step 2).
+Before any number is used to compare methods, each block is checked against a case whose answer is known. This page has two parts: known-truth simulation (below), and the recordings, which are not in this version and follow in an update. Every number quoted here comes from a table in `reports/`; the design values come from `reports/design/design_table.csv` (step 2).
 
 ## 5.1 Unit tests against known truth
 
@@ -65,4 +65,4 @@ Some study outputs have an exact answer and serve as checks of the whole study c
 
 ## 5.6 Recordings
 
-To follow after the recordings run: the transmitter-geometry and motion-phase checks on the tuning days (RD1, RD2), the receiver-mismatch check with its criteria fixed in advance (RD5), and the checks that the frozen chain and the front-end settings are the ones scored (`reports/real/test_scored.json`).
+Not in this version; it follows in an update: the transmitter-geometry and motion-phase checks on the tuning days (RD1, RD2), the receiver-mismatch check with its criteria fixed in advance (RD5), and the checks that the frozen chain and the front-end settings are the ones scored (`reports/real/test_scored.json`).

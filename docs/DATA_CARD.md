@@ -1,6 +1,6 @@
 # Data card
 
-This repo uses two kinds of data: simulated array snapshots (generated here, no download) and, for the real-data part, the University of Washington raw ADC recordings of a TI AWR1843 radar. No raw recordings or extracted snapshots go into git. `reports/real/` holds derived results only (recording names, frame numbers, label angles and a few example spectra), which CC BY 4.0 allows with attribution.
+This repo uses two kinds of data: simulated array snapshots (generated here, no download) and, for the real-data part, the University of Washington raw ADC recordings of a TI AWR1843 radar. This version reports the simulation only; the recordings evaluation follows in an update, with the settings described here. No raw recordings or extracted snapshots go into git. `reports/real/` holds derived results only (recording names, frame numbers, label angles and a few example spectra), which CC BY 4.0 allows with attribution.
 
 ## 1. Simulated snapshots
 
@@ -49,7 +49,7 @@ Citations requested by the authors:
 - **Input:** for every radar detection, the 8 complex values of the virtual array at the detected range-Doppler cell (one snapshot per detection), plus the detection's range, speed, SNR and the CFAR noise estimate. They come from the front end in `src/+mimo/+frontend`, which uses the final settings of my FMCW processing chain ([fmcw-radar-pipeline](https://github.com/Adan-Khalid/fmcw-radar-pipeline)): Hann windows, OS-CFAR at 1e-4, no static removal, no TDM correction (`configs/frontend.json`).
 - **Matching to labels:** the same rules as my FMCW processing chain (class gates, strongest moving point per labelled object), so angle errors here are comparable with that chain's own numbers.
 - **Split (same as my FMCW processing chain, by recording day):** tuning days 2019-04-09 and 2019-04-30 (12 recordings) for every calibration estimate and every choice; test days 2019-05-09 and 2019-05-29 (10 recordings) scored once, with the frozen chain, on every third frame. Recordings without a matched detection are listed in `reports/real/test_scored.json`. Intervals come from resampling whole recordings, because frames of one recording are not independent.
-- **Caches:** one file per recording in `data/cache/frontend/` and the merged snapshot file `data/export/mimo_snapshots.mat` (both git-ignored; the merged file is attached to the release with its SHA-256).
+- **Caches:** one file per recording in `data/cache/frontend/` and the merged snapshot file `data/export/mimo_snapshots.mat` (both git-ignored; the merged file is to be published with the recordings evaluation, with its SHA-256).
 
 ### Known limits
 

@@ -108,7 +108,7 @@ Stated plainly with every result: this is simulation of a simplified model, not 
 ## D14. Recordings: front end, split and frozen chain
 
 - **Front end in this repo** (`src/+mimo/+frontend`, `configs/frontend.json`): the final settings of my FMCW processing chain (Hann windows, OS-CFAR at `1e-4` on the sum over 8 channels, peak grouping, class gates, strongest moving point per labelled object, no static removal, no motion-phase correction). Tests run it on synthetic frames with known targets (`tests/TestFrontend.m`).
-- **One recording at a time:** the archive is downloaded once; each recording's frames and labels are unpacked, processed and deleted, and one cache file per recording lets an interrupted run continue. The merged snapshot file (`data/export/mimo_snapshots.mat`) is attached to the release with its SHA-256 (D16).
+- **One recording at a time:** the archive is downloaded once; each recording's frames and labels are unpacked, processed and deleted, and one cache file per recording lets an interrupted run continue. The merged snapshot file (`data/export/mimo_snapshots.mat`) is to be published with the recordings evaluation, with its SHA-256 (D16).
 - **Split by recording day:** tuning days 2019-04-09 and 2019-04-30 for every calibration estimate and every choice; test days 2019-05-09 and 2019-05-29, scored once with the frozen chain on every third frame (frame number divisible by 3). Recordings with no matched detection on the scored frames are listed in `reports/real/test_scored.json`.
 - **Frozen chain:** transmit kron receive gains, no motion-phase correction, no angle scale, pilots = label-matched detections with an SNR of at least 15 dB (`configs/frozen_choices.json`). These choices were fixed on the tuning days before the test days were scored and are not chosen again. `studies/real_calibration.m` fits only the gain values to all tuning-day pilots, reruns the leave-one-recording-out comparison of the candidate chains for the record (RD3), and states whether the selection rule (lowest pooled median error; a more complex chain must beat every simpler one by more than 0.02 deg) still picks the frozen chain. If it does not, the frozen chain stays and the difference is reported.
 - **Scoring once:** `studies/real_evaluate.m` checks the hash of the frozen chain and of the front-end settings, scores the test days, and writes `reports/real/test_scored.json`, which stops any second scoring.
@@ -121,7 +121,7 @@ Detections almost always hold one object per range-Doppler cell. Two-object case
 
 ## D16. Public file of derived snapshots
 
-The label-matched snapshot file written by the front end (a `.mat` file, small next to the archive) is published as a release asset with its SHA-256, so the results on the recordings can be checked without the 15.8 GB archive. The dataset's CC BY 4.0 licence allows sharing adapted material with attribution (`docs/DATA_CARD.md`).
+The label-matched snapshot file written by the front end (a `.mat` file, small next to the archive) is to be published with the recordings evaluation, with its SHA-256, so the results on the recordings can be checked without the 15.8 GB archive. The first version reports the simulation only and publishes no data file. The dataset's CC BY 4.0 licence allows sharing adapted material with attribution (`docs/DATA_CARD.md`).
 
 ## D17. The TDM virtual array as a partly calibrated array
 
@@ -143,7 +143,7 @@ Reading for a TDM-MIMO radar: calibrate the hardware offset once with pilots, us
 
 ## D18. Chosen estimator and calibration, by situation
 
-Rows that rest on simulation are filled in from the committed tables. Rows for the recordings are filled in after the test days are scored (E1).
+Rows that rest on simulation are filled in from the committed tables. Rows for the recordings are filled in after the test days are scored (E1), in the update that adds the recordings evaluation.
 
 | Situation | Choice | Evidence | Runner-up and why not |
 | --- | --- | --- | --- |

@@ -251,7 +251,7 @@ The dataset documents say nothing about compensation; the files are described as
 
 ### 5.4 Labels
 
-From the RAMP-CNN paper (read through a summary tool) and the authors' answers in dataset issues #11 and #12: labels come from a camera detector with monocular depth, manually corrected; no accuracy figure is given; errors likely grow with distance; no speed ground truth. The angle FFT's median error against these labels is 1.25 degrees on the tuning days in this repository (`reports/real/tuning_selection.csv`); the labels' own error is part of that and cannot be separated from the radar's.
+From the RAMP-CNN paper (abstract and summary; the full text was not read) and the authors' answers in dataset issues #11 and #12: labels come from a camera detector with monocular depth, manually corrected; no accuracy figure is given; errors likely grow with distance; no speed ground truth. Any angle error measured against these labels therefore contains the labels' own error, which cannot be separated from the radar's. The tuning-day errors against the labels are reported with the recordings evaluation, which is not in this version.
 
 ## 6. Similar public repositories (light survey, 12 repos)
 

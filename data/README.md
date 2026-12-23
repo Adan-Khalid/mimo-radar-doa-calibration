@@ -11,21 +11,17 @@ run_all('quick')   % a few minutes: tests, every study with few trials, figures
 run_all('full')    % the published trial counts
 ```
 
-## Real recordings (optional)
+## Real recordings (optional, not evaluated in this version)
+
+This version reports simulation results only. The code for the recordings is included: the front end, the calibration against labels, the receiver-mismatch check and the one-time scoring of the test days, with their settings fixed in advance (`configs/frozen_choices.json`, `docs/EXPERIMENTS.md`). Their results will follow in an update.
 
 The real-data part uses the University of Washington recordings "Raw ADC Data of 77GHz MMWave radar for Automotive Object Detection" (IEEE DataPort, doi 10.21227/xm40-jx59, CC BY 4.0). Source, licence, size and citation: `docs/DATA_CARD.md`.
 
 There are two ways in.
 
-### A. From the snapshot file (no recordings needed)
+### A. From the snapshot file
 
-The front end turns the recordings into one 8-channel snapshot per label-matched object. Its output, `mimo_snapshots.mat`, is attached to the GitHub release with its SHA-256. Put it in `data/export/` and check it:
-
-```matlab
-mimo.util.sha256_file('data/export/mimo_snapshots.mat')   % compare with the release notes
-```
-
-`run_all` then runs the real-data studies from it.
+The front end turns the recordings into one 8-channel snapshot per label-matched object, `data/export/mimo_snapshots.mat`. When that file is present, `run_all` runs the real-data studies from it. The file is not published with this version; it will be published with the recordings evaluation, with its SHA-256, which `mimo.util.sha256_file` computes for comparison.
 
 ### B. From the recordings
 

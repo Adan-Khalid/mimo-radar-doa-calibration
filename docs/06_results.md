@@ -1,0 +1,120 @@
+# 6. Results
+
+This version reports the simulation studies. Every number on this page is read from a table in `reports/` that `run_all('full')` writes, and every figure is drawn from those tables by `studies/figures.m`. The settings, seed and output file of each study are in [EXPERIMENTS.md](EXPERIMENTS.md) (rows S1 to S13), the checks against known truth in [05_verification.md](05_verification.md), and the reasons behind each choice in [DECISIONS.md](DECISIONS.md).
+
+The evaluation on recorded road scenes is not in this version: the calibration of the recordings against their labels, the receiver-mismatch check and the one-time scoring of the held-out test days. Its settings, the calibration chain it will score and its pass criteria were fixed before any recording was processed (`configs/frozen_choices.json`; rows RD1 to RD6 and E1 of [EXPERIMENTS.md](EXPERIMENTS.md)). They stay as written for the update that adds it.
+
+Intervals are 95 %: bootstrap over Monte Carlo trials for RMSE, Wilson intervals for probabilities. "Angle FFT" is the classic beamformer (Bartlett), the baseline throughout.
+
+## 6.1 The arrays
+
+<p align="center"><img src="../reports/figures/arrays.png" alt="Transmitter, receiver and virtual antenna positions of three layouts, in half wavelengths" width="560"></p>
+
+*The 2 TX x 4 RX layout of the recordings gives 8 virtual antennas on one line, half a wavelength apart (top). The middle panel is the other transmitter placement the recordings could have used, and the bottom panel is the 3 TX x 4 RX board layout with a raised row.*
+
+The estimator, imperfection and calibration studies use the 8-antenna line. The motion-phase and partly calibrated studies also run on the 3 TX board layout.
+
+## 6.2 Five estimators on a perfect array (S1 to S4, S11)
+
+<p align="center"><img src="../reports/figures/estimators_rmse_vs_snr.png" alt="RMSE against SNR for five estimators and the Cramer-Rao bound, with 1 and 16 snapshots" width="760"></p>
+
+*Two sources 20 deg apart. With one snapshot, the four high-resolution methods follow the bound from 10 dB on. The angle FFT levels off, because the other source's sidelobe biases its peak.*
+
+<p align="center"><img src="../reports/figures/estimators_resolution.png" alt="Probability of resolving two sources against their separation for five estimators" width="760"></p>
+
+*Probability of resolving two sources against their separation. The dashed line marks the beamwidth 2/M of the 8-antenna line.*
+
+- **Accuracy (S2, S3).** With one snapshot at 20 dB, ESPRIT reaches an RMSE of 0.282 deg, SBL 0.268, MUSIC 0.301 and IAA 0.356, against a bound of 0.246. The angle FFT reaches 2.50 deg (median 0.30). From 10 dB on, ESPRIT stays within 1.03 to 1.15 times the bound, MUSIC within 1.14 to 1.23, SBL within 0.98 to 1.32 and IAA within 1.14 to 1.45. At 0 dB and below, every method is 3 to 7 times above the bound: this is the threshold region. With 64 snapshots at 10 dB, ESPRIT (0.0858 deg) and SBL (0.0807) reach the stochastic bound (0.0806), while the angle FFT stays at 0.124.
+- **Resolution (S4).** With one snapshot at 10 dB and the sources 8 deg apart, SBL resolves them in 0.77 of trials (0.72 to 0.81), ESPRIT in 0.66, IAA in 0.53, MUSIC in 0.49 and the angle FFT in 0.03. At 20 dB and 6 deg, ESPRIT (0.89) and SBL (0.87) lead. The angle FFT needs about its beamwidth: it resolves 0.64 of pairs at 16 deg (10 dB).
+- **Coherent sources (S4).** With 16 snapshots of fully coherent sources at 20 dB, MUSIC and ESPRIT with forward-backward smoothing resolve 4 deg (0.99 and 1.00). SBL needs 6 deg, IAA 8 and the angle FFT 12.
+- **Run time (S11).** These are medians per call in MATLAB Online with 8 threads, for 8 antennas and one snapshot: ESPRIT 0.10 ms, angle FFT 0.80, MUSIC 0.84, IAA 4.1, SBL 9.6. ESPRIT needs no search over angles; the angle FFT and MUSIC search a 0.25 deg grid.
+- **Settings (S1).** The subarray length `L = 6` for MUSIC and ESPRIT gives the lowest RMSE at 8 deg; at 6 deg its interval overlaps the best length. SBL learns the noise power: at 8 deg its RMSE is 1.14 deg, against 1.11 deg with the noise known, and the two intervals overlap.
+
+ESPRIT is close to the bound at every SNR above the threshold and is the fastest, so it is the default. When two targets fall inside one beamwidth at low SNR with a single snapshot, SBL separates them more often, at about 90 times the cost per call.
+
+## 6.3 Moving targets with time-division MIMO (S5)
+
+<p align="center"><img src="../reports/figures/tdm_motion_phase.png" alt="90th percentile angle error against radial speed for three motion corrections, on two layouts" width="700"></p>
+
+*With transmitters taking turns, a moving target adds a phase step between transmitter blocks. The dotted lines mark the speeds where the Doppler wraps.*
+
+- **No correction.** The error grows with speed: on the recordings' layout (2 TX), the median error is 0.73 deg at 1 m/s and 5.67 deg at 8 m/s, about the 0.68 deg per m/s of the design calculation.
+- **Measured Doppler.** Correcting with the measured Doppler keeps the 90th percentile error at 0.33 to 0.40 deg up to the largest unambiguous speed (8.11 m/s). Above that the Doppler wraps, and the correction is wrong: 13.2 to 14.6 deg.
+- **Wrap hypothesis test.** Measured Doppler plus a test of the possible wrap counts (keep the one with the highest beam peak) holds 0.33 to 0.41 deg at every speed up to 24 m/s, and picks the true wrap count in every trial. On the 3 TX board layout (5.41 m/s) the same test holds 0.27 to 0.38 deg, where the measured Doppler alone reaches 15.4 to 17.5 deg above 5.41 m/s.
+
+This holds for one target per range-Doppler cell. Two targets in one cell are in 6.7.
+
+## 6.4 Array imperfections without calibration (S6)
+
+<p align="center"><img src="../reports/figures/imperfections.png" alt="Median angle error against gain-phase error, receiver coupling and position error for five estimators" width="760"></p>
+
+*Two sources 20 deg apart, one snapshot, 20 dB, a new random array in every trial.*
+
+- **Gain and phase.** The median error of ESPRIT grows from 0.16 to 0.20 deg on a perfect array to 0.79 deg at a channel phase spread of 10 deg, and to 3.34 deg at 30 deg.
+- **Coupling.** Receiver coupling at -20 dB gives 0.31 deg and at -10 dB 0.88 deg.
+- **Position errors.** Errors of 0.1 half wavelengths give 0.49 deg and of 0.2 give 0.80 deg.
+- **All methods.** MUSIC, IAA and SBL stay within 0.76 to 1.45 times ESPRIT's median at every level. None of the five estimators is robust to these errors on its own: they need calibration.
+
+## 6.5 Calibration from pilot targets (S7)
+
+<p align="center"><img src="../reports/figures/calibration_pilots.png" alt="90th percentile angle error after calibration against the number of pilots and the pilot SNR, for five calibration models" width="760"></p>
+
+*Truth: gain 1 dB and phase 20 deg spread per physical antenna, plus receiver coupling. Test targets are scored with the angle FFT.*
+
+- **Without calibration** the 90th percentile error is 3.1 to 3.8 deg at a pilot SNR of 30 dB.
+- **Gain-phase models.** Gain-phase correction reaches 0.51 to 0.61 deg from a single pilot. Adding coupling with the transmit-receive (TX kron RX) structure reaches 0.40 to 0.43 deg from 3 pilots. With 8 pilots it reaches 0.68, 0.44 and 0.40 deg at pilot SNRs of 10, 20 and 30 dB.
+- **Full matrix.** With 8 antennas, its least-squares system of 64 matrix entries plus one amplitude per pilot becomes square near 9 pilots, where noise is amplified: 24.5 deg at 8 pilots. It only comes close to the structured model at 20 pilots (0.456 against 0.399 deg).
+- **Wrong structure.** When the truth has an independent gain per virtual antenna, per-antenna gains reach 0.38 to 0.40 deg and the TX kron RX model 0.49 to 0.60 deg.
+
+A structured model needs few pilots. Per-antenna gains are the safe fallback when the TX kron RX structure is in doubt.
+
+## 6.6 A bumper in front of the array (S8 to S10)
+
+<p align="center"><img src="../reports/figures/bumper_error.png" alt="Angle error of the angle FFT against true angle behind flat, curved and reflecting bumper models" width="760"></p>
+
+*Angle error caused by the bumper model, noise-free. The errors come from bounces between the bumper and the array face, which arrive from other angles once the bumper is tilted.*
+
+<p align="center"><img src="../reports/figures/bumper_calibration.png" alt="RMS angle error on held-out angles against calibration angle spacing, for six calibration methods and three bumpers" width="760"></p>
+
+*Calibration measured at angles over +-60 deg, scored on angles in between.*
+
+- **The error (S8).** One pass through the painted bumper costs 1.97 dB at normal incidence. A flat bumper parallel to the array adds the same phase to every antenna and causes no angle error. Tilted by 5 deg, it gives an RMS error of 2.88 deg over +-60 deg (largest 9.31); tilted by 10 deg, 3.42 deg. A curved bumper of 0.5 m radius gives 0.19 deg. The reflection of the array face sets the size: 1.26, 2.88 and 5.43 deg RMS for face reflections of -0.3, -0.6 and -0.9 at 5 deg tilt.
+- **One correction for all angles fails (S9).** Without calibration the RMS error on held-out angles is 2.66 to 2.71 deg (tilt 5) and 3.32 to 3.38 deg (tilt 10). Gain-phase measured at 0 deg only gives 2.70 to 3.92 deg. One full matrix fitted over all angles gives 2.46 to 2.98 deg from 17 calibration angles on, and fails with 9 angles.
+- **Calibration that changes with angle (S9).** This works once the calibration angles are close enough. On the 5 deg tilt, the lookup table reaches 0.15 deg at 1.5 deg spacing; on the 10 deg tilt, 0.092 deg. At 2 deg spacing the table, the Fourier series and the full matrix with a GP residual reach 0.48 to 1.05 deg on the tilted bumpers; at 5 deg spacing or wider, no method gets below 1.6 deg. The design calculation put the needed spacing at 2.9 deg.
+- **Table against GP residual (S9).** With one noise draw per point there is no consistent winner, so the simpler table is the default. On the 5 deg tilt the GP residual's RMS stays at 0.48 deg at 1 to 2 deg spacing because of a single test angle with a 6.4 to 6.6 deg error; its median and 90th percentile match the table's.
+- **With every estimator (S10).** At 2 deg spacing on the 5 deg tilt, the angle FFT reaches 0.21 deg and SBL 0.22 deg with the GP residual, and SBL 0.22 deg with the table. MUSIC and ESPRIT need an ideal line: they can only use the corrected data, not a calibrated manifold, and stay at 2.42 to 2.65 deg.
+
+## 6.7 Partly calibrated arrays: an unknown phase per transmitter block (S12, S13)
+
+<p align="center"><img src="../reports/figures/partcal_offset.png" alt="RMSE and probability of resolution against the size of an unknown phase offset per transmitter block, and RMSE against SNR" width="760"></p>
+
+*An unknown phase on each transmitter block after the first, on the 2 TX line (top) and the 3 TX board layout (bottom). Dashed and dotted lines: the bound with the offset known and unknown.*
+
+<p align="center"><img src="../reports/figures/partcal_speed.png" alt="RMSE of one target against radial speed, and probability of resolving two targets in one cell with equal speeds and with speeds one Doppler span apart" width="700"></p>
+
+*The motion phase of time-division MIMO is such an offset. Filled markers: two targets with equal speeds. Open markers: speeds one Doppler span apart, which need a different correction per target.*
+
+- **The cost of not knowing the offset (S12).** It raises the one-target bound 2.05 times in standard deviation on the 2 TX line and 1.77 times on the 3 TX layout, but only 1.21 and 1.23 times for two targets 10 deg apart.
+- **One target.** Estimating the offset from the snapshot reaches the offset-unknown bound: 0.42 to 0.47 deg against a bound of 0.44 to 0.45 deg on the 2 TX line. Ignoring the offset costs about 1 deg per 15 deg of offset.
+- **Two targets 10 deg apart.** An offset estimated from the snapshot is pulled by the second target, so ESPRIT resolves only 0.68 to 0.80 of pairs on either layout. ESPRIT inside the blocks needs no offset and resolves 0.97 to 0.99 on the 2 TX line. On the 3 TX layout, the offset from the antennas that two blocks share gives 0.99 to 1.00.
+- **The motion phase as an offset (S13).** When two targets share a range-Doppler cell but their speeds differ by one Doppler span, each needs a different correction. Every method that applies one correction to the snapshot then resolves at most 0.06 of pairs. ESPRIT inside the blocks still resolves 0.92 (2 TX) and 0.99 (3 TX).
+- **A caveat for the wrap test.** With two targets at equal speeds, the wrap hypothesis test drops to 0.685 on the 2 TX line.
+
+## 6.8 Which method where
+
+| Situation (simulation) | Choice | Evidence |
+| --- | --- | --- |
+| Two targets closer than the beamwidth, one snapshot, low SNR | SBL; ESPRIT when time matters | 6.2: 0.77 against 0.66 at 10 dB and 8 deg; ESPRIT about 90 times faster |
+| Coherent targets, several snapshots | MUSIC or ESPRIT with forward-backward smoothing | 6.2: both resolve 4 deg |
+| Moving targets, transmitters taking turns, one target per cell | Measured Doppler with the wrap hypothesis test | 6.3: 0.27 to 0.41 deg (90th percentile) at every speed to 24 m/s on both layouts |
+| Gain, phase and coupling errors, pilots available | Gain-phase plus coupling, TX kron RX, from 3 pilots | 6.5: 0.40 to 0.43 deg against 3.1 to 3.8 deg without calibration |
+| Bumper with an error that changes with angle | Lookup table from calibration angles 2 deg apart or closer | 6.6: 0.15 deg at 1.5 deg spacing (tilt 5); no method below 1.6 deg at 5 deg spacing |
+| Targets in one cell that need different block corrections | ESPRIT inside the blocks | 6.7: 0.92 and 0.99 where single corrections give at most 0.06 |
+
+## 6.9 Limits of these results
+
+- They are simulations. The bumper is an analytic model with an assumed tilt, curvature and array-face reflection: it shows how calibration behaves against an error that changes with angle, not what a given bumper does.
+- The partly calibrated and motion-phase studies assume zero elevation.
+- The bumper calibration studies use one noise draw per point, so differences of about 0.2 deg between methods are not read as findings (EXPERIMENTS S9).
+- Run times come from MATLAB Online with 8 threads and depend on the machine.
+- Real channel mismatch, coupling, the front end on real frames and the error of the labels are only seen on the recordings, which follow in an update.
