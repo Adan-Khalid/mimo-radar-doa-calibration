@@ -1,6 +1,6 @@
 # Data card
 
-This repo uses two kinds of data: simulated array snapshots (generated here, no download) and, for the real-data part, the University of Washington raw ADC recordings of a TI AWR1843 radar. This version reports the simulation only; the recordings evaluation follows in an update, with the settings described here. No raw recordings or extracted snapshots go into git. `reports/real/` holds derived results only (recording names, frame numbers, label angles and a few example spectra), which CC BY 4.0 allows with attribution.
+This repo uses two kinds of data: simulated array snapshots (generated here, no download) and, for the real-data part, the University of Washington raw ADC recordings of a TI AWR1843 radar. This version reports the simulation only; the recordings evaluation follows in an update, with the settings described here. No raw recordings or extracted snapshots go into git. `reports/real/` will hold derived results only (recording names, frame numbers, label angles and a few example spectra), which CC BY 4.0 allows with attribution.
 
 ## 1. Simulated snapshots
 

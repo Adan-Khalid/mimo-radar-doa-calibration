@@ -1,5 +1,5 @@
 {
-  "_about": "Calibration and estimator choices for the recordings. They were fixed on the tuning days before the test days were scored, and they stay fixed: the studies read them and never choose them again (docs/01_theory.md, section 1.16).",
+  "_about": "Calibration and estimator choices for the recordings. They were fixed on the tuning days, before any scoring of the test days, and they stay fixed: the studies read them and never choose them again (docs/01_theory.md, section 1.16).",
   "chain": {
     "name": "gains_structured",
     "tdm": false,
