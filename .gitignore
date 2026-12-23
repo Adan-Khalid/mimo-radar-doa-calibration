@@ -17,6 +17,7 @@ reports/state/
 
 # The quick run is a smoke test, and the result zips are only for download
 reports/quick/
+reports/logs/*quick*
 /quick_results.zip
 /full_results.zip
 /quick_results.tar.gz

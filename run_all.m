@@ -290,7 +290,7 @@ function [ok, why] = snapshots_ready(c)
 ok = isfile(fullfile(c.root, 'data', 'export', 'mimo_snapshots.mat'));
 why = '';
 if ~ok
-    why = 'data/export/mimo_snapshots.mat is not there (real_extract, or the release asset)';
+    why = 'data/export/mimo_snapshots.mat is not there (the real_extract step writes it)';
 end
 end
 
