@@ -956,6 +956,11 @@ if isempty(T)
     error('figures:hero', 'no one-snapshot rows at %g dB in resolution.csv', snr);
 end
 styles = S.methods(ismember({S.methods.key}, {'fft', 'esprit', 'sbl'}));
+% Short names, so that the legend fits in the corner the curves leave free.
+short = struct('fft', 'Angle FFT', 'esprit', 'ESPRIT', 'sbl', 'SBL');
+for k = 1:numel(styles)
+    styles(k).label = short.(styles(k).key);
+end
 h = method_lines(ax, T, styles, 'method', 'separation_deg', 'p_resolved', {'p_lo', 'p_hi'});
 set(ax, 'YLim', [-0.02, 1.02]);
 xlab(ax, S, 'Separation of the two targets (deg)');
@@ -980,6 +985,9 @@ h = method_lines(ax, T, styles, 'case', 'speed_mps', 'p90_abs_deg');
 vmax = T.vmax_mps(1);
 span_lines(ax, S, vmax, max(T.speed_mps));
 set(ax, 'YScale', 'log');
+nice_log(ax, 'Y');
+% Down to 0.1 deg as in the motion phase figure, so the v_max label sits under the curves.
+ax.YLim = [min(0.1, ax.YLim(1)), ax.YLim(2)];
 nice_log(ax, 'Y');
 yl = ax.YLim;
 text(ax, vmax, yl(1) * (yl(2) / yl(1))^0.04, ' v_max', 'Color', S.tick, 'FontSize', 7.5, ...
