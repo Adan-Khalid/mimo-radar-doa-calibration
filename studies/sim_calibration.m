@@ -38,8 +38,12 @@ function files = sim_calibration(mode, outRoot, part, action)
 %
 %   One row per point and method: pilots, snr_db (the pilot SNR), method, trials,
 %   test_targets (trials times targets per trial), array_error_median, array_error_p90,
-%   angle_median_abs_deg, angle_p90_abs_deg (90th percentiles by mimo.eval.quantile) and
-%   angle_rmse_deg, the angle statistics over all test targets of all trials.
+%   angle_median_abs_deg, angle_p90_abs_deg (90th percentiles by mimo.eval.quantile) with
+%   its 95 % interval (angle_p90_lo, angle_p90_hi) and angle_rmse_deg, the angle
+%   statistics over all test targets of all trials. The interval resamples whole trials,
+%   since the targets of one trial share its array (mimo.eval.cluster_bootstrap, 2000
+%   resamples, 200 in 'quick' mode, from trial_stream(pointSeed + 777, 1), used by the
+%   methods in turn).
 %
 %   Every sweep point is one job, a struct with all the point needs; the jobs of a part
 %   run through mimo.util.run_points (on background threads when run_all allows it) and
@@ -80,7 +84,10 @@ if ~isempty(unknown)
 end
 base = struct('seed', NaN, 'pilots', NaN, 'snrDb', NaN, 'truth', 'structured', ...
     'arr', mimo.array.load_layout(cfg.layout), 'cc', cc, 'methods', {names}, ...
-    'trials', trials_for(char(mode), cc.trials));
+    'trials', trials_for(char(mode), cc.trials), 'nBoot', 2000);
+if strcmp(char(mode), 'quick')
+    base.nBoot = 200;
+end
 t0 = tic;
 switch part
     case 'vs_pilots'
@@ -193,22 +200,29 @@ function T = summarise(arrayErr, angErr, job)
 % One row per method: the array error over the trials and the angle error over all test
 % targets of all trials.
 nMethods = numel(job.methods);
-[aeMed, aeP90, angMed, angP90, angRmse, nTargets] = deal(zeros(nMethods, 1));
+[aeMed, aeP90, angMed, angP90, angLo, angHi, angRmse, nTargets] = deal(zeros(nMethods, 1));
+% The trial of every test target, in the order of angErr(:, :, j)(:).
+trialOf = reshape(repmat(1:size(angErr, 2), size(angErr, 1), 1), [], 1);
+rsBoot = trial_stream(job.seed + 777, 1);
+p90Of = @(v) mimo.eval.quantile(v, 0.9);
 for j = 1:nMethods
     ae = arrayErr(:, j);
     ang = reshape(angErr(:, :, j), [], 1);
     aeMed(j) = median(ae);
-    aeP90(j) = mimo.eval.quantile(ae, 0.9);
+    aeP90(j) = p90Of(ae);
     angMed(j) = median(ang);
-    angP90(j) = mimo.eval.quantile(ang, 0.9);
+    angP90(j) = p90Of(ang);
+    [angLo(j), angHi(j)] = mimo.eval.cluster_bootstrap(rsBoot, ang, trialOf, p90Of, ...
+        'nBoot', job.nBoot);
     angRmse(j) = sqrt(mean(ang.^2));
     nTargets(j) = numel(ang);
 end
 T = table(repmat(job.pilots, nMethods, 1), repmat(job.snrDb, nMethods, 1), ...
     job.methods(:), repmat(job.trials, nMethods, 1), nTargets, aeMed, aeP90, angMed, ...
-    angP90, angRmse, 'VariableNames', {'pilots', 'snr_db', 'method', 'trials', ...
-    'test_targets', 'array_error_median', 'array_error_p90', 'angle_median_abs_deg', ...
-    'angle_p90_abs_deg', 'angle_rmse_deg'});
+    angP90, angLo, angHi, angRmse, 'VariableNames', {'pilots', 'snr_db', 'method', ...
+    'trials', 'test_targets', 'array_error_median', 'array_error_p90', ...
+    'angle_median_abs_deg', 'angle_p90_abs_deg', 'angle_p90_lo', 'angle_p90_hi', ...
+    'angle_rmse_deg'});
 end
 
 function x = uniform(rs, halfWidth, n)

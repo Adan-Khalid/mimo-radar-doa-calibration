@@ -22,10 +22,12 @@ function files = sim_tdm(mode, outRoot, part, action)
 %   The three cases meet the same trials.
 %
 %   One row per layout, speed and case: layout, speed_mps, speed_over_vmax, case, trials,
-%   median_abs_deg, p90_abs_deg (mimo.eval.quantile) and rmse_deg of the absolute angle
-%   errors, wrap_correct (the share of trials whose chosen wrap count equals the true one
-%   modulo the number of transmitters; NaN for the other two cases) and vmax_mps, the
-%   largest unambiguous speed of the layout (mimo.tdm.max_speed).
+%   median_abs_deg, p90_abs_deg (mimo.eval.quantile) with its 95 % percentile bootstrap
+%   interval (p90_lo, p90_hi; trials resampled, 2000 times, 200 in 'quick' mode, from
+%   trial_stream(pointSeed + 777, 1), used by the cases in turn) and rmse_deg of the
+%   absolute angle errors, wrap_correct (the share of trials whose chosen wrap count
+%   equals the true one modulo the number of transmitters; NaN for the other two cases)
+%   and vmax_mps, the largest unambiguous speed of the layout (mimo.tdm.max_speed).
 %
 %   Every layout and speed is one job, a struct with all the point needs; the jobs run
 %   through mimo.util.run_points (on background threads when run_all allows it) and the
@@ -71,6 +73,10 @@ sp = cfg.speeds_mps;
 nSpeeds = ceil((sp.stop + 1e-9 - sp.start) / sp.step);
 speeds = sp.start + (0:nSpeeds - 1) * sp.step;
 trials = trials_for(mode, cfg.trials);
+nBoot = 2000;
+if strcmp(mode, 'quick')
+    nBoot = 200;
+end
 hypGrid = mimo.doa.grid_rad('stepDeg', 0.5);
 layouts = cellstr(cfg.layouts);
 jobs = cell(1, numel(layouts) * nSpeeds);
@@ -83,7 +89,7 @@ for q = 1:numel(layouts)
         jobs{(q - 1) * nSpeeds + i} = struct('seed', cfg.seed + 1000 * (q - 1) + (i - 1), ...
             'arr', arr, 'speed', speeds(i), 'vmax', vmax, 'fTrue', fTrue, 'fMeas', fMeas, ...
             'trials', trials, 'angleRangeDeg', cfg.angle_range_deg, 'snrDb', cfg.snr_db, ...
-            'grid', hypGrid);
+            'grid', hypGrid, 'nBoot', nBoot);
     end
 end
 end
@@ -125,20 +131,24 @@ for t = 1:job.trials
         absErr(t, c) = abs(rad2deg(r.angles(1) - th));
     end
 end
-[medAbs, p90, rmseDeg] = deal(zeros(nCases, 1));
+[medAbs, p90, p90Lo, p90Hi, rmseDeg] = deal(zeros(nCases, 1));
+rsBoot = trial_stream(job.seed + 777, 1);
+p90Of = @(v) mimo.eval.quantile(v, 0.9);
 for c = 1:nCases
     e = absErr(:, c);
     medAbs(c) = median(e);
-    p90(c) = mimo.eval.quantile(e, 0.9);
+    p90(c) = p90Of(e);
+    [p90Lo(c), p90Hi(c)] = mimo.eval.cluster_bootstrap(rsBoot, e, (1:job.trials).', p90Of, ...
+        'nBoot', job.nBoot);
     rmseDeg(c) = sqrt(mean(e.^2));
 end
 wrapCorrect = nan(nCases, 1);
 wrapCorrect(strcmp(cases, 'hypotheses')) = rightWrap / job.trials;
 T = table(repmat({arr.name}, nCases, 1), repmat(job.speed, nCases, 1), ...
     repmat(job.speed / job.vmax, nCases, 1), cases, repmat(job.trials, nCases, 1), medAbs, ...
-    p90, rmseDeg, wrapCorrect, repmat(job.vmax, nCases, 1), 'VariableNames', ...
+    p90, p90Lo, p90Hi, rmseDeg, wrapCorrect, repmat(job.vmax, nCases, 1), 'VariableNames', ...
     {'layout', 'speed_mps', 'speed_over_vmax', 'case', 'trials', 'median_abs_deg', ...
-    'p90_abs_deg', 'rmse_deg', 'wrap_correct', 'vmax_mps'});
+    'p90_abs_deg', 'p90_lo', 'p90_hi', 'rmse_deg', 'wrap_correct', 'vmax_mps'});
 end
 
 function x = uniform(rs, halfWidth, n)
