@@ -195,12 +195,29 @@ classdef TestDoa < matlab.unittest.TestCase
             % apart (closer than the angle FFT resolves) in one snapshot at 30 dB.
             rs = RandStream('mrg32k3a', 'Seed', 1);
             pos = mimo.array.ula(8);
-            s = [1; 1j] * 10^(30 / 20);
+            s = [1; 1] * 10^(30 / 20);
             x = mimo.array.steering(pos, deg2rad([-4, 4])) * s + mimo.signal.complex_noise(rs, 8);
             espRes = mimo.doa.estimate('esprit', x, 2, 'L', 6);
             sblRes = mimo.doa.estimate('sbl', x, 2);
             tc.verifyEqual(espRes.angles, [-4, 4] * tc.Deg, 'AbsTol', 1.5 * tc.Deg);
             tc.verifyEqual(sblRes.angles, [-4, 4] * tc.Deg, 'AbsTol', 1.5 * tc.Deg);
+        end
+
+        function sbl_stops_outside_an_opposite_phase_pair(tc)
+            % A known limitation (README, failure cases): one noise-free snapshot of two
+            % sources 8 degrees apart whose echoes are in opposite phase at the centre of
+            % the array. SBL stops at a pair outside the true one and more iterations do
+            % not move it; ESPRIT finds the true pair.
+            pos = mimo.array.ula(8);
+            th = deg2rad([-4, 4]);
+            atCentre = mimo.array.steering(mean(pos, 1), th);
+            x = mimo.array.steering(pos, th) * ([1; -1] ./ atCentre(:)) * 10^(30 / 20);
+            few = mimo.doa.estimate('sbl', x, 2);
+            many = mimo.doa.estimate('sbl', x, 2, 'nIter', 2000, 'tol', 1e-9);
+            esp = mimo.doa.estimate('esprit', x, 2, 'L', 6);
+            tc.verifyGreaterThan(abs(few.angles), 5 * tc.Deg);
+            tc.verifyEqual(many.angles, few.angles, 'AbsTol', 0.1 * tc.Deg);
+            tc.verifyEqual(esp.angles, th, 'AbsTol', 0.1 * tc.Deg);
         end
 
     end

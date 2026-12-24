@@ -54,6 +54,7 @@ jobs = {
     'estimators_rmse_vs_snapshots.png', rep('sim/rmse_vs_snapshots.csv'), ...
     @fig_rmse_vs_snapshots
     'estimators_resolution.png', [rep('sim/resolution.csv'), estimators], @fig_resolution
+    'estimators_phase.png', rep('sim/resolution_vs_phase.csv'), @fig_phase
     'estimators_runtime.png', [rep('runtime/runtime.csv', 'sim/rmse_vs_snr.csv'), ...
     estimators], @fig_runtime
     'tdm_motion_phase.png', rep('tdm/tdm_vs_speed.csv'), @fig_tdm
@@ -235,6 +236,36 @@ text(axs(1), beamwidth - 0.3, 0.04, 'asin(2/M)', 'Color', S.tick, 'FontSize', 7.
     'Interpreter', 'none', 'HorizontalAlignment', 'right');
 % Below the panels: inside, the curves of the best methods run through the legend.
 leg_tile(axs(1), S, hFirst, 'south', numel(hFirst));
+note = save_one(fig, ctx, name);
+end
+
+function note = fig_phase(ctx, name)
+% Two sources a fixed separation apart in one snapshot, against the phase difference of
+% their echoes at the centre of the array: probability of resolution, then RMSE.
+S = ctx.S;
+T = report_table(ctx, 'sim/resolution_vs_phase.csv');
+setting = sprintf('%g deg apart, one snapshot, %g dB', unique(T.separation_deg), ...
+    unique(T.snr_db));
+phases = unique(T.phase_deg).';
+ticks = phases(mod(phases, 30) == 0);
+[fig, tl] = mimo.report.new_figure(S, px(8.6), px(3.6), 1, 2);
+ax1 = new_axes(tl, S);
+method_lines(ax1, T, S.methods, 'method', 'phase_deg', 'p_resolved', {'p_lo', 'p_hi'});
+set(ax1, 'YLim', [-0.02, 1.02]);
+ylab(ax1, S, 'Probability of resolution');
+ttl(ax1, S, ['Resolution, ', setting]);
+ax2 = new_axes(tl, S);
+h = [method_lines(ax2, T, S.methods, 'method', 'phase_deg', 'rmse_deg', ...
+    {'rmse_lo', 'rmse_hi'}), crb_line(ax2, S, T, 'phase_deg')];
+set(ax2, 'YScale', 'log');
+nice_log(ax2, 'Y');
+ylab(ax2, S, 'RMSE (deg)');
+ttl(ax2, S, ['RMSE, ', setting]);
+for ax = [ax1, ax2]
+    set(ax, 'XLim', [phases(1), phases(end)], 'XTick', ticks);
+    xlab(ax, S, 'Phase difference at the array centre (deg)');
+end
+leg_tile(ax2, S, h, 'south', numel(h));
 note = save_one(fig, ctx, name);
 end
 

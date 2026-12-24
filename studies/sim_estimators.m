@@ -22,6 +22,10 @@ function files = sim_estimators(mode, outRoot, part, action)
 %                          +-centre_range_deg: one snapshot at each SNR ('single'), and a
 %                          fully coherent pair with several snapshots ('coherent')
 %                          (sim/resolution.csv)
+%     'resolution_vs_phase'  two constant-modulus sources a fixed separation apart, centre
+%                          uniform in +-centre_range_deg, one snapshot, against the phase
+%                          difference of their echoes at the centre of the array (a common
+%                          phase drawn per trial) (sim/resolution_vs_phase.csv)
 %
 %   One uncorrelated snapshot carries constant-modulus waveforms with random phases, more
 %   snapshots or a coherent pair circular Gaussian waveforms (mimo.signal.snapshots), in
@@ -45,7 +49,8 @@ function files = sim_estimators(mode, outRoot, part, action)
 %   whatever order it runs. Point seeds: cfg.seed plus 100 + separation (settings choice,
 %   shared by all settings at one separation), 1000 * snapshots + i with i the index of
 %   the SNR from 0 (SNR sweep), 5000 + snapshots (snapshot sweep), 7000 + 100 * SNR +
-%   separation (single snapshot) and 90000 + separation (coherent pair); within every
+%   separation (single snapshot), 90000 + separation (coherent pair) and 95000 + phase
+%   in degrees (phase part); within every
 %   part but the settings choice no two points share a seed, which the study checks.
 %   The bootstrap of a point draws from one stream of its own, shared by its methods in
 %   turn.
@@ -56,7 +61,8 @@ arguments
     part {mustBeTextScalar}
     action {mustBeMember(action, {'run', 'list'})} = 'run'
 end
-parts = {'settings_choice', 'rmse_vs_snr', 'rmse_vs_snapshots', 'resolution'};
+parts = {'settings_choice', 'rmse_vs_snr', 'rmse_vs_snapshots', 'resolution', ...
+    'resolution_vs_phase'};
 part = char(part);
 if ~any(strcmp(part, parts))
     error('sim_estimators:unknownPart', 'unknown part ''%s'', choose from: %s', part, ...
@@ -83,6 +89,8 @@ switch part
         jobs = snr_jobs(ctx);
     case 'rmse_vs_snapshots'
         jobs = snapshot_jobs(ctx);
+    case 'resolution_vs_phase'
+        jobs = phase_jobs(ctx);
     otherwise
         jobs = resolution_jobs(ctx);
 end
@@ -193,6 +201,25 @@ for sep = pc.separations_deg(:).'
 end
 end
 
+function jobs = phase_jobs(ctx)
+% Two sources a fixed separation apart, one snapshot, against the phase difference of
+% their echoes at the centre of the array.
+cfg = ctx.cfg;
+pc = cfg.resolution_vs_phase;
+[names, opts] = study_methods(cfg);
+trials = trials_for(ctx.mode, pc.trials);
+jobs = {};
+for ph = pc.phases_deg(:).'
+    job = new_job(ctx, cfg.seed + 95000 + ph, names, opts, 1, pc.snr_db, trials);
+    job = pair_job(job, pc.separation_deg, pc.centre_range_deg);
+    job.phaseDeg = ph;
+    job.bound = 'deterministic';
+    job.keys = {'snapshots', 1, 'snr_db', pc.snr_db, 'separation_deg', pc.separation_deg, ...
+        'phase_deg', ph};
+    jobs{end + 1} = job; %#ok<AGROW>
+end
+end
+
 function check_seeds(jobs, part)
 % Every point of a part has its own seed (the settings choice shares them on purpose).
 seeds = cellfun(@(j) j.seed, jobs);
@@ -212,10 +239,12 @@ function job = new_job(ctx, seed, names, opts, nSnapshots, snrDb, trials)
 % One sweep point with everything it needs: its seed, trial count, methods and their
 % options, antenna positions and bootstrap size. The true angles come from pair_job or
 % offset_job; the part sets the bound kind ('deterministic', 'stochastic' or '' for
-% none), the correlation and the keys (the columns that name the point, name-value).
+% none), the correlation, the phase difference at the array centre (NaN: drawn) and the
+% keys (the columns that name the point, name-value).
 job = struct('seed', seed, 'methods', {names}, 'opts', {opts}, 'snapshots', nSnapshots, ...
     'snrDb', snrDb, 'trials', trials, 'sepDeg', NaN, 'centreRangeDeg', [], ...
-    'anglesDeg', [], 'jitterDeg', 0, 'correlation', 0, 'bound', '', 'pos', ctx.pos, ...
+    'anglesDeg', [], 'jitterDeg', 0, 'correlation', 0, 'phaseDeg', NaN, 'bound', '', ...
+    'pos', ctx.pos, ...
     'nBoot', ctx.nBoot, 'keys', {{}});
 end
 
@@ -265,8 +294,12 @@ deterministic = job.snapshots == 1 && job.correlation == 0;
 for t = 1:job.trials
     rs = trial_stream(job.seed, t);
     th = trial_angles(rs, job);
-    [X, S] = mimo.signal.snapshots(rs, mimo.array.steering(pos, th), job.snapshots, ...
-        job.snrDb, 'correlation', job.correlation, 'deterministic', deterministic);
+    if isnan(job.phaseDeg)
+        [X, S] = mimo.signal.snapshots(rs, mimo.array.steering(pos, th), job.snapshots, ...
+            job.snrDb, 'correlation', job.correlation, 'deterministic', deterministic);
+    else
+        [X, S] = phase_pair(rs, pos, th, job);
+    end
     crb(t) = bound_variance(job, pos, th, S);
     for j = 1:nMethods
         r = mimo.doa.estimate(job.methods{j}, X, k, 'positions', pos, job.opts{j}{:});
@@ -293,6 +326,18 @@ else
     c = uniform(rs, job.centreRangeDeg);
     th = deg2rad([-0.5, 0.5] * job.sepDeg + c);
 end
+end
+
+function [X, S] = phase_pair(rs, pos, th, job)
+% One snapshot of two constant-modulus sources whose echoes differ in phase by
+% job.phaseDeg at the centre of the array, after one common phase drawn uniformly, in
+% unit-power noise.
+A = mimo.array.steering(pos, th);
+atCentre = mimo.array.steering(mean(pos, 1), th);  % phase of each source at the centre
+common = 2 * pi * rand(rs);
+amp = sqrt(10^(job.snrDb / 10)) * exp(1j * (common + [0; deg2rad(job.phaseDeg)]));
+S = amp ./ atCentre(:);
+X = A * S + mimo.signal.complex_noise(rs, size(A, 1));
 end
 
 function x = uniform(rs, halfWidth)

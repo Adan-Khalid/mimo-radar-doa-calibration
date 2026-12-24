@@ -140,14 +140,14 @@ Every estimator has the same call. Two targets 8° apart, closer than the angle 
 addpath('src')
 rs = RandStream('mrg32k3a', 'Seed', 1);
 pos = mimo.array.ula(8);                       % 8 antennas, half a wavelength apart
-s = [1; 1j] * 10^(30 / 20);                    % two targets, 30 dB per antenna
+s = [1; 1] * 10^(30 / 20);                     % two targets, 30 dB per antenna
 x = mimo.array.steering(pos, deg2rad([-4, 4])) * s + mimo.signal.complex_noise(rs, 8);
 espRes = mimo.doa.estimate('esprit', x, 2, 'L', 6);   % subarrays of 6 for smoothing
 sblRes = mimo.doa.estimate('sbl', x, 2);
 rad2deg(sblRes.angles)                         % close to -4 and 4
 ```
 
-Each result holds `angles` (radians, ascending), `grid`, `spectrum` and `info`. The same lines are a unit test (`readme_example_finds_both_targets` in [tests/TestDoa.m](tests/TestDoa.m)), which checks both methods to within 1.5°.
+Each result holds `angles` (radians, ascending), `grid`, `spectrum` and `info`. The same lines are a unit test (`readme_example_finds_both_targets` in [tests/TestDoa.m](tests/TestDoa.m)), which checks both methods to within 1.5°. With one snapshot the result depends on the phase difference of the two echoes: here they arrive about a quarter cycle apart at the centre of the array. In opposite phase SBL stops at a pair outside the true one (a second test, `sbl_stops_outside_an_opposite_phase_pair`, keeps this limitation visible); the phase study in [Results](#results) measures it for every method.
 
 ### Repository layout
 

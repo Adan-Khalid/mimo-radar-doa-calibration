@@ -1,5 +1,5 @@
 {
-  "_about": "Estimator study. 8-antenna half-wavelength line. Trial counts follow the statistics rows of the design table; intervals are reported. Subarray lengths are chosen on simulation before any comparison (reports/sim/settings_choice.csv) and fixed after that. SBL learns the noise power, so that no method gets information the others lack.",
+  "_about": "Estimator study. 8-antenna half-wavelength line. Trial counts follow the statistics rows of the design table; intervals are reported. Subarray lengths are chosen on simulation before any comparison (reports/sim/settings_choice.csv) and fixed after that. SBL learns the noise power, so that no method gets information the others lack. The phase part fixes the phase difference of the two echoes at the centre of the array.",
   "seed": 2026,
   "n_antennas": 8,
   "methods": [
@@ -88,5 +88,26 @@
       "snapshots": 16,
       "trials": 200
     }
+  },
+  "resolution_vs_phase": {
+    "separation_deg": 8,
+    "centre_range_deg": 20,
+    "snr_db": 20,
+    "phases_deg": [
+      0,
+      15,
+      30,
+      45,
+      60,
+      75,
+      90,
+      105,
+      120,
+      135,
+      150,
+      165,
+      180
+    ],
+    "trials": 300
   }
 }
