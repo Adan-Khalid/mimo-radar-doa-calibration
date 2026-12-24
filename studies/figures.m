@@ -204,12 +204,12 @@ function note = fig_resolution(ctx, name)
 S = ctx.S;
 T = report_table(ctx, 'sim/resolution.csv');
 cfg = mimo.util.config('studies/estimators');
-beamwidth = r2d(2 / cfg.n_antennas);  % Rayleigh beamwidth 2/M of the simulated line
+beamwidth = r2d(asin(2 / cfg.n_antennas));  % angle FFT resolution asin(2/M) at broadside
 caseCol = T.('case');
 snrs = unique(T.snr_db(strcmp(caseCol, 'single'))).';
 cases = [num2cell(snrs), {unique(T.snr_db(strcmp(caseCol, 'coherent')))}
     repmat({'single'}, 1, numel(snrs)), {'coherent'}];
-[fig, tl] = mimo.report.new_figure(S, px(10.5), px(3.3), 1, size(cases, 2));
+[fig, tl] = mimo.report.new_figure(S, px(10.5), px(3.6), 1, size(cases, 2));
 axs = gobjects(1, size(cases, 2));
 for q = 1:size(cases, 2)
     ax = new_axes(tl, S);
@@ -229,12 +229,12 @@ for q = 1:size(cases, 2)
         hFirst = h;
     end
 end
-linkaxes(axs, 'y');
-ylim(axs(1), [-0.02, 1.02]);
+set(axs, 'YLim', [-0.02, 1.02]);
 ylab(axs(1), S, 'Probability of resolution');
-text(axs(1), beamwidth - 0.3, 0.04, 'beamwidth 2/M', 'Color', S.tick, 'FontSize', 7.5, ...
+text(axs(1), beamwidth - 0.3, 0.04, 'asin(2/M)', 'Color', S.tick, 'FontSize', 7.5, ...
     'Interpreter', 'none', 'HorizontalAlignment', 'right');
-leg_in(axs(1), S, hFirst, 'northwest');
+% Below the panels: inside, the curves of the best methods run through the legend.
+leg_tile(axs(1), S, hFirst, 'south', numel(hFirst));
 note = save_one(fig, ctx, name);
 end
 
@@ -311,7 +311,7 @@ for q = 1:numel(layouts)
     axs(q) = ax;
     sub = T(strcmp(T.layout, layouts{q}), :);
     vmax(q) = sub.vmax_mps(1);
-    h = method_lines(ax, sub, S.tdm, 'case', 'speed_mps', 'p90_abs_deg');
+    h = method_lines(ax, sub, S.tdm, 'case', 'speed_mps', 'p90_abs_deg', {'p90_lo', 'p90_hi'});
     span_lines(ax, S, vmax(q), max(sub.speed_mps));
     set(ax, 'YScale', 'log');
     xlab(ax, S, 'Radial speed (m/s)');
@@ -367,7 +367,8 @@ for q = 1:size(sweeps, 1)
     tables{q} = T;
     ax = new_axes(tl, S);
     axs(q) = ax;
-    h = method_lines(ax, T, S.calPilots, 'method', sweeps{q, 2}, 'angle_p90_abs_deg');
+    h = method_lines(ax, T, S.calPilots, 'method', sweeps{q, 2}, 'angle_p90_abs_deg', ...
+        {'angle_p90_lo', 'angle_p90_hi'});
     set(ax, 'YScale', 'log');
     if strcmp(sweeps{q, 2}, 'pilots')
         pilots = unique(T.pilots).';
@@ -468,7 +469,7 @@ for q = 1:numel(cases)
     ax = new_axes(tl, S);
     axs(q) = ax;
     h = method_lines(ax, T(strcmp(T.('case'), cases{q}), :), S.calBumper, 'method', ...
-        'spacing_deg', 'rms_deg');
+        'spacing_deg', 'rms_deg', {'rms_lo', 'rms_hi'});
     set(ax, 'XScale', 'log', 'YScale', 'log', 'XTick', ticks, 'XTickLabel', num_labels(ticks), ...
         'XDir', 'reverse');
     xlab(ax, S, 'Calibration angle spacing (deg)');
@@ -897,7 +898,7 @@ S = ctx.S;
 deg = char(176);
 sep = 8;
 snr = 10;
-spacing = 1.5;
+spacing = 2;  % 61 calibration angles, the setting of the SNR and estimator sweeps
 R = report_table(ctx, 'sim/resolution.csv');
 R = R(strcmp(R.('case'), 'single') & R.snr_db == snr & R.separation_deg == sep, :);
 pSbl = one_value(R, 'method', 'sbl', 'p_resolved');
@@ -910,7 +911,13 @@ end
 B = report_table(ctx, 'bumper/calibration.csv');
 B = B(strcmp(B.sweep, 'angles') & strcmp(B.('case'), 'tilt_5') & B.spacing_deg == spacing, :);
 bNone = one_value(B, 'method', 'none', 'rms_deg');
-bTable = one_value(B, 'method', 'table', 'rms_deg');
+% The calibration with the lowest RMS error at this spacing.
+keys = {'boresight', 'global', 'table', 'fourier', 'global+gp'};
+phrases = {'a gain-phase fit at 0 deg', 'one full matrix', 'a lookup table', ...
+    'a Fourier series', 'a matrix plus GP residual'};
+C = B(ismember(B.method, keys), :);
+[bBest, iBest] = min(C.rms_deg);
+phrase = phrases{strcmp(keys, C.method{iBest})};
 results = {
     sprintf('Two targets %g%s apart in one snapshot (%g dB):', sep, deg, snr)
     sprintf('SBL separates %.0f %%, the angle FFT %.0f %%', 100 * pSbl, 100 * pFft)
@@ -919,7 +926,7 @@ results = {
     sprintf('angle error at most %.2f%s (90th percentile)', max(D.p90_abs_deg), deg)
     ''
     sprintf('Bumper tilted 5%s, calibrated every %g%s:', deg, spacing, deg)
-    sprintf('RMS error %.2f%s without, %.2f%s with a table', bNone, deg, bTable, deg)};
+    sprintf('RMS error %.2f%s without, %.2f%s with %s', bNone, deg, bBest, deg, phrase)};
 % Undocked first: a docked figure ignores its Position, which would change the size.
 fig = figure('WindowStyle', 'normal', 'Units', 'pixels', 'Position', [20, 20, 1280, 640], ...
     'Color', S.surface, 'InvertHardcopy', 'off', 'Tag', 'mimo-figure');
@@ -981,7 +988,7 @@ if isempty(T)
 end
 styles = S.tdm;
 [styles.label] = deal('No correction', 'Measured Doppler', 'Doppler + wrap test');
-h = method_lines(ax, T, styles, 'case', 'speed_mps', 'p90_abs_deg');
+h = method_lines(ax, T, styles, 'case', 'speed_mps', 'p90_abs_deg', {'p90_lo', 'p90_hi'});
 vmax = T.vmax_mps(1);
 span_lines(ax, S, vmax, max(T.speed_mps));
 set(ax, 'YScale', 'log');
@@ -1008,7 +1015,7 @@ if isempty(T)
     error('figures:hero', 'no tilt_5 rows in calibration.csv');
 end
 styles = S.calBumper(ismember({S.calBumper.key}, {'none', 'global', 'table'}));
-h = method_lines(ax, T, styles, 'method', 'spacing_deg', 'rms_deg');
+h = method_lines(ax, T, styles, 'method', 'spacing_deg', 'rms_deg', {'rms_lo', 'rms_hi'});
 ticks = [1, 1.5, 2, 3, 5, 7.5, 15];
 set(ax, 'XScale', 'log', 'YScale', 'log', 'XTick', ticks, 'XTickLabel', num_labels(ticks), ...
     'XDir', 'reverse');
