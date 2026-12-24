@@ -23,7 +23,7 @@ With one snapshot at 10 dB, SBL separates two targets 8° apart in 77 % of trial
 | Two targets 20° apart, one snapshot, 20 dB | RMSE (Cramer-Rao bound 0.246°) | Angle FFT 2.50° (median 0.30°, set by a few large misses) | **SBL 0.268°** (ESPRIT 0.282°) | `reports/sim/rmse_vs_snr.csv` |
 | Moving target, 2 transmitters taking turns, 0 to 24 m/s | Worst 90th percentile angle error | Measured Doppler alone 14.6° | **0.41°** with the wrap hypothesis test | `reports/tdm/tdm_vs_speed.csv` |
 | Gain, phase and coupling errors, 3 pilot targets | 90th percentile angle error | No calibration 3.35° | **0.43°** (gain-phase plus coupling) | `reports/sim/calibration_vs_pilots.csv` |
-| Bumper tilted 5°, calibration angles 1.5° apart | RMS error on held-out angles | No calibration 2.68° | **0.15°** with a lookup table (GP residual 0.48°, Fourier series 0.79°) | `reports/bumper/calibration.csv` |
+| Bumper tilted 5°, calibration angles 2° apart, 20 noise draws | RMS error on held-out angles | No calibration 2.69° | **0.62°** with a full matrix plus GP residual (lookup table 0.83°) | `reports/bumper/calibration.csv` |
 
 ## The problem
 
@@ -97,8 +97,8 @@ The documentation follows the engineering order of the work:
 | Motion phase, 2 TX, 0 to 24 m/s (150 trials per speed) | 90th percentile error | No correction 6.49° at 8 m/s; measured Doppler alone 13.2° to 14.6° above v_max | Wrap test 0.33° to 0.41° at every speed | `configs/studies/tdm.json` | `reports/tdm/tdm_vs_speed.csv` |
 | Channel errors without calibration, ESPRIT, 100 random arrays | Median error | Perfect array 0.16° to 0.20° | No method here, the cost of the errors: 0.79° at 10° phase spread, 0.88° at -10 dB coupling | `configs/studies/calibration.json` | `reports/sim/imperfections.csv` |
 | Pilot calibration, 30 dB, 100 arrays x 20 test targets | 90th percentile error | No calibration 3.1° to 3.8° | Gain-phase plus coupling 0.40° to 0.43° from 3 pilots | `configs/studies/calibration.json` | `reports/sim/calibration_vs_pilots.csv` |
-| Bumper tilted 10°, calibration angles 1.5° apart (one noise draw) | RMS error, held-out angles | No calibration 3.32° to 3.38° | Lookup table 0.092° | `configs/bumper.json`, `configs/studies/bumper.json` | `reports/bumper/calibration.csv` |
-| Bumper tilted 5°, 2° spacing, every estimator (one noise draw) | RMS error, held-out angles | No calibration 2.61° to 3.09° | Angle FFT with GP residual 0.21°, SBL 0.22° | `configs/studies/bumper.json` | `reports/bumper/calibration_estimators.csv` |
+| Bumper tilted 10°, calibration angles 1.5° apart (20 noise draws) | RMS error, held-out angles | No calibration 3.33° | Lookup table 0.091° (0.089° to 0.094°), GP residual 0.110° | `configs/bumper.json`, `configs/studies/bumper.json` | `reports/bumper/calibration.csv` |
+| Bumper tilted 5°, 2° spacing, every estimator (20 noise draws) | RMS error, held-out angles | No calibration 2.60° to 2.98° | Angle FFT with GP residual 0.42°, SBL with lookup table 0.42° | `configs/studies/bumper.json` | `reports/bumper/calibration_estimators.csv` |
 | Two targets in one cell, speeds one Doppler span apart, 2 TX (400 trials) | Probability of resolution | Any single correction 0.00 to 0.02 | ESPRIT inside the blocks 0.92 | `configs/studies/partcal.json` | `reports/partcal/wraps.csv` |
 | Run time, 8 antennas, one snapshot (25 repeats) | Median time per call | Angle FFT as a 0.25° grid search with peak refinement 0.80 ms | ESPRIT 0.10 ms (SBL 9.6 ms) | `studies/timing.m` | `reports/runtime/runtime.csv` |
 
@@ -106,7 +106,7 @@ The simulation needs no split of a dataset: within each study every point has it
 
 Every figure, with the full numbers and what they mean, is in [docs/06_results.md](docs/06_results.md); settings and seeds per study in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
-**Failure cases.** With two targets of equal speed in one cell, the wrap hypothesis test keeps the hypothesis with the highest beam peak and resolves the pair in only 0.685 of trials on the 2 TX layout (1.00 on 3 TX), where the measured-Doppler correction alone resolves 1.00. One full calibration matrix is unstable near 9 pilots, where its least-squares system of 64 matrix entries plus one amplitude per pilot becomes square (24.5° at 8 pilots). MUSIC and ESPRIT as implemented here (forward-backward averaging and smoothing, which assume a uniform line) take only corrected data, not a calibrated manifold, so they stay at 2.42° to 2.65° behind the tilted bumper.
+**Failure cases.** With two targets of equal speed in one cell, the wrap hypothesis test keeps the hypothesis with the highest beam peak and resolves the pair in only 0.685 of trials on the 2 TX layout (1.00 on 3 TX), where the measured-Doppler correction alone resolves 1.00. One full calibration matrix is unstable near 9 pilots, where its least-squares system of 64 matrix entries plus one amplitude per pilot becomes square (24.5° at 8 pilots). MUSIC and ESPRIT as implemented here (forward-backward averaging and smoothing, which assume a uniform line) take only corrected data, not a calibrated manifold, so they stay at 2.43° to 2.64° behind the tilted bumper. Behind the 5° tilt, a few held-out angles keep errors of 6.8° to 8.6° for every interpolating calibration at 1° to 2° spacing, so the RMS there (0.27° to 1.14°) is several times the median (0.06° to 0.20°).
 
 ## Quickstart
 
@@ -181,7 +181,7 @@ Its radar settings are copied, with their source, into `configs/radar.json`. The
 - The bumper is an analytic model: a dielectric slab with an assumed tilt, curvature and array-face reflection. It shows how calibration behaves against an error that changes with angle, not what a given bumper does.
 - The bumper calibration is fitted and scored on the same simulated bumper at 40 dB, with no mounting tolerance or drift between calibration and use.
 - The partly calibrated and motion-phase studies assume targets at zero elevation. On the 3 TX layout an elevation would read as a block offset.
-- The bumper calibration studies use one noise draw per point, so gaps smaller than about 0.2° between methods are not read as findings.
+- Each bumper calibration point is repeated over 20 noise draws of one simulated bumper: the intervals cover the noise, not differences between bumpers.
 - The estimators are given the number of targets; estimating it is not part of these studies.
 - Run times are from MATLAB Online with 8 threads and depend on the machine.
 - The recordings code is included but not run in this version. Its settings and pass criteria were fixed before the recordings run ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md), [configs/frozen_choices.json](configs/frozen_choices.json)). The calibration choices it uses were made on the tuning days by an earlier version of this project, which also scored the test days once with them, on 2026-12-08. Those numbers are not quoted here because the code that produced them is not in this repository, and the test-day scores of the update will not be a first look at those days.
