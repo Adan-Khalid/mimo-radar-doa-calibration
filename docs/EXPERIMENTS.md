@@ -41,7 +41,7 @@ Days 2019-04-09 and 2019-04-30, 12 recordings, every third frame. Choices only; 
 
 ## Recordings, test days (scored once, with the frozen chain)
 
-Days 2019-05-09 and 2019-05-29, every third frame (frame number divisible by 3, fixed before scoring). Two objects: measured snapshots of two separately labelled detections (SNR at least 20 dB, never from the same frame) scaled to equal power and added, label separation within 1 deg of the nominal value; resolved when two angles are each within half the separation of their label angles.
+Days 2019-05-09 and 2019-05-29, every third frame (frame number divisible by 3, fixed before the recordings run). An earlier version of this project already scored these days once, on 2026-12-08, with the same frozen choices, so this scoring is not a first look at them. Two objects: measured snapshots of two separately labelled detections (SNR at least 20 dB, never from the same frame) scaled to equal power and added, label separation within 1 deg of the nominal value; resolved when two angles are each within half the separation of their label angles.
 
 | ID | Chain | Output | Result (95 % interval over recordings) |
 | --- | --- | --- | --- |

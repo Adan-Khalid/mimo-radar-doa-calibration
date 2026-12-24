@@ -178,7 +178,7 @@ Robustness costs the aperture between the blocks, but it also covers offsets tha
 - **Motion phase:** circular regression of that residual phase on the labelled radial speed, slope by grid search over the mean resultant length.
 - **Channel gains:** one gain per virtual channel fitted to the labelled angles, as in section 1.12, optionally with transmit and receive structure.
 - **Angle scale:** an error that grows with angle is a change of scale in $u$: $\sin\theta_{est} = s \sin\theta_{label}$. The factor $s$ is found by a grid search that minimises the median absolute error, and applied as $\theta = \arcsin(\sin\theta_{est}/s)$.
-- **Choice of chain:** calibration chains are compared by leaving one tuning recording out at a time; a more complex chain must beat a simpler one by more than 0.02°. The chosen chain is frozen before the test days are scored, once.
+- **Choice of chain:** calibration chains are compared by leaving one tuning recording out at a time; a more complex chain must beat a simpler one by more than 0.02°. The chosen chain is frozen before this code scores the test days, which it does once.
 
 Labels have their own errors, so the error against labels combines radar error and label error. Calibrating against labels also absorbs any fixed offset between the label frame and the radar.
 

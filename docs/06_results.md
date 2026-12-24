@@ -2,7 +2,7 @@
 
 This version reports the simulation studies. Every number on this page is read from a table in `reports/` that `run_all('full')` writes, and every figure is drawn from those tables by `studies/figures.m`. The settings, seed and output file of each study are in [EXPERIMENTS.md](EXPERIMENTS.md) (rows S1 to S13), the checks against known truth in [05_verification.md](05_verification.md), and the reasons behind each choice in [DECISIONS.md](DECISIONS.md).
 
-The evaluation on recorded road scenes is not in this version: the calibration of the recordings against their labels, the receiver-mismatch check and the one-time scoring of the held-out test days. Its settings, the calibration chain it will score and its pass criteria were fixed before the recordings run (`configs/frozen_choices.json`; rows RD1 to RD6 and E1 of [EXPERIMENTS.md](EXPERIMENTS.md)). They stay as written for the update that adds it.
+The evaluation on recorded road scenes is not in this version: the calibration of the recordings against their labels, the receiver-mismatch check and the one-time scoring of the held-out test days. Its settings, the calibration chain it will score and its pass criteria were fixed before the recordings run (`configs/frozen_choices.json`; rows RD1 to RD6 and E1 of [EXPERIMENTS.md](EXPERIMENTS.md)). They stay as written for the update that adds it. The calibration choices are those an earlier version of this project made on the tuning days; it scored the test days once with them, on 2026-12-08, so the test-day scores of the update will not be a first look at those days.
 
 Intervals are 95 %: bootstrap over Monte Carlo trials for RMSE, Wilson intervals for probabilities. "Angle FFT" is the classic beamformer (Bartlett), the baseline throughout.
 

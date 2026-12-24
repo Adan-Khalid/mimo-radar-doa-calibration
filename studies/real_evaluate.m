@@ -6,7 +6,7 @@ function files = real_evaluate(mode, outRoot, part, action)
 %   and checks its hash, that it matches configs/frozen_choices.json, and that the snapshot
 %   file was made with the front-end settings the chain was frozen with. The scored rows
 %   are the test-day rows whose frame number is divisible by test_score_frame_divisor of
-%   configs/real.json (every third frame), a rule fixed before the test days were scored.
+%   configs/real.json (every third frame), a rule fixed before the recordings run.
 %   It writes under outRoot/real:
 %     test_scores.csv           one row per estimator (mimo.doa.method_names) and data
 %                               (raw, calibrated): rows, recordings, median absolute error

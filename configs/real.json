@@ -12,7 +12,7 @@
   },
   "_frame_step_note": "The front end runs on the first frame file of a recording and then on every frame_step-th file: every third file on the tuning days (about 300 frames per recording), every file on the test days (898 frames per recording).",
   "test_score_frame_divisor": 3,
-  "_test_score_note": "The test-day scores use only the rows whose frame number is divisible by this (every third frame), fixed before the test days were scored.",
+  "_test_score_note": "The test-day scores use only the rows whose frame number is divisible by this (every third frame), fixed before the recordings run of this version.",
   "label_speed": {
     "half_window": 5,
     "max_ground_speed_mps": 20.0

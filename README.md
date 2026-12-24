@@ -11,7 +11,7 @@
 </p>
 <p align="center"><em>Three problems of the radar in simulation, each method against its baseline: two close targets in one snapshot, a moving target while the transmitters take turns, and a bumper tilted 5° in front of the antennas.</em></p>
 
-**Scope of this version.** Every result here comes from simulation with known truth. The code for recorded road scenes is included: the front end, the calibration against camera labels, a receiver-mismatch check and a one-time scoring of held-out test days. Its results are not in this version and will follow in an update. Its settings and pass criteria were fixed before the recordings run ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md), [configs/frozen_choices.json](configs/frozen_choices.json)), and they stay as written.
+**Scope of this version.** Every result here comes from simulation with known truth. The code for recorded road scenes is included: the front end, the calibration against camera labels, a receiver-mismatch check and a one-time scoring of held-out test days. Its results are not in this version and will follow in an update. Its settings and pass criteria were fixed before the recordings run ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md), [configs/frozen_choices.json](configs/frozen_choices.json)), and they stay as written. The calibration choices are those an earlier version of this project made on the tuning days; it scored the test days once with them, on 2026-12-08, so the test-day scores of the update will not be a first look at those days.
 
 ## Results at a glance
 

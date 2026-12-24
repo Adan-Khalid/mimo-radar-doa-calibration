@@ -25,7 +25,7 @@ function s = real_settings(mode)
 %     quantiles            the 401 probabilities of the error quantile table
 %     rowsPerJob           snapshots per estimation job: 500 ('full'), 50 ('quick')
 %     quickRowStep         the quick run scores every 10th row (a dry run of the code)
-%   These numbers were fixed before the test days were scored. The calibration choices
+%   These numbers were fixed before the recordings run. The calibration choices
 %   themselves are in configs/frozen_choices.json.
 arguments
     mode (1, :) char {mustBeMember(mode, {'quick', 'full'})}

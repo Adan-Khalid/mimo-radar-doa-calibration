@@ -13,7 +13,7 @@ run_all('full')    % the published trial counts
 
 ## Real recordings (optional, not evaluated in this version)
 
-This version reports simulation results only. The code for the recordings is included: the front end, the calibration against labels, the receiver-mismatch check and the one-time scoring of the test days, with their settings fixed in advance (`configs/frozen_choices.json`, `docs/EXPERIMENTS.md`). Their results will follow in an update.
+This version reports simulation results only. The code for the recordings is included: the front end, the calibration against labels, the receiver-mismatch check and the one-time scoring of the test days, with their settings fixed in advance (`configs/frozen_choices.json`, `docs/EXPERIMENTS.md`). Their results will follow in an update. An earlier version of this project already scored the test days once with the same calibration choices, on 2026-12-08.
 
 The real-data part uses the University of Washington recordings "Raw ADC Data of 77GHz MMWave radar for Automotive Object Detection" (IEEE DataPort, doi 10.21227/xm40-jx59, CC BY 4.0). Source, licence, size and citation: `docs/DATA_CARD.md`.
 

@@ -41,8 +41,8 @@ function files = real_calibration(mode, outRoot, part, action)
 %                               detection's own recording left out
 %   files = real_calibration(mode, outRoot, 'all', 'list') only returns the paths.
 %
-%   The chain is not chosen here. It was fixed on the tuning days before the test days
-%   were scored (configs/frozen_choices.json); only its gain values are fitted. The
+%   The chain is not chosen here. It was fixed on the tuning days
+%   (configs/frozen_choices.json); only its gain values are fitted. The
 %   selection table is kept for the record: when the selection rule (the lowest median
 %   error, unless a simpler chain comes within the margin of it, then the simplest such
 %   chain) picks another chain, the study prints so and the frozen chain stays. In 'full'
