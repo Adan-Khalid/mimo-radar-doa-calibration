@@ -5,7 +5,7 @@
 First public version, with the simulation studies.
 
 - Five estimators (angle FFT, MUSIC, ESPRIT, IAA, SBL) with one calling convention, and the deterministic and stochastic Cramer-Rao bounds.
-- Accuracy against SNR and snapshots, and probability of resolution against separation, with 95 % intervals.
+- Accuracy against SNR and snapshots, and probability of resolution against separation and against the phase difference of two echoes, with 95 % intervals.
 - The motion phase of time-division MIMO, corrected with the measured Doppler and a test of the wrap counts.
 - Gain, phase and coupling errors, and pilot calibration with structured and unstructured models.
 - An analytic bumper model and calibration that varies with angle, repeated over 20 noise draws per point.

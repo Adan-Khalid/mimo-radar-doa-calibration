@@ -73,6 +73,9 @@ The documentation follows the engineering order of the work:
 <p align="center"><img src="reports/figures/estimators_resolution.png" alt="Probability of resolving two sources against their separation for five estimators, at 10 and 20 dB with one snapshot and for a coherent pair" width="800"></p>
 <p align="center"><em>At its own resolution limit (dashed line) the angle FFT separates about half the pairs; SBL and ESPRIT separate most pairs 8° apart from a single snapshot at 10 dB.</em></p>
 
+<p align="center"><img src="reports/figures/estimators_phase.png" alt="Probability of resolution and RMSE of five estimators against the phase difference of two echoes 8 degrees apart, with the Cramer-Rao bound" width="800"></p>
+<p align="center"><em>Two targets 8° apart, one snapshot, 20 dB, against the phase difference of their echoes at the array centre. SBL resolves at least 91 % of pairs at every phase, but in opposite phase it is biased by about 3° (RMSE 3.00° against ESPRIT's 1.98°, bound 1.79°). The angle FFT's spike at 135° is two lobes of a split beam that happen to fall within 4° of the targets.</em></p>
+
 <p align="center"><img src="reports/figures/tdm_motion_phase.png" alt="90th percentile angle error against radial speed for no correction, measured Doppler and the wrap hypothesis test, on two layouts" width="720"></p>
 <p align="center"><em>The measured Doppler corrects the motion phase until the speed wraps; testing the wrap counts keeps the error flat to 24 m/s.</em></p>
 
@@ -81,7 +84,7 @@ The documentation follows the engineering order of the work:
 
 **Checked against known truth.** Before any comparison, the code is checked where the answer is known ([docs/05_verification.md](docs/05_verification.md)):
 
-- 121 unit tests in 12 classes compare each block with a closed form or a noise-free case, and all pass in the release run ([reports/tests/test_results.csv](reports/tests/test_results.csv)).
+- 123 unit tests in 12 classes compare each block with a closed form or a noise-free case, and all pass in the release run ([reports/tests/test_results.csv](reports/tests/test_results.csv)).
 - With one snapshot from 10 dB on, ESPRIT stays within 1.03 to 1.15 times the Cramer-Rao bound; with 64 snapshots at 10 dB, ESPRIT (0.0858°) and SBL (0.0807°) sit on the stochastic bound (0.0806°), inside their intervals.
 - The design step predicted that the measured-Doppler correction fails above 8.11 m/s on the 2 TX layout; it holds 0.33 to 0.40° (90th percentile) up to 8 m/s and fails from 9 m/s on. The wrap hypothesis test picks the true wrap count in every trial.
 - A flat bumper parallel to the array gives no angle error (largest 3e-7°, rounding). Unknown block phases raise the one-target bound 2.05 times on the 2 TX line, and estimating them from the snapshot reaches that bound (0.42 to 0.47° against 0.44 to 0.45°).
@@ -94,19 +97,20 @@ The documentation follows the engineering order of the work:
 | Accuracy, 64 snapshots, 10 dB (200 trials) | RMSE | Angle FFT 0.124° | SBL 0.0807°, ESPRIT 0.0858°; bound 0.0806° | `configs/studies/estimators.json` | `reports/sim/rmse_vs_snapshots.csv` |
 | Resolution, one snapshot, 20 dB, 6° apart | Probability of resolution | Angle FFT 0.01 | ESPRIT 0.89, SBL 0.87 | `configs/studies/estimators.json` | `reports/sim/resolution.csv` |
 | Coherent pair, 16 snapshots, 20 dB (200 trials) | Smallest separation resolved | Angle FFT 12° | MUSIC and ESPRIT with smoothing 4° | `configs/studies/estimators.json` | `reports/sim/resolution.csv` |
+| Phase difference of two echoes 8° apart, one snapshot, 20 dB | Probability of resolution at the worst phase; RMSE in opposite phase | Angle FFT 0.00 (0.90 at 135° only) | SBL 0.91 (ESPRIT 0.79, MUSIC 0.36, IAA 0.30, all in phase); in opposite phase ESPRIT 1.98°, IAA 2.02°, SBL 3.00°, bound 1.79° | `configs/studies/estimators.json` | `reports/sim/resolution_vs_phase.csv` |
 | Motion phase, 2 TX, 0 to 24 m/s (150 trials per speed) | 90th percentile error | No correction 6.49° at 8 m/s; measured Doppler alone 13.2° to 14.6° above v_max | Wrap test 0.33° to 0.41° at every speed | `configs/studies/tdm.json` | `reports/tdm/tdm_vs_speed.csv` |
 | Channel errors without calibration, ESPRIT, 100 random arrays | Median error | Perfect array 0.16° to 0.20° | No method here, the cost of the errors: 0.79° at 10° phase spread, 0.88° at -10 dB coupling | `configs/studies/calibration.json` | `reports/sim/imperfections.csv` |
 | Pilot calibration, 30 dB, 100 arrays x 20 test targets | 90th percentile error | No calibration 3.1° to 3.8° | Gain-phase plus coupling 0.40° to 0.43° from 3 pilots | `configs/studies/calibration.json` | `reports/sim/calibration_vs_pilots.csv` |
 | Bumper tilted 10°, calibration angles 1.5° apart (20 noise draws) | RMS error, held-out angles | No calibration 3.33° | Lookup table 0.091° (0.089° to 0.094°), GP residual 0.110° | `configs/bumper.json`, `configs/studies/bumper.json` | `reports/bumper/calibration.csv` |
 | Bumper tilted 5°, 2° spacing, every estimator (20 noise draws) | RMS error, held-out angles | No calibration 2.60° to 2.98° | Angle FFT with GP residual 0.42°, SBL with lookup table 0.42° | `configs/studies/bumper.json` | `reports/bumper/calibration_estimators.csv` |
 | Two targets in one cell, speeds one Doppler span apart, 2 TX (400 trials) | Probability of resolution | Any single correction 0.00 to 0.02 | ESPRIT inside the blocks 0.92 | `configs/studies/partcal.json` | `reports/partcal/wraps.csv` |
-| Run time, 8 antennas, one snapshot (25 repeats) | Median time per call | Angle FFT as a 0.25° grid search with peak refinement 0.80 ms | ESPRIT 0.10 ms (SBL 9.6 ms) | `studies/timing.m` | `reports/runtime/runtime.csv` |
+| Run time, 8 antennas, one snapshot (25 repeats) | Median time per call | Angle FFT as a 0.25° grid search with peak refinement 0.61 ms | ESPRIT 0.11 ms (SBL 9.2 ms) | `studies/timing.m` | `reports/runtime/runtime.csv` |
 
 The simulation needs no split of a dataset: within each study every point has its own fixed seed, with one random stream per trial, and every fitted calibration is scored on separate test targets (pilot study) or held-out angles (bumper studies). The recordings update will use a split by recording day, also fixed in advance.
 
 Every figure, with the full numbers and what they mean, is in [docs/06_results.md](docs/06_results.md); settings and seeds per study in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
-**Failure cases.** With two targets of equal speed in one cell, the wrap hypothesis test keeps the hypothesis with the highest beam peak and resolves the pair in only 0.685 of trials on the 2 TX layout (1.00 on 3 TX), where the measured-Doppler correction alone resolves 1.00. One full calibration matrix is unstable near 9 pilots, where its least-squares system of 64 matrix entries plus one amplitude per pilot becomes square (24.5° at 8 pilots). MUSIC and ESPRIT as implemented here (forward-backward averaging and smoothing, which assume a uniform line) take only corrected data, not a calibrated manifold, so they stay at 2.43° to 2.64° behind the tilted bumper. Behind the 5° tilt, a few held-out angles keep errors of 6.8° to 8.6° for every interpolating calibration at 1° to 2° spacing, so the RMS there (0.27° to 1.14°) is several times the median (0.06° to 0.20°).
+**Failure cases.** With two targets of equal speed in one cell, the wrap hypothesis test keeps the hypothesis with the highest beam peak and resolves the pair in only 0.685 of trials on the 2 TX layout (1.00 on 3 TX), where the measured-Doppler correction alone resolves 1.00. One full calibration matrix is unstable near 9 pilots, where its least-squares system of 64 matrix entries plus one amplitude per pilot becomes square (24.5° at 8 pilots). MUSIC and ESPRIT as implemented here (forward-backward averaging and smoothing, which assume a uniform line) take only corrected data, not a calibrated manifold, so they stay at 2.43° to 2.64° behind the tilted bumper. Behind the 5° tilt, a few held-out angles keep errors of 6.8° to 8.6° for every interpolating calibration at 1° to 2° spacing, so the RMS there (0.27° to 1.14°) is several times the median (0.06° to 0.20°). With one snapshot the phase difference of two echoes matters: in opposite phase at the array centre, SBL misses a pair 8° apart by 2.98° (median), 1.67 times the bound in RMSE, and without noise it settles outside the true pair however long it iterates (`sbl_stops_outside_an_opposite_phase_pair`); MUSIC and IAA resolve an in-phase pair in only 0.36 and 0.30 of trials.
 
 ## Quickstart
 
@@ -122,7 +126,7 @@ run_all('quick')   % a few minutes: design table, tests, every study with few tr
 run_all('full')    % the published results (reports/, assets/)
 ```
 
-The full run took about 25 minutes in MATLAB Online with 8 threads. Outside MATLAB Online, `run_all` uses 2 threads and one worker unless told otherwise, for example `run_all('full', 'threads', 8, 'workers', 8)`.
+Run from scratch, the steps add up to about 23 minutes in MATLAB Online with 8 threads, 11 of them for the bumper calibration (step times in `reports/logs/progress.csv`). Outside MATLAB Online, `run_all` uses 2 threads and one worker unless told otherwise, for example `run_all('full', 'threads', 8, 'workers', 8)`.
 
 To run only the unit tests:
 
@@ -190,7 +194,7 @@ Its radar settings are copied, with their source, into `configs/radar.json`. The
 ## Tool experience summary
 
 - **MATLAB (base, no toolboxes):** array model, five estimators, Cramer-Rao bounds, calibration and bumper model, written from the equations ([src/+mimo](src/+mimo)).
-- **matlab.unittest:** 121 tests in 12 classes, checked against closed forms and noise-free cases, all passing in the release run ([tests/](tests), results in [reports/tests/test_results.csv](reports/tests/test_results.csv)).
+- **matlab.unittest:** 123 tests in 12 classes, checked against closed forms and noise-free cases, all passing in the release run ([tests/](tests), results in [reports/tests/test_results.csv](reports/tests/test_results.csv)).
 - **Monte Carlo with reproducible random streams:** one `mrg32k3a` substream per trial, so results do not depend on the order trials run in ([studies/private/trial_stream.m](studies/private/trial_stream.m)).
 - **Bootstrap and Wilson intervals:** 95 % intervals on RMSE, probabilities of resolution and 90th percentile errors, resampling whole trials or draws where errors share them ([src/+mimo/+eval](src/+mimo/+eval)).
 - **Parallel runs on thread workers:** independent sweep points on `backgroundPool` ([src/+mimo/+util/run_points.m](src/+mimo/+util/run_points.m)).

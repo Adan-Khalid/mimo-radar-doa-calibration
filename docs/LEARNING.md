@@ -133,10 +133,13 @@ For the recordings: `T_c = 60 us` and `lambda` about 3.9 mm, so the second trans
 
 **Rejected.** LASSO (needs a regularisation weight tuned per SNR); orthogonal matching pursuit (greedy, poor for close sources); SPARROW (a compact reformulation of l2,1 mixed-norm minimisation, with a gridless variant; the recorded alternative for a next step).
 
+**Known limitation.** With one snapshot of two close sources whose echoes are in opposite phase at the array centre, SBL settles on a pair outside the true one. The update starts from the beam spectrum, which in that case has its two lobes outside the pair, and it converges to a fixed point near them; each peak is then refined only near its grid point, so the refinement cannot pull it back. Without noise, 20 times more iterations do not move it (test `sbl_stops_outside_an_opposite_phase_pair`). With noise, 8 deg apart at 20 dB, the pair still counts as resolved (0.96), but the RMSE is 3.00 deg, 1.67 times the bound, where ESPRIT reaches 1.98 (S14). A joint refinement of both peaks, or several starting spectra, are the candidate fixes; neither is in this version.
+
 **Questions and short answers.**
 1. *Why does evidence maximisation give a sparse result?* The marginal likelihood penalises explaining data with many active columns (the log-determinant term), so unneeded `gamma_k` go to zero.
 2. *Why learn the noise power?* A wrong noise power biases the number and size of active atoms; learning it keeps the method self-contained and the comparison fair.
 3. *What is grid mismatch and how is it handled?* A source between grid points spreads over neighbours; refining each peak continuously after the grid solution removes that error.
+4. *Why can SBL miss a close pair in opposite phase with one snapshot?* Its update starts from the beam spectrum and only moves the solution locally. In opposite phase the beam has its lobes outside the pair, so the update settles there and the per-peak refinement is too local to correct it. ESPRIT solves for the angles directly from the shift between subarrays, so it has no starting spectrum to be misled by.
 
 ## 10. Probability of resolution and intervals
 

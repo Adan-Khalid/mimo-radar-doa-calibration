@@ -20,9 +20,10 @@ Array for the estimator studies: 8-element half-wavelength line (the virtual arr
 | [S8](#s8) | Angle error caused by the bumper model, no calibration | tilt 5 deg: RMS 2.88 deg, largest 9.31; an untilted flat bumper causes none |
 | [S9](#s9) | Calibration that varies with angle, against calibration-angle density | tilt 5 deg, 2 deg spacing: RMS 2.69 deg without calibration, 0.62 with the full matrix plus GP residual, 0.83 with the lookup table |
 | [S10](#s10) | Bumper calibration with every estimator | tilt 5 deg, 2 deg spacing: angle FFT with the GP residual and SBL with the table 0.42 deg; MUSIC and ESPRIT 2.43 to 2.64 |
-| [S11](#s11) | Run time per call | 8 antennas, one snapshot: ESPRIT 0.10 ms, angle FFT 0.80, SBL 9.6 |
+| [S11](#s11) | Run time per call | 8 antennas, one snapshot: ESPRIT 0.11 ms, angle FFT 0.61, SBL 9.2 |
 | [S12](#s12) | Partly calibrated array: an unknown phase on every transmitter block after the first | unknown offsets raise the one-target bound 2.05 times (2 x 4 line); ESPRIT inside the blocks resolves 0.97 to 0.99 of pairs |
 | [S13](#s13) | The TDM motion phase as a block offset, with one or two targets per cell | speeds one Doppler span apart: single corrections resolve at most 0.06, ESPRIT inside the blocks 0.92 (2 TX) and 0.99 (3 TX) |
+| [S14](#s14) | Probability of resolution and RMSE against the phase difference of two echoes | 8 deg apart, one snapshot, 20 dB: SBL resolves 0.91 to 1.00 at every phase but has 3.00 deg RMSE in opposite phase (bound 1.79, ESPRIT 1.98); MUSIC 0.36 and IAA 0.30 in phase |
 
 ### S1
 
@@ -76,6 +77,7 @@ Probability of resolution against separation.
   - At 20 dB, 6 deg apart: ESPRIT 0.89, SBL 0.87, MUSIC 0.75, IAA 0.61, angle FFT 0.01.
   - The angle FFT reaches 0.64 at 16 deg (10 dB), just beyond its 14.5 deg resolution.
   - Coherent pair: ESPRIT and MUSIC with smoothing resolve 4 deg (0.995 each), SBL from 6 deg (0.31 at 4), IAA from 8 deg (0.145 at 6), the angle FFT from 12 deg (0.43 at 10).
+  - The phases of the two one-snapshot echoes are drawn at random in every trial, so these probabilities average over their phase difference; S14 holds it fixed.
 
 ### S5
 
@@ -148,6 +150,7 @@ Calibration that varies with angle, against calibration-angle density.
   - At 3 deg spacing the GP is lowest on the 10 deg tilt (0.99 against the table's 1.36) and ties with the table on the 5 deg tilt (1.45 each); at 5 deg spacing or wider no method gets below 1.6 deg on the tilted bumpers.
   - Curved bumper: every model with more than one unknown per antenna reaches 0.21 to 0.26 at any density, against 0.46 to 0.47 without calibration or with gain-phase at 0 deg.
   - Calibration SNR (tilt 5, 2 deg spacing): GP 1.50, 0.75, 0.61, 0.69 and table 1.32, 0.85, 0.83, 0.82 at 20, 30, 40, 50 dB; the table's 0.83 at 40 dB matches the density sweep.
+
 ### S10
 
 Bumper calibration with every estimator.
@@ -160,6 +163,7 @@ Bumper calibration with every estimator.
   - With the full matrix plus GP: angle FFT 0.42 (0.30 to 0.52), SBL 0.52, IAA 0.85; with the lookup table: SBL 0.42 (0.30 to 0.51), angle FFT 0.60, IAA 1.02; with the Fourier series: IAA 0.97, angle FFT 1.04, SBL 1.10.
   - S10 scores its own test angles (every 1 deg) and draws, so its numbers are compared with each other, not with S9's.
   - MUSIC and ESPRIT get the corrected data only (as implemented here, with forward-backward averaging and smoothing, they assume a uniform line), so the table and Fourier, which correct the manifold, leave them at 2.60 to 2.64; the full matrix, alone or under the GP, takes them to 2.43 to 2.54.
+
 ### S11
 
 Run time per call.
@@ -168,9 +172,10 @@ Run time per call.
 - **Seed:** 2026
 - **Output:** `reports/runtime/runtime.csv`, `reports/figures/estimators_runtime.png`
 - **Result:**
-  - 8 antennas, one snapshot: ESPRIT 0.10 ms, angle FFT 0.80, MUSIC 0.84, IAA 4.1, SBL 9.6. 32 antennas: ESPRIT 0.22, MUSIC 1.13, angle FFT 1.18, IAA 9.0, SBL 11.9.
+  - 8 antennas, one snapshot: ESPRIT 0.11 ms, angle FFT 0.61, MUSIC 0.67, IAA 3.2, SBL 9.2. 32 antennas: ESPRIT 0.24, MUSIC 1.04, angle FFT 1.17, IAA 7.4, SBL 10.7.
   - The angle FFT here is a search on a 0.25 deg grid with refinement of each peak (as for MUSIC), not a single FFT, so its time is that of the search; ESPRIT needs no search.
-  - The 90th percentiles are 1.1 to 2.7 times the medians.
+  - The 90th percentiles are 1.06 to 1.86 times the medians.
+  - The timing is measured again whenever the estimator code or `configs/studies/estimators.json` changes, so these medians come from the latest such run, on the machine named in the table.
 
 ### S12
 
@@ -198,6 +203,21 @@ The TDM motion phase as a block offset: one target against radial speed, and two
   - For one target per cell the hypothesis test is the fix, and the robust estimators only cost some accuracy.
   - Two targets, equal speeds: measured-correction ESPRIT 1.00 on both layouts; with the hypothesis test, which keeps the hypothesis with the highest beam peak, 0.685 (0.64 to 0.73) on 2 TX and 1.00 on 3 TX; offset from the snapshot 0.70 and 0.78; RARE 0.98 and 0.92; ESPRIT inside blocks 0.985 and 0.98.
   - Speeds one span apart: every method that applies one correction to the snapshot resolves 0.00 to 0.06 (shared antennas 0.035); ESPRIT inside blocks 0.92 (0.89 to 0.94) with 2 TX and 0.99 (0.97 to 1.00) with 3 TX; RARE 0.86 and 0.99.
+
+### S14
+
+Probability of resolution and RMSE against the phase difference of two echoes at the array centre.
+
+- **Settings:** `configs/studies/estimators.json` (`resolution_vs_phase`): 1 snapshot, 20 dB, two sources 8 deg apart, centre uniform in +-20 deg; phase difference of the two echoes at the array centre 0 to 180 deg in 15 deg steps, with one common phase uniform per trial; 300 trials per phase; deterministic bound; settings of the estimators as in S1 to S4
+- **Seed:** 2026 + 95000 + the phase difference in deg
+- **Output:** `reports/sim/resolution_vs_phase.csv`, `reports/figures/estimators_phase.png`
+- **Result:**
+  - The bound depends on the phase difference: 0.46 deg at 90 deg, 1.79 at 0 and 180 deg.
+  - SBL resolves 0.91 (0 deg) to 1.00 of pairs at every phase. Its RMSE is 0.97 to 1.36 times the bound up to 165 deg; the three points below 1 (90, 105 and 135 deg) have the bound inside their intervals. At 180 deg it is biased: RMSE 3.00 deg, median 2.98, 1.67 times the bound.
+  - ESPRIT resolves 0.79 at 0 deg and 0.86 at 180 deg, and its RMSE stays within 1.08 to 1.59 times the bound at every phase (1.98 deg at 180).
+  - MUSIC resolves 0.36 at 0 deg (RMSE 25.3), at least 0.95 from 30 to 150 deg and 0.83 at 180. IAA resolves 0.30 at 0 deg (RMSE 30.3), at least 0.91 from 60 deg on, and is within 0.97 to 1.21 times the bound from 120 deg on (2.02 deg at 180).
+  - The angle FFT resolves no pair except at 120 deg (0.017) and 135 deg (0.90), where the two lobes of its split beam lie within 4 deg of the sources; its RMSE there is 3.25 deg, and 13.5 to 18.0 deg up to 120 deg.
+  - The unit test `sbl_stops_outside_an_opposite_phase_pair` keeps the noise-free case of the SBL bias: both estimates more than 1 deg outside a pair at +-4 deg, unchanged with 20 times more iterations, while ESPRIT is within 0.1 deg.
 
 ## Recordings: evaluation fixed in advance, results in the next update
 

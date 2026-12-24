@@ -1,6 +1,6 @@
 # 6. Results
 
-This version reports the simulation studies. Every number on this page is read from a table in `reports/` that `run_all('full')` writes, and every figure is drawn from those tables by `studies/figures.m`. The settings, seed and output file of each study are in [EXPERIMENTS.md](EXPERIMENTS.md) (rows S1 to S13), the checks against known truth in [05_verification.md](05_verification.md), and the reasons behind each choice in [DECISIONS.md](DECISIONS.md).
+This version reports the simulation studies. Every number on this page is read from a table in `reports/` that `run_all('full')` writes, and every figure is drawn from those tables by `studies/figures.m`. The settings, seed and output file of each study are in [EXPERIMENTS.md](EXPERIMENTS.md) (rows S1 to S14), the checks against known truth in [05_verification.md](05_verification.md), and the reasons behind each choice in [DECISIONS.md](DECISIONS.md).
 
 The evaluation on recorded road scenes is not in this version: the calibration of the recordings against their labels, the receiver-mismatch check and the one-time scoring of the held-out test days. Its settings, the calibration chain it will score and its pass criteria were fixed before the recordings run (`configs/frozen_choices.json`; rows RD1 to RD6 and E1 of [EXPERIMENTS.md](EXPERIMENTS.md)). They stay as written for the update that adds it. The calibration choices were made on the tuning days by an earlier version of this project, which also scored the test days once with them ([EXPERIMENTS.md](EXPERIMENTS.md#test-days-scored-once-by-this-code-with-the-frozen-chain)).
 
@@ -14,7 +14,7 @@ Intervals are 95 %: bootstrap over Monte Carlo trials for RMSE, Wilson intervals
 
 The estimator, imperfection and calibration studies use the 8-antenna line. The motion-phase and partly calibrated studies also run on the 3 TX board layout.
 
-## 6.2 Five estimators on a perfect array (S1 to S4, S11)
+## 6.2 Five estimators on a perfect array (S1 to S4, S11, S14)
 
 <p align="center"><img src="../reports/figures/estimators_rmse_vs_snr.png" alt="RMSE against SNR for five estimators and the Cramer-Rao bound, with 1 and 16 snapshots" width="760"></p>
 
@@ -24,13 +24,18 @@ The estimator, imperfection and calibration studies use the 8-antenna line. The 
 
 *Probability of resolving two sources against their separation. The dashed line marks asin(2/M) = 14.5 deg, the resolution limit of the angle FFT at broadside on the 8-antenna line.*
 
+<p align="center"><img src="../reports/figures/estimators_phase.png" alt="Probability of resolution and RMSE of five estimators against the phase difference of two echoes 8 deg apart, with the Cramer-Rao bound" width="760"></p>
+
+*Two sources 8 deg apart, one snapshot, 20 dB, against the phase difference of the two echoes at the array centre. In S4 this phase is random in every trial; here it is held fixed.*
+
 - **Accuracy (S2, S3).** With one snapshot at 20 dB, ESPRIT reaches an RMSE of 0.282 deg, SBL 0.268, MUSIC 0.301 and IAA 0.356, against a bound of 0.246. The angle FFT reaches 2.50 deg (median 0.30). From 10 dB on, ESPRIT stays within 1.03 to 1.15 times the bound, MUSIC within 1.14 to 1.23, SBL within 0.98 to 1.32 and IAA within 1.14 to 1.45. SBL's 0.98 (10 dB) is below the bound only within Monte Carlo noise: the bound, averaged over the trials' angles, lies inside its interval. With one snapshot at 0 dB and below, every method is 3 to 7 times above the bound: this is the threshold region. With 64 snapshots at 10 dB, ESPRIT (0.0858 deg) and SBL (0.0807) are consistent with the stochastic bound (0.0806, inside both intervals), while the angle FFT is at 0.124.
 - **Resolution (S4).** With one snapshot at 10 dB and the sources 8 deg apart, SBL resolves them in 0.77 of trials (0.72 to 0.81), ESPRIT in 0.66, IAA in 0.53, MUSIC in 0.49 and the angle FFT in 0.03. At 20 dB and 6 deg, ESPRIT (0.89) and SBL (0.87) lead. The angle FFT needs about its beamwidth: it resolves 0.64 of pairs at 16 deg (10 dB).
 - **Coherent sources (S4).** With 16 snapshots of fully coherent sources at 20 dB, MUSIC and ESPRIT with forward-backward smoothing resolve 4 deg (0.995 each). SBL needs 6 deg, IAA 8 and the angle FFT 12.
-- **Run time (S11).** These are medians per call in MATLAB Online with 8 threads, for 8 antennas and one snapshot: ESPRIT 0.10 ms, angle FFT 0.80, MUSIC 0.84, IAA 4.1, SBL 9.6. ESPRIT needs no search over angles; the angle FFT and MUSIC search a 0.25 deg grid.
+- **Phase difference (S14).** With one snapshot, the phase difference of the two echoes changes both the bound and the methods. For sources 8 deg apart at 20 dB the bound is 0.46 deg a quarter cycle apart (90 deg) and 1.79 deg in phase or in opposite phase. SBL resolves 0.91 to 1.00 of pairs at every phase and stays within 0.97 to 1.36 times the bound up to 165 deg (below 1 only inside its interval, at 90, 105 and 135 deg). In opposite phase it is biased: RMSE 3.00 deg and median error 2.98, 1.67 times the bound, while ESPRIT (1.98) and IAA (2.02) stay within 1.13 times it. Without noise the same pair puts SBL outside the true angles, and 20 times more iterations do not move it (test `sbl_stops_outside_an_opposite_phase_pair`): its update starts from the beam spectrum, whose lobes lie outside the pair when the echoes cancel at the midpoint, and the refinement of each peak only searches near its grid point. ESPRIT resolves 0.79 in phase and 0.86 in opposite phase and stays within 1.08 to 1.59 times the bound at every phase. MUSIC and IAA lose an in-phase pair (0.36 and 0.30, RMSE 25.3 and 30.3 deg); MUSIC resolves at least 0.95 from 30 to 150 deg and IAA at least 0.91 from 60 deg on. The angle FFT resolves no pair except near 135 deg (0.90), where the two lobes of its split beam happen to lie within 4 deg of the sources; its RMSE there is still 3.25 deg.
+- **Run time (S11).** These are medians per call in MATLAB Online with 8 threads, for 8 antennas and one snapshot: ESPRIT 0.11 ms, angle FFT 0.61, MUSIC 0.67, IAA 3.2, SBL 9.2. ESPRIT needs no search over angles; the angle FFT and MUSIC search a 0.25 deg grid.
 - **Settings (S1).** The subarray length `L = 6` for MUSIC and ESPRIT gives the lowest RMSE at 8 deg; at 6 deg its interval overlaps the best length. SBL learns the noise power: at 8 deg its RMSE is 1.14 deg, against 1.11 deg with the noise known, and the two intervals overlap.
 
-ESPRIT is close to the bound at every SNR above the threshold and is the fastest, so it is the default. When two targets fall inside one beamwidth at low SNR with a single snapshot, SBL separates them more often, at about 90 times the cost per call.
+ESPRIT is close to the bound at every SNR above the threshold and is the fastest, so it is the default. When two targets fall inside one beamwidth at low SNR with a single snapshot, SBL separates them more often, at the highest cost per call (9.2 ms against ESPRIT's 0.11 ms on 8 antennas). When their echoes arrive in opposite phase, ESPRIT is the more accurate of the two (S14).
 
 ## 6.3 Moving targets with time-division MIMO (S5)
 
@@ -104,7 +109,7 @@ A structured model needs few pilots. Per-antenna gains are the safe fallback whe
 
 | Situation (simulation) | Choice | Evidence |
 | --- | --- | --- |
-| Two targets closer than the beamwidth, one snapshot, low SNR | SBL; ESPRIT when time matters | 6.2: 0.77 against 0.66 at 10 dB and 8 deg; ESPRIT about 90 times faster |
+| Two targets closer than the beamwidth, one snapshot, low SNR | SBL; ESPRIT when time matters | 6.2: 0.77 against 0.66 at 10 dB and 8 deg; ESPRIT 0.11 ms per call against 9.2, and closer to the bound when the echoes are in opposite phase (1.98 against 3.00 deg) |
 | Coherent targets, several snapshots | MUSIC or ESPRIT with forward-backward smoothing | 6.2: both resolve 4 deg |
 | Moving targets, transmitters taking turns, one target per cell | Measured Doppler with the wrap hypothesis test | 6.3: 0.27 to 0.41 deg (90th percentile) at every speed to 24 m/s on both layouts |
 | Gain, phase and coupling errors, pilots available | Gain-phase plus coupling, TX kron RX, from 3 pilots | 6.5: 0.40 to 0.43 deg against 3.1 to 3.8 deg without calibration |
@@ -117,4 +122,5 @@ A structured model needs few pilots. Per-antenna gains are the safe fallback whe
 - The partly calibrated and motion-phase studies assume zero elevation.
 - Each bumper calibration point is repeated over 20 noise draws of one simulated bumper: the intervals cover the noise, not differences between bumpers.
 - Run times come from MATLAB Online with 8 threads and depend on the machine.
+- With one snapshot, results depend on the phase difference of the echoes. The resolution and accuracy studies draw it at random in every trial; S14 holds it fixed for one separation and SNR only.
 - Real channel mismatch, coupling, the front end on real frames and the error of the labels are only seen on the recordings, which follow in an update.

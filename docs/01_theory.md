@@ -113,6 +113,8 @@ $$\frac{\hat p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^
 
 which stays inside $[0, 1]$ near 0 and 1. RMSE intervals come from bootstrap resampling of the trials. On recordings, whole recordings are resampled (cluster bootstrap), because detections within one recording share the scene, the object and the label quality.
 
+With one snapshot, resolution depends on the phase difference of the two echoes as well as on their separation and SNR. Seen from the array centre, two echoes in phase add into one lobe between the sources; in opposite phase they cancel at the midpoint, and the beam splits into two lobes outside the true pair. The deterministic bound of section 1.4 depends on this phase too: with one snapshot $\hat{\mathbf P} = \mathbf s \mathbf s^H$, so the term that couples the two angles is $\mathrm{Re}\{(\mathbf d_1^H \mathbf P_A^\perp \mathbf d_2)\, s_1^* s_2\}$, which changes with the phase of $s_1^* s_2$ while the diagonal terms do not. The resolution study draws the phases at random, so it averages over this; the phase study (S14) holds the phase difference fixed.
+
 ## 1.11 Array imperfections
 
 Errors sit on the physical antennas: a gain-phase error $\mathbf G$ (diagonal) and mutual coupling $\mathbf C$, a banded symmetric Toeplitz matrix with ones on the diagonal, because coupling depends only on the distance between antennas and fades within a few spacings. A virtual antenna is a transmit path times a receive path, so the distortion of the virtual array is a Kronecker product:
