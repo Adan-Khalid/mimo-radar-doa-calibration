@@ -190,5 +190,18 @@ classdef TestDoa < matlab.unittest.TestCase
                 'mimo:doa:badSubarray');
         end
 
+        function readme_example_finds_both_targets(tc)
+            % The usage example of the README, line for line: two targets 8 degrees
+            % apart (closer than the angle FFT resolves) in one snapshot at 30 dB.
+            rs = RandStream('mrg32k3a', 'Seed', 1);
+            pos = mimo.array.ula(8);
+            s = [1; 1j] * 10^(30 / 20);
+            x = mimo.array.steering(pos, deg2rad([-4, 4])) * s + mimo.signal.complex_noise(rs, 8);
+            espRes = mimo.doa.estimate('esprit', x, 2, 'L', 6);
+            sblRes = mimo.doa.estimate('sbl', x, 2);
+            tc.verifyEqual(espRes.angles, [-4, 4] * tc.Deg, 'AbsTol', 1.5 * tc.Deg);
+            tc.verifyEqual(sblRes.angles, [-4, 4] * tc.Deg, 'AbsTol', 1.5 * tc.Deg);
+        end
+
     end
 end
