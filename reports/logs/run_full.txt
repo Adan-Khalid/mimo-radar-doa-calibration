@@ -641,3 +641,137 @@ social-preview.png                 PASS    1280 x 640 pixels, copied to assets/s
 output check: every file passed
 [27] check_outputs                      done in 0.2 s
 run_all('full') finished: every step done or up to date
+
+run_all('full'), 2026-12-24 15:52:56, 27 steps, 8 threads, 8 workers, checkpoint on, 67 files restored
+[ 1] design                             up to date
+[ 2] tests                              running ...
+Running TestBounds
+......
+Done TestBounds
+__________
+
+Running TestBumper
+..........
+Done TestBumper
+__________
+
+Running TestCalib
+.......... ..
+Done TestCalib
+__________
+
+Running TestDoa
+.......... ..
+Done TestDoa
+__________
+
+Running TestEval
+.........
+Done TestEval
+__________
+
+Running TestFrontend
+2019_04_09_synthetic1: 1 of 2 done, 2 s
+2019_04_09_synthetic1: 2 of 2 done, 2 s
+.......... .......... .......
+Done TestFrontend
+__________
+
+Running TestImpair
+........
+Done TestImpair
+__________
+
+Running TestPartcal
+..........
+Done TestPartcal
+__________
+
+Running TestReal
+.......... .
+Done TestReal
+__________
+
+Running TestSignal
+.......
+Done TestSignal
+__________
+
+Running TestTdm
+.......
+Done TestTdm
+__________
+
+Running TestUtil
+..
+Done TestUtil
+__________
+
+tests: 121 passed, 0 failed, 0 incomplete (skipped)
+[ 2] tests                              done in 12.3 s
+[ 3] sim_estimators:settings_choice     up to date
+[ 4] sim_estimators:rmse_vs_snr         up to date
+[ 5] sim_estimators:rmse_vs_snapshots   up to date
+[ 6] sim_estimators:resolution          up to date
+[ 7] sim_tdm                            up to date
+[ 8] sim_imperfections                  up to date
+[ 9] sim_calibration:vs_pilots          up to date
+[10] sim_calibration:vs_snr             up to date
+[11] sim_calibration:unstructured_truth up to date
+[12] sim_bumper:transmission            up to date
+[13] sim_bumper:error                   up to date
+[14] sim_bumper:calibration             up to date
+[15] sim_partcal:bounds                 up to date
+[16] sim_partcal:offset                 up to date
+[17] sim_partcal:snr                    up to date
+[18] sim_partcal:speed                  up to date
+[19] sim_partcal:wraps                  up to date
+[20] timing                             up to date
+[21] real_fetch                         skipped: downloading the recordings was not asked for (run_all('full', 'fetch', true))
+[22] real_extract                       skipped: no recordings: neither the archive <data>/Automotive.zip nor unpacked recording folders were found; download the archive with run_all('full', 'fetch', true) or see data/README.md
+[23] real_calibration                   skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[24] real_receiver_mismatch             skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[25] real_evaluate                      skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[26] figures                            running ...
+saved arrays.png (47 KB)
+arrays.png                         PASS    virtual antennas on the azimuth line: 8, 4, 8
+saved estimators_rmse_vs_snr.png (69 KB)
+estimators_rmse_vs_snr.png         PASS    
+saved estimators_rmse_vs_snapshots.png (46 KB)
+estimators_rmse_vs_snapshots.png   PASS    
+saved estimators_resolution.png (117 KB)
+estimators_resolution.png          PASS    
+saved estimators_runtime.png (55 KB)
+estimators_runtime.png             PASS    
+saved tdm_motion_phase.png (54 KB)
+tdm_motion_phase.png               PASS    
+saved imperfections.png (73 KB)
+imperfections.png                  PASS    
+saved calibration_pilots.png (61 KB)
+calibration_pilots.png             PASS    
+saved bumper_transmission.png (61 KB)
+bumper_transmission.png            PASS    
+saved bumper_error.png (77 KB)
+bumper_error.png                   PASS    
+saved bumper_calibration.png (70 KB)
+bumper_calibration.png             PASS    
+saved partcal_offset.png (248 KB)
+partcal_offset.png                 PASS    
+saved partcal_speed.png (121 KB)
+partcal_speed.png                  PASS    
+real_spectra.png                   SKIPPED missing input reports/real/tuning_example_snapshots.csv, reports/real/tuning_error_vs_angle.csv
+real_calibration.png               SKIPPED missing input reports/real/tuning_checks.json, reports/real/tuning_motion_phase.csv
+real_errors.png                    SKIPPED missing input reports/real/test_error_quantiles.csv
+real_two_objects.png               SKIPPED missing input reports/real/two_objects.csv
+real_receiver_mismatch.png         SKIPPED missing input reports/real/receiver_mismatch.csv
+real_example_pair.png              SKIPPED missing input reports/real/demo_pairs.csv, reports/real/demo_snapshots.csv, reports/real/two_objects.csv
+demo_frame_*.png                   SKIPPED missing input reports/real/demo_pairs.csv, reports/real/demo_snapshots.csv, reports/real/two_objects.csv
+saved hero.png (99 KB)
+hero.png                           PASS    resolution at 10 dB, motion phase with 2 TX, bumper tilted 5 deg, copied to assets/hero.png
+social-preview.png                 PASS    1280 x 640 pixels, copied to assets/social-preview.png
+15 of 22 figures drawn, 7 skipped, 0 failed
+[26] figures                            done in 2.9 min
+[27] check_outputs                      running ...
+output check: every file passed
+[27] check_outputs                      done in 0.2 s
+run_all('full') finished: every step done or up to date
