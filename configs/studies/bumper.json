@@ -1,5 +1,5 @@
 {
-  "_about": "Bumper study. Bumper models: configs/bumper.json. Recordings layout; the bumper acts on the transmit and the receive path (two way). Angle-dependent calibration: responses measured at P calibration angles spread evenly over +-60 deg; scored on test angles on a grid offset by half a step, leaving out any that coincide with a calibration angle (held-out angles only). Rule: a learned model is kept only if it beats the best interpolation baseline (table).",
+  "_about": "Bumper study. Bumper models: configs/bumper.json. Recordings layout; the bumper acts on the transmit and the receive path (two way). Angle-dependent calibration: responses measured at P calibration angles spread evenly over +-60 deg; scored on test angles on a grid offset by half a step, leaving out any that coincide with a calibration angle (held-out angles only). Rule: a learned model is kept only if it beats the best interpolation baseline (table). Every calibration point is repeated over draws independent noise draws (2 in a quick run); the RMS error is over every held-out angle of every draw, with a 95 % interval that resamples whole draws.",
   "seed": 2026,
   "layout": "uw_2x4",
   "sector_deg": 60,
@@ -39,6 +39,7 @@
       121
     ],
     "calibration_snr_db": 40,
+    "draws": 20,
     "test_step_deg": 0.5,
     "test_range_deg": 55,
     "test_snr_db": 30,

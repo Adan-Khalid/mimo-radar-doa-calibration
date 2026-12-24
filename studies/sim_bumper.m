@@ -32,18 +32,20 @@ function files = sim_bumper(mode, outRoot, part, action)
 %                     bumper/calibration.csv: every case against P (sweep 'angles') and
 %                     the first case against the calibration SNR (sweep 'snr'); columns
 %                     case, sweep, method, calibration_angles (P), spacing_deg
-%                     (2 sector / (P - 1)), calibration_snr_db, test_angles, rms_deg,
-%                     median_abs_deg, p90_abs_deg, max_abs_deg, fourier_order (the Fourier
-%                     fits; NaN for the others), gp_length_scale_deg (the Gaussian-process
-%                     residual; NaN for the others).
+%                     (2 sector / (P - 1)), calibration_snr_db, test_angles (per draw),
+%                     draws, rms_deg with its 95 % interval (rms_lo, rms_hi),
+%                     median_abs_deg, p90_abs_deg, max_abs_deg (all over every held-out
+%                     angle of every draw), fourier_order (the Fourier fits; NaN for the
+%                     others), gp_length_scale_deg (the Gaussian-process residual; NaN for
+%                     the others), both the median over the draws.
 %                     bumper/calibration_estimators.csv: every estimator of
 %                     mimo.doa.method_names with every calibration, first case, P and test
 %                     step from cfg.calibration.estimators; MUSIC and ESPRIT (subarray 6)
 %                     work on the data of a uniform line and get the correction only
 %                     (use 'data correction only'), the others the correction and the
 %                     manifold ('correction and manifold'); columns case, method,
-%                     estimator, use, calibration_angles, test_angles, rms_deg,
-%                     median_abs_deg, p90_abs_deg
+%                     estimator, use, calibration_angles, test_angles, draws, rms_deg,
+%                     rms_lo, rms_hi, median_abs_deg, p90_abs_deg
 %
 %   Measurements: the two-way response at each angle times a complex amplitude with the
 %   given SNR per antenna and a uniform random phase, plus unit-power complex noise, one
@@ -52,12 +54,15 @@ function files = sim_bumper(mode, outRoot, part, action)
 %   calibration angle is left out. The boresight calibration uses one more measurement, at
 %   0 deg, at the calibration SNR; 'none' is the ideal array.
 %
-%   Randomness: every calibration point is one realisation from trial_stream(seed, 1),
-%   seed = cfg.seed + 1000 (i - 1) + P for case i against P and cfg.seed + 5000 + SNR for
-%   the SNR sweep; the test responses are drawn first, then those at the calibration
-%   angles, then the one at 0 deg. The estimator comparison draws its test responses from
-%   cfg.seed + 7000 and its calibration from cfg.seed + 7001, the same for every method.
-%   The study has no Monte Carlo trials, so 'quick' mode computes the same as 'full'.
+%   Randomness: every calibration point is repeated over cfg.calibration.draws noise
+%   draws (2 in 'quick' mode); draw r comes from trial_stream(seed, r), seed =
+%   cfg.seed + 1000 (i - 1) + P for case i against P and cfg.seed + 5000 + SNR for the
+%   SNR sweep; the test responses are drawn first, then those at the calibration angles,
+%   then the one at 0 deg. The estimator comparison draws its test responses from
+%   trial_stream(cfg.seed + 7000, r) and its calibration from trial_stream(cfg.seed +
+%   7001, r), the same for every method. The interval of the RMS error resamples whole
+%   draws (mimo.eval.cluster_bootstrap, 2000 resamples, 200 in 'quick' mode) from one
+%   stream per point, trial_stream(seed + 777, 1), used by its methods in turn.
 %
 %   Every swept bumper of the error part, every calibration point and every calibration
 %   method of the estimator comparison is one job, a struct with all it needs; the jobs
@@ -96,7 +101,7 @@ switch part
     case 'error'
         tables = error_tables(cfg);
     otherwise
-        tables = calibration_tables(cfg);
+        tables = calibration_tables(cfg, char(mode));
 end
 for i = 1:numel(files)
     mimo.report.write_table(tables{i}, files{i});
@@ -178,7 +183,7 @@ summary = table({job.sweep}, job.value, job.bumper.tiltDeg, ...
 out = struct('rows', rows, 'summary', summary);
 end
 
-function tables = calibration_tables(cfg)
+function tables = calibration_tables(cfg, mode)
 % Calibration against P and the calibration SNR, and the estimators at one P: one job
 % per calibration point and one per method of the estimator comparison.
 cc = cfg.calibration;
@@ -187,9 +192,14 @@ if ~iscell(cases)
     cases = num2cell(cases);
 end
 calMethods = cellstr(cc.methods).';
+[nDraws, nBoot] = deal(cc.draws, 2000);
+if strcmp(mode, 'quick')
+    [nDraws, nBoot] = deal(min(nDraws, 2), 200);
+end
 base = struct('arr', mimo.array.load_layout(cfg.layout), 'sectorDeg', cfg.sector_deg, ...
     'testDeg', test_grid(cc.test_range_deg, cc.test_step_deg), ...
-    'testSnrDb', cc.test_snr_db, 'methods', {calMethods}, 'L', 6);
+    'testSnrDb', cc.test_snr_db, 'methods', {calMethods}, 'L', 6, 'draws', nDraws, ...
+    'nBoot', nBoot);
 jobs = {};
 for i = 1:numel(cases)
     b = case_bumper(cases{i});
@@ -242,22 +252,38 @@ b = mimo.bumper.load_bumper([], [], args{:});
 end
 
 function T = calibration_point(job)
-% The table rows of one calibration point. It may run on a background thread: it draws
-% only from the point's own streams, prints nothing and writes nothing.
-rs = trial_stream(job.seed, 1);
-th = deg2rad(job.testDeg);
-X = measure(rs, job.arr, job.bumper, th, job.testSnrDb);
-if ~isnan(job.calSeed)
-    rs = trial_stream(job.calSeed, 1);
+% The table rows of one calibration point, over job.draws noise draws. It may run on a
+% background thread: it draws only from the point's own streams, prints nothing and
+% writes nothing.
+thAll = deg2rad(job.testDeg);
+isEstimators = strcmp(job.sweep, 'estimators');
+E = cell(1, job.draws);      % per draw: errors (deg), one row per method or estimator
+draw = cell(1, job.draws);   % per draw: the draw index of each held-out angle
+[order, ellDeg] = deal(nan(job.draws, numel(job.methods)));
+for r = 1:job.draws
+    rs = trial_stream(job.seed, r);
+    X = measure(rs, job.arr, job.bumper, thAll, job.testSnrDb);
+    if ~isnan(job.calSeed)
+        rs = trial_stream(job.calSeed, r);
+    end
+    [cals, thCal] = fit_all(rs, job);
+    keep = held_out(thAll, thCal);
+    th = thAll(keep);
+    if isEstimators
+        E{r} = estimator_errors(job, cals{1}, X(:, keep), th);
+    else
+        [E{r}, order(r, :), ellDeg(r, :)] = calibration_errors(job, cals, X(:, keep), th);
+    end
+    draw{r} = repmat(r, 1, numel(th));
 end
-[cals, thCal] = fit_all(rs, job);
-keep = held_out(th, thCal);
-th = th(keep);
-X = X(:, keep);
-if strcmp(job.sweep, 'estimators')
-    T = estimator_rows(job, cals{1}, X, th);
+E = [E{:}];
+draw = [draw{:}];
+rsBoot = trial_stream(job.seed + 777, 1);
+if isEstimators
+    T = estimator_rows(job, E, draw, rsBoot);
 else
-    T = calibration_rows(job, cals, X, th);
+    T = calibration_rows(job, E, draw, rsBoot, median(order, 1, 'omitnan'), ...
+        median(ellDeg, 1, 'omitnan'));
 end
 end
 
@@ -278,14 +304,15 @@ for i = 1:numel(job.methods)
 end
 end
 
-function T = calibration_rows(job, cals, X, th)
-% One row per calibration: the angle FFT with its correction and manifold.
+function [E, order, ellDeg] = calibration_errors(job, cals, X, th)
+% Angle FFT errors (deg) with each calibration's correction and manifold, one row per
+% calibration, and the Fourier order and GP length scale of each (NaN where it has none).
 n = numel(cals);
-[rmsDeg, medAbs, p90, maxAbs, order, ellDeg] = deal(nan(n, 1));
+E = zeros(n, numel(th));
+[order, ellDeg] = deal(nan(1, n));
 for i = 1:n
     c = cals{i};
-    e = fft_errors(c.correct(X), th, job.arr.virtual, c.manifold);
-    [rmsDeg(i), medAbs(i), p90(i), maxAbs(i)] = error_stats(e);
+    E(i, :) = fft_errors(c.correct(X), th, job.arr.virtual, c.manifold);
     if isfield(c, 'order')
         order(i) = c.order;
     end
@@ -293,41 +320,64 @@ for i = 1:n
         ellDeg(i) = rad2deg(c.ell);
     end
 end
-T = table(repmat({job.caseName}, n, 1), repmat({job.sweep}, n, 1), job.methods(:), ...
-    repmat(job.nCal, n, 1), repmat(2 * job.sectorDeg / (job.nCal - 1), n, 1), ...
-    repmat(job.calSnrDb, n, 1), repmat(numel(th), n, 1), rmsDeg, medAbs, p90, maxAbs, ...
-    order, ellDeg, 'VariableNames', {'case', 'sweep', 'method', 'calibration_angles', ...
-    'spacing_deg', 'calibration_snr_db', 'test_angles', 'rms_deg', 'median_abs_deg', ...
-    'p90_abs_deg', 'max_abs_deg', 'fourier_order', 'gp_length_scale_deg'});
 end
 
-function T = estimator_rows(job, c, X, th)
-% One row per estimator with one calibration. MUSIC and ESPRIT need a uniform line, so
-% they get the corrected data only; the others also the calibrated manifold.
+function E = estimator_errors(job, c, X, th)
+% Errors (deg) of every estimator with one calibration, one row per estimator. MUSIC and
+% ESPRIT need a uniform line, so they get the corrected data only; the others also the
+% calibrated manifold.
 Xc = c.correct(X);
 names = mimo.doa.method_names();
-n = numel(names);
-use = cell(n, 1);
-[rmsDeg, medAbs, p90] = deal(nan(n, 1));
-for i = 1:n
+E = zeros(numel(names), numel(th));
+for i = 1:numel(names)
     if any(strcmp(names{i}, {'music', 'esprit'}))
         args = {'L', job.L};
-        use{i} = 'data correction only';
     else
         args = {'positions', job.arr.virtual, 'manifold', c.manifold};
-        use{i} = 'correction and manifold';
     end
-    est = zeros(1, numel(th));
     for j = 1:numel(th)
         r = mimo.doa.estimate(names{i}, Xc(:, j), 1, args{:});
-        est(j) = r.angles(1);
+        E(i, j) = rad2deg(r.angles(1) - th(j));
     end
-    [rmsDeg(i), medAbs(i), p90(i)] = error_stats(rad2deg(est - th));
 end
-T = table(repmat({job.caseName}, n, 1), repmat(job.methods, n, 1), names(:), use, ...
-    repmat(job.nCal, n, 1), repmat(numel(th), n, 1), rmsDeg, medAbs, p90, ...
+end
+
+function T = calibration_rows(job, E, draw, rs, order, ellDeg)
+% One row per calibration: its errors over every held-out angle of every draw.
+n = numel(job.methods);
+[rmsDeg, rmsLo, rmsHi, medAbs, p90, maxAbs] = deal(nan(n, 1));
+for i = 1:n
+    [rmsDeg(i), rmsLo(i), rmsHi(i), medAbs(i), p90(i), maxAbs(i)] = ...
+        error_stats(E(i, :), draw, rs, job.nBoot);
+end
+col = @(v) repmat(v, n, 1);
+T = table(col({job.caseName}), col({job.sweep}), job.methods(:), col(job.nCal), ...
+    col(2 * job.sectorDeg / (job.nCal - 1)), col(job.calSnrDb), ...
+    col(numel(draw) / job.draws), col(job.draws), rmsDeg, rmsLo, rmsHi, medAbs, p90, ...
+    maxAbs, order(:), ellDeg(:), 'VariableNames', {'case', 'sweep', 'method', ...
+    'calibration_angles', 'spacing_deg', 'calibration_snr_db', 'test_angles', 'draws', ...
+    'rms_deg', 'rms_lo', 'rms_hi', 'median_abs_deg', 'p90_abs_deg', 'max_abs_deg', ...
+    'fourier_order', 'gp_length_scale_deg'});
+end
+
+function T = estimator_rows(job, E, draw, rs)
+% One row per estimator with one calibration: its errors over every test angle of every
+% draw.
+names = mimo.doa.method_names();
+n = numel(names);
+use = repmat({'correction and manifold'}, n, 1);
+use(ismember(names(:), {'music', 'esprit'})) = {'data correction only'};
+[rmsDeg, rmsLo, rmsHi, medAbs, p90] = deal(nan(n, 1));
+for i = 1:n
+    [rmsDeg(i), rmsLo(i), rmsHi(i), medAbs(i), p90(i)] = ...
+        error_stats(E(i, :), draw, rs, job.nBoot);
+end
+col = @(v) repmat(v, n, 1);
+T = table(col({job.caseName}), col(job.methods), names(:), use, col(job.nCal), ...
+    col(numel(draw) / job.draws), col(job.draws), rmsDeg, rmsLo, rmsHi, medAbs, p90, ...
     'VariableNames', {'case', 'method', 'estimator', 'use', 'calibration_angles', ...
-    'test_angles', 'rms_deg', 'median_abs_deg', 'p90_abs_deg'});
+    'test_angles', 'draws', 'rms_deg', 'rms_lo', 'rms_hi', 'median_abs_deg', ...
+    'p90_abs_deg'});
 end
 
 function V = measure(rs, arr, b, th, snrDb)
@@ -353,10 +403,13 @@ for j = 1:numel(th)
 end
 end
 
-function [rmsDeg, medAbs, p90, maxAbs] = error_stats(e)
-% RMS, median, 90th percentile and largest absolute value of the errors e.
+function [rmsDeg, rmsLo, rmsHi, medAbs, p90, maxAbs] = error_stats(e, draw, rs, nBoot)
+% RMS with its 95 % interval (resampling whole draws; draw labels the draw of each
+% error), median, 90th percentile and largest absolute value of the errors e.
 a = abs(e(:));
-rmsDeg = sqrt(mean(a.^2));
+rmsOf = @(v) sqrt(mean(v.^2));
+rmsDeg = rmsOf(a);
+[rmsLo, rmsHi] = mimo.eval.cluster_bootstrap(rs, a, draw(:), rmsOf, 'nBoot', nBoot);
 medAbs = median(a);
 p90 = mimo.eval.quantile(a, 0.9);
 maxAbs = max(a);
