@@ -1145,3 +1145,262 @@ social-preview.png                 PASS    1280 x 640 pixels, copied to assets/s
 output check: every file passed
 [27] check_outputs                      done in 0.2 s
 run_all('full') finished with 1 failed step(s): tests
+
+run_all('full'), 2026-12-24 23:53:17, 28 steps, 8 threads, 8 workers, checkpoint on, 67 files restored
+[ 1] design                             up to date
+[ 2] tests                              running ...
+Running TestBounds
+......
+Done TestBounds
+__________
+
+Running TestBumper
+..........
+Done TestBumper
+__________
+
+Running TestCalib
+.......... ..
+Done TestCalib
+__________
+
+Running TestDoa
+.......... ....
+Done TestDoa
+__________
+
+Running TestEval
+.........
+Done TestEval
+__________
+
+Running TestFrontend
+2019_04_09_synthetic1: 1 of 2 done, 2 s
+2019_04_09_synthetic1: 2 of 2 done, 2 s
+.......... .......... .......
+Done TestFrontend
+__________
+
+Running TestImpair
+........
+Done TestImpair
+__________
+
+Running TestPartcal
+..........
+Done TestPartcal
+__________
+
+Running TestReal
+.......... .
+Done TestReal
+__________
+
+Running TestSignal
+.......
+Done TestSignal
+__________
+
+Running TestTdm
+.......
+Done TestTdm
+__________
+
+Running TestUtil
+..
+Done TestUtil
+__________
+
+tests: 123 passed, 0 failed, 0 incomplete (skipped)
+[ 2] tests                              done in 12.0 s
+[ 3] sim_estimators:settings_choice     running ...
+sim_estimators:settings_choice: 1 of 20 done, 1 s
+sim_estimators:settings_choice: 2 of 20 done, 1 s
+sim_estimators:settings_choice: 3 of 20 done, 1 s
+sim_estimators:settings_choice: 4 of 20 done, 1 s
+sim_estimators:settings_choice: 5 of 20 done, 1 s
+sim_estimators:settings_choice: 6 of 20 done, 1 s
+sim_estimators:settings_choice: 7 of 20 done, 1 s
+sim_estimators:settings_choice: 8 of 20 done, 1 s
+sim_estimators:settings_choice: 9 of 20 done, 3 s
+sim_estimators:settings_choice: 10 of 20 done, 5 s
+sim_estimators:settings_choice: 11 of 20 done, 5 s
+sim_estimators:settings_choice: 12 of 20 done, 5 s
+sim_estimators:settings_choice: 13 of 20 done, 5 s
+sim_estimators:settings_choice: 14 of 20 done, 5 s
+sim_estimators:settings_choice: 15 of 20 done, 5 s
+sim_estimators:settings_choice: 16 of 20 done, 5 s
+sim_estimators:settings_choice: 17 of 20 done, 5 s
+sim_estimators:settings_choice: 18 of 20 done, 5 s
+sim_estimators:settings_choice: 19 of 20 done, 7 s
+sim_estimators:settings_choice: 20 of 20 done, 8 s
+sim_estimators:settings_choice: 20 rows written to sim/settings_choice.csv in 8.1 s
+[ 3] sim_estimators:settings_choice     done in 8.1 s
+[ 4] sim_estimators:rmse_vs_snr         running ...
+sim_estimators:rmse_vs_snr: 1 of 16 done, 4 s
+sim_estimators:rmse_vs_snr: 2 of 16 done, 8 s
+sim_estimators:rmse_vs_snr: 3 of 16 done, 12 s
+sim_estimators:rmse_vs_snr: 4 of 16 done, 16 s
+sim_estimators:rmse_vs_snr: 5 of 16 done, 19 s
+sim_estimators:rmse_vs_snr: 6 of 16 done, 22 s
+sim_estimators:rmse_vs_snr: 7 of 16 done, 25 s
+sim_estimators:rmse_vs_snr: 8 of 16 done, 28 s
+sim_estimators:rmse_vs_snr: 9 of 16 done, 32 s
+sim_estimators:rmse_vs_snr: 10 of 16 done, 35 s
+sim_estimators:rmse_vs_snr: 11 of 16 done, 39 s
+sim_estimators:rmse_vs_snr: 12 of 16 done, 43 s
+sim_estimators:rmse_vs_snr: 13 of 16 done, 46 s
+sim_estimators:rmse_vs_snr: 14 of 16 done, 49 s
+sim_estimators:rmse_vs_snr: 15 of 16 done, 51 s
+sim_estimators:rmse_vs_snr: 16 of 16 done, 54 s
+sim_estimators:rmse_vs_snr: 80 rows written to sim/rmse_vs_snr.csv in 53.8 s
+[ 4] sim_estimators:rmse_vs_snr         done in 53.9 s
+[ 5] sim_estimators:rmse_vs_snapshots   running ...
+sim_estimators:rmse_vs_snapshots: 1 of 7 done, 3 s
+sim_estimators:rmse_vs_snapshots: 2 of 7 done, 5 s
+sim_estimators:rmse_vs_snapshots: 3 of 7 done, 7 s
+sim_estimators:rmse_vs_snapshots: 4 of 7 done, 10 s
+sim_estimators:rmse_vs_snapshots: 5 of 7 done, 12 s
+sim_estimators:rmse_vs_snapshots: 6 of 7 done, 15 s
+sim_estimators:rmse_vs_snapshots: 7 of 7 done, 17 s
+sim_estimators:rmse_vs_snapshots: 35 rows written to sim/rmse_vs_snapshots.csv in 17.3 s
+[ 5] sim_estimators:rmse_vs_snapshots   done in 17.3 s
+[ 6] sim_estimators:resolution          running ...
+sim_estimators:resolution: 1 of 24 done, 4 s
+sim_estimators:resolution: 2 of 24 done, 8 s
+sim_estimators:resolution: 3 of 24 done, 12 s
+sim_estimators:resolution: 4 of 24 done, 16 s
+sim_estimators:resolution: 5 of 24 done, 20 s
+sim_estimators:resolution: 6 of 24 done, 23 s
+sim_estimators:resolution: 7 of 24 done, 27 s
+sim_estimators:resolution: 8 of 24 done, 31 s
+sim_estimators:resolution: 9 of 24 done, 35 s
+sim_estimators:resolution: 10 of 24 done, 38 s
+sim_estimators:resolution: 11 of 24 done, 42 s
+sim_estimators:resolution: 12 of 24 done, 45 s
+sim_estimators:resolution: 13 of 24 done, 49 s
+sim_estimators:resolution: 14 of 24 done, 52 s
+sim_estimators:resolution: 15 of 24 done, 55 s
+sim_estimators:resolution: 16 of 24 done, 58 s
+sim_estimators:resolution: 17 of 24 done, 60 s
+sim_estimators:resolution: 18 of 24 done, 63 s
+sim_estimators:resolution: 19 of 24 done, 65 s
+sim_estimators:resolution: 20 of 24 done, 68 s
+sim_estimators:resolution: 21 of 24 done, 70 s
+sim_estimators:resolution: 22 of 24 done, 72 s
+sim_estimators:resolution: 23 of 24 done, 75 s
+sim_estimators:resolution: 24 of 24 done, 77 s
+sim_estimators:resolution: 120 rows written to sim/resolution.csv in 76.9 s
+[ 6] sim_estimators:resolution          done in 76.9 s
+[ 7] sim_estimators:resolution_vs_phase running ...
+sim_estimators:resolution_vs_phase: 1 of 13 done, 4 s
+sim_estimators:resolution_vs_phase: 2 of 13 done, 7 s
+sim_estimators:resolution_vs_phase: 3 of 13 done, 11 s
+sim_estimators:resolution_vs_phase: 4 of 13 done, 15 s
+sim_estimators:resolution_vs_phase: 5 of 13 done, 18 s
+sim_estimators:resolution_vs_phase: 6 of 13 done, 21 s
+sim_estimators:resolution_vs_phase: 7 of 13 done, 24 s
+sim_estimators:resolution_vs_phase: 8 of 13 done, 28 s
+sim_estimators:resolution_vs_phase: 9 of 13 done, 31 s
+sim_estimators:resolution_vs_phase: 10 of 13 done, 34 s
+sim_estimators:resolution_vs_phase: 11 of 13 done, 38 s
+sim_estimators:resolution_vs_phase: 12 of 13 done, 42 s
+sim_estimators:resolution_vs_phase: 13 of 13 done, 45 s
+sim_estimators:resolution_vs_phase: 65 rows written to sim/resolution_vs_phase.csv in 45.3 s
+[ 7] sim_estimators:resolution_vs_phase done in 45.3 s
+[ 8] sim_tdm                            up to date
+[ 9] sim_imperfections                  up to date
+[10] sim_calibration:vs_pilots          up to date
+[11] sim_calibration:vs_snr             up to date
+[12] sim_calibration:unstructured_truth up to date
+[13] sim_bumper:transmission            up to date
+[14] sim_bumper:error                   up to date
+[15] sim_bumper:calibration             up to date
+[16] sim_partcal:bounds                 up to date
+[17] sim_partcal:offset                 up to date
+[18] sim_partcal:snr                    up to date
+[19] sim_partcal:speed                  up to date
+[20] sim_partcal:wraps                  up to date
+[21] timing                             running ...
+timing all: fft, 8 antennas, 1 snapshot(s): median 0.61 ms, 0.1 s
+timing all: music, 8 antennas, 1 snapshot(s): median 0.67 ms, 0.1 s
+timing all: esprit, 8 antennas, 1 snapshot(s): median 0.11 ms, 0.1 s
+timing all: iaa, 8 antennas, 1 snapshot(s): median 3.17 ms, 0.2 s
+timing all: sbl, 8 antennas, 1 snapshot(s): median 9.25 ms, 0.5 s
+timing all: fft, 8 antennas, 16 snapshot(s): median 0.63 ms, 0.5 s
+timing all: music, 8 antennas, 16 snapshot(s): median 0.68 ms, 0.6 s
+timing all: esprit, 8 antennas, 16 snapshot(s): median 0.15 ms, 0.6 s
+timing all: iaa, 8 antennas, 16 snapshot(s): median 2.52 ms, 0.7 s
+timing all: sbl, 8 antennas, 16 snapshot(s): median 7.18 ms, 0.9 s
+timing all: fft, 16 antennas, 1 snapshot(s): median 0.82 ms, 0.9 s
+timing all: music, 16 antennas, 1 snapshot(s): median 0.72 ms, 0.9 s
+timing all: esprit, 16 antennas, 1 snapshot(s): median 0.13 ms, 0.9 s
+timing all: iaa, 16 antennas, 1 snapshot(s): median 4.47 ms, 1.1 s
+timing all: sbl, 16 antennas, 1 snapshot(s): median 8.16 ms, 1.3 s
+timing all: fft, 16 antennas, 16 snapshot(s): median 0.81 ms, 1.3 s
+timing all: music, 16 antennas, 16 snapshot(s): median 0.71 ms, 1.4 s
+timing all: esprit, 16 antennas, 16 snapshot(s): median 0.16 ms, 1.4 s
+timing all: iaa, 16 antennas, 16 snapshot(s): median 3.18 ms, 1.5 s
+timing all: sbl, 16 antennas, 16 snapshot(s): median 5.64 ms, 1.6 s
+timing all: fft, 32 antennas, 1 snapshot(s): median 1.17 ms, 1.7 s
+timing all: music, 32 antennas, 1 snapshot(s): median 1.04 ms, 1.7 s
+timing all: esprit, 32 antennas, 1 snapshot(s): median 0.24 ms, 1.7 s
+timing all: iaa, 32 antennas, 1 snapshot(s): median 7.38 ms, 1.9 s
+timing all: sbl, 32 antennas, 1 snapshot(s): median 10.72 ms, 2.2 s
+timing all: fft, 32 antennas, 16 snapshot(s): median 1.34 ms, 2.3 s
+timing all: music, 32 antennas, 16 snapshot(s): median 1.20 ms, 2.3 s
+timing all: esprit, 32 antennas, 16 snapshot(s): median 0.27 ms, 2.3 s
+timing all: iaa, 32 antennas, 16 snapshot(s): median 6.22 ms, 2.5 s
+timing all: sbl, 32 antennas, 16 snapshot(s): median 5.55 ms, 2.7 s
+timing all: 30 rows written to runtime/runtime.csv in 2.7 s
+[21] timing                             done in 2.7 s
+[22] real_fetch                         skipped: downloading the recordings was not asked for (run_all('full', 'fetch', true))
+[23] real_extract                       skipped: no recordings: neither the archive <data>/Automotive.zip nor unpacked recording folders were found; download the archive with run_all('full', 'fetch', true) or see data/README.md
+[24] real_calibration                   skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[25] real_receiver_mismatch             skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[26] real_evaluate                      skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[27] figures                            running ...
+saved arrays.png (47 KB)
+arrays.png                         PASS    virtual antennas on the azimuth line: 8, 4, 8
+saved estimators_rmse_vs_snr.png (69 KB)
+estimators_rmse_vs_snr.png         PASS    
+saved estimators_rmse_vs_snapshots.png (45 KB)
+estimators_rmse_vs_snapshots.png   PASS    
+saved estimators_resolution.png (117 KB)
+estimators_resolution.png          PASS    
+saved estimators_phase.png (108 KB)
+estimators_phase.png               PASS    
+saved estimators_runtime.png (55 KB)
+estimators_runtime.png             PASS    
+saved tdm_motion_phase.png (70 KB)
+tdm_motion_phase.png               PASS    
+saved imperfections.png (73 KB)
+imperfections.png                  PASS    
+saved calibration_pilots.png (81 KB)
+calibration_pilots.png             PASS    
+saved bumper_transmission.png (61 KB)
+bumper_transmission.png            PASS    
+saved bumper_error.png (77 KB)
+bumper_error.png                   PASS    
+saved bumper_calibration.png (80 KB)
+bumper_calibration.png             PASS    
+saved partcal_offset.png (248 KB)
+partcal_offset.png                 PASS    
+saved partcal_speed.png (121 KB)
+partcal_speed.png                  PASS    
+real_spectra.png                   SKIPPED missing input reports/real/tuning_example_snapshots.csv, reports/real/tuning_error_vs_angle.csv
+real_calibration.png               SKIPPED missing input reports/real/tuning_checks.json, reports/real/tuning_motion_phase.csv
+real_errors.png                    SKIPPED missing input reports/real/test_error_quantiles.csv
+real_two_objects.png               SKIPPED missing input reports/real/two_objects.csv
+real_receiver_mismatch.png         SKIPPED missing input reports/real/receiver_mismatch.csv
+real_example_pair.png              SKIPPED missing input reports/real/demo_pairs.csv, reports/real/demo_snapshots.csv, reports/real/two_objects.csv
+demo_frame_*.png                   SKIPPED missing input reports/real/demo_pairs.csv, reports/real/demo_snapshots.csv, reports/real/two_objects.csv
+saved hero.png (102 KB)
+hero.png                           PASS    resolution at 10 dB, motion phase with 2 TX, bumper tilted 5 deg, copied to assets/hero.png
+social-preview.png                 PASS    1280 x 640 pixels, copied to assets/social-preview.png
+16 of 23 figures drawn, 7 skipped, 0 failed
+[27] figures                            done in 2.8 min
+[28] check_outputs                      running ...
+output check: every file passed
+[28] check_outputs                      done in 0.2 s
+run_all('full') finished: every step done or up to date

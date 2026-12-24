@@ -3,6 +3,7 @@ arrays.png,"configs/arrays.json",PASS,"virtual antennas on the azimuth line: 8, 
 estimators_rmse_vs_snr.png,"reports/sim/rmse_vs_snr.csv",PASS,""
 estimators_rmse_vs_snapshots.png,"reports/sim/rmse_vs_snapshots.csv",PASS,""
 estimators_resolution.png,"reports/sim/resolution.csv, configs/studies/estimators.json",PASS,""
+estimators_phase.png,"reports/sim/resolution_vs_phase.csv",PASS,""
 estimators_runtime.png,"reports/runtime/runtime.csv, reports/sim/rmse_vs_snr.csv, configs/studies/estimators.json",PASS,""
 tdm_motion_phase.png,"reports/tdm/tdm_vs_speed.csv",PASS,""
 imperfections.png,"reports/sim/imperfections.csv",PASS,""
