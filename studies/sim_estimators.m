@@ -45,8 +45,10 @@ function files = sim_estimators(mode, outRoot, part, action)
 %   whatever order it runs. Point seeds: cfg.seed plus 100 + separation (settings choice,
 %   shared by all settings at one separation), 1000 * snapshots + i with i the index of
 %   the SNR from 0 (SNR sweep), 5000 + snapshots (snapshot sweep), 7000 + 100 * SNR +
-%   separation (single snapshot) and 9000 + separation (coherent pair). The bootstrap of
-%   a point draws from one stream of its own, shared by its methods in turn.
+%   separation (single snapshot) and 90000 + separation (coherent pair); within every
+%   part but the settings choice no two points share a seed, which the study checks.
+%   The bootstrap of a point draws from one stream of its own, shared by its methods in
+%   turn.
 %   Theory: docs/01_theory.md, sections 1.4 to 1.10.
 arguments
     mode {mustBeMember(mode, {'quick', 'full'})}
@@ -83,6 +85,9 @@ switch part
         jobs = snapshot_jobs(ctx);
     otherwise
         jobs = resolution_jobs(ctx);
+end
+if ~strcmp(part, 'settings_choice')
+    check_seeds(jobs, part);
 end
 out = mimo.util.run_points(@point_rows, jobs, 'label', ['sim_estimators:', part]);
 T = vertcat(out{:});
@@ -179,12 +184,20 @@ for snr = pc.snr_db(:).'
 end
 coTrials = trials_for(ctx.mode, co.trials);
 for sep = pc.separations_deg(:).'
-    job = new_job(ctx, cfg.seed + 9000 + sep, names, opts, co.snapshots, co.snr_db, coTrials);
+    job = new_job(ctx, cfg.seed + 90000 + sep, names, opts, co.snapshots, co.snr_db, coTrials);
     job = pair_job(job, sep, pc.centre_range_deg);
     job.correlation = 1;
     job.keys = {'case', 'coherent', 'snapshots', co.snapshots, 'snr_db', co.snr_db, ...
         'separation_deg', sep};
     jobs{end + 1} = job; %#ok<AGROW>
+end
+end
+
+function check_seeds(jobs, part)
+% Every point of a part has its own seed (the settings choice shares them on purpose).
+seeds = cellfun(@(j) j.seed, jobs);
+if numel(unique(seeds)) < numel(seeds)
+    error('sim_estimators:seeds', 'two points of part ''%s'' share a seed', part);
 end
 end
 
