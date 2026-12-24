@@ -45,7 +45,7 @@ In TDM the transmitters fire one after another, $T_c$ apart, within each loop $T
 
 $$\Delta\varphi_t = \frac{4\pi v\, t\, T_c}{\lambda} = 2\pi f_D \frac{t}{N_{tx}}$$
 
-to the whole block of virtual antennas of transmitter $t$. The correction multiplies block $t$ by $e^{-j 2\pi f_D t / N_{tx}}$ with the measured $f_D$. If the true Doppler is $f_D + m$ ($m$ wraps), a factor $e^{j 2\pi m t/N_{tx}}$ is left over: a step of $\pi$ on the second block for two transmitters with odd $m$, steps of $2\pi/3$ for three. A step across the array looks like a phase slope to the angle FFT, so the beam moves or splits. A hypothesis test tries $f_D + m$ for $m = 0..N_{tx}-1$ and keeps the one with the highest beam peak.
+to the whole block of virtual antennas of transmitter $t$. The correction multiplies block $t$ by $e^{-j 2\pi f_D t / N_{tx}}$ with the measured $f_D$. If the true Doppler is $f_D + m$ ($m$ wraps), a factor $e^{j 2\pi m t/N_{tx}}$ is left over: a step of $\pi$ on the second block for two transmitters with odd $m$, steps of $2\pi/3$ for three. A step across the array looks like a phase slope to the angle FFT, so the beam moves or splits. A hypothesis test tries $f_D + m$ for $m = 0..N_{tx}-1$ and keeps the one with the highest beam peak. This is a known approach, not a new one: the dataset authors' own processing code applies a two-hypothesis compensation for its two transmitters, and Bechter, Roos and Waldschmidt (2017) treat the motion phase of TDM MIMO and its removal ([RESEARCH_LOG.md](RESEARCH_LOG.md), sections 2.5 and 6).
 
 ## 1.4 Signal model and the Cramer-Rao bound
 

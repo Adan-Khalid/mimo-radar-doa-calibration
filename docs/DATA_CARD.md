@@ -23,7 +23,7 @@ This repo uses two kinds of data: simulated array snapshots (generated here, no 
 | Publisher, year | IEEE DataPort, 2022 |
 | DOI | 10.21227/xm40-jx59 |
 | Tools repository | https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection |
-| Version used | `Automotive.zip`, about 16 GB zipped and about 26 GB unpacked, from the Google Drive link in the repository README; the same copy my FMCW processing chain used |
+| Version used | `Automotive.zip`, about 16 GB zipped and about 26 GB unpacked, from the Google Drive link in the repository README; the same copy my [FMCW processing chain](https://github.com/Adan-Khalid/fmcw-radar-pipeline) used |
 | Licence | Creative Commons Attribution 4.0 (CC BY 4.0), as shown on the IEEE DataPort record |
 | Access | Google Drive link: no sign-in. IEEE DataPort: subscription |
 | Checked | source, licence and size checked on 2026-11-16 and 2026-11-19, when I first used the recordings; dataset documents re-read for this project on 2026-12-07 (`docs/RESEARCH_LOG.md`, section 5) |

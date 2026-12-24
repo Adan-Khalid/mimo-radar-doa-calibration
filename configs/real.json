@@ -5,7 +5,7 @@
     "tuning": ["2019-04-09", "2019-04-30"],
     "test": ["2019-05-09", "2019-05-29"]
   },
-  "_splits_note": "Split by recording day. Every calibration choice is made on the tuning days; the test days are scored once, with the chain frozen on the tuning days.",
+  "_splits_note": "Split by recording day. Every calibration choice is made on the tuning days; the test days are scored once by this code, with the chain frozen on the tuning days.",
   "frame_step": {
     "tuning": 3,
     "test": 1

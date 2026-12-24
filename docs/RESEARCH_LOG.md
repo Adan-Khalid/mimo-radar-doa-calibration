@@ -274,7 +274,7 @@ Stars and dates from the GitHub API on 2026-12-07. "Not found" means not found i
 
 What the strongest of them include: an installable package with one estimator interface; unit tests including tests of the bound itself; CI; deterministic and stochastic CRB; explicit gain, phase, position and coupling models; TDM compensation for 2 and 3 transmitters; reflector-style channel calibration.
 
-Not found in this sample (not a novelty claim): calibration of gain, phase and coupling estimated on measured TDM-MIMO recordings and scored on held-out recordings; a bumper or radome model tied to DoA error; intervals on measured-data DoA errors; the CRB next to measured errors. A wider search on 2026-12-09 with generic keywords found none of these either; that is still a sample, not all public code.
+Not found in this sample: calibration of gain, phase and coupling estimated on measured TDM-MIMO recordings and scored on held-out recordings; a bumper or radome model tied to DoA error; intervals on measured-data DoA errors; the CRB next to measured errors. A wider search on 2026-12-09 with generic keywords found none of these either; that is still a sample, not all public code.
 
 ## 7. Early checks (scratch code, not kept)
 
@@ -282,7 +282,7 @@ These were quick checks with scratch code before the repository code existed. Th
 
 ### 7.1 Snapshots from real detections
 
-Two tuning-day recordings (2019_04_30_mlms000, 2019_04_09_pms1000), every sixth frame, my FMCW processing chain at commit `c01a274` with its final settings, 8-channel snapshot taken at each detected range-Doppler cell.
+Two tuning-day recordings (2019_04_30_mlms000, 2019_04_09_pms1000), every sixth frame, my FMCW processing chain at commit [`c01a274`](https://github.com/Adan-Khalid/fmcw-radar-pipeline/commit/c01a274) with its final settings, 8-channel snapshot taken at each detected range-Doppler cell.
 
 - Extraction was fast enough to process every third tuning frame and every test frame in well under an hour.
 - The mean power per virtual channel showed the same receiver pattern in both transmitter halves.
@@ -303,7 +303,7 @@ Two equal sources with random phases, one snapshot, 100 trials per point, quick 
 
 ## 8. Closest prior work and candidate research questions
 
-Each line: the closest work found, what it does not test as far as the sources read show, and the candidate question this repo tests. None is a novelty claim; the searches were samples (IEEE Xplore full text was blocked, several lab pages unreadable).
+Each line: the closest work found, what it does not test as far as the sources read show, and the candidate question this repo tests. The searches were samples (IEEE Xplore full text was blocked, several lab pages unreadable).
 
 1. **Bumper error and its calibration with high-resolution methods.** Closest: Lamoral Coines et al. 2026 (RB7: full-wave bumper patterns, conventional beamformer, resolution, no calibration, abstract only); Vasanelli et al. 2018 (RB1: measured error, hardware mitigation); Schwarz et al. 2024 (RB6: measured, recalibration needed); RB14 (boresight-only calibration does not flatten the error). *Candidate question:* behind a tilted painted bumper (analytic model with published material values), how much of the angle error of each of five estimators does an angle-independent calibration remove, how much remains because the error depends on angle, and how much an angle-dependent calibration recovers on held-out angles?
 2. **Calibrate the virtual array, or the transmit and receive arrays separately?** Closest: Petrov and Yarovoy 2022 (separate TX and RX least squares on a commercial radar); Li et al. 2015 (bistatic MIMO). *Candidate question:* on the public UW recordings, with labelled road users as pilots on the tuning days, does the structured TX/RX model reach the same test-day error as an unstructured 8-channel calibration, and with how many pilots?
@@ -312,4 +312,4 @@ Each line: the closest work found, what it does not test as far as the sources r
 5. **Coupling model plus a learned residual.** Closest: Aubry et al. 2023 and Sellone and Serra 2007 (symmetric Toeplitz coupling); Suzuki et al. 2017 (Gaussian-process correction table behind a bumper); Liu et al. 2018 (DNN DoA under simulated imperfections); Onat et al. 2024 (dataset dependency). *Candidate question:* after gain-phase and Toeplitz-coupling calibration, does a small learned correction carry calibration from a few measured angles to held-out angles better than interpolation of the measured responses, and how does that depend on the number of calibration angles?
 6. **The motion phase in the UW recordings (minor, a dataset check).** Closest: the dataset authors' own code applies a half-Doppler TX2 correction; my FMCW chain found that the textbook correction worsens angles against labels. *Candidate question:* fitted on the tuning days, does the residual TX2 phase follow the measured Doppler (motion phase present) or not, and is the "-0.67 rad offset" a transmitter effect or receiver mismatch (section 7.1)?
 
-The full end-to-end chain (structured calibration on measured TDM-MIMO data scored on held-out days, a bumper model with calibration, five estimators against the CRB with probability of resolution, and tests) was not found in one place in the sources and repositories sampled (sections 2.6 and 6). That is a statement about this sample, not a novelty claim.
+The full end-to-end chain (structured calibration on measured TDM-MIMO data scored on held-out days, a bumper model with calibration, five estimators against the CRB with probability of resolution, and tests) was not found in one place in the sources and repositories sampled (sections 2.6 and 6). That is a statement about this sample only.
