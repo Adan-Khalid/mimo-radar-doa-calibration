@@ -447,6 +447,80 @@ classdef TestFrontend < matlab.unittest.TestCase
             tc.verifyEqual(infoM.rowsPerRecording, 3);
         end
 
+        function parts_of_a_remote_archive(tc)
+            % A small archive read as if it were online: its directory comes from its last
+            % bytes, and one folder is downloaded, unpacked and compared.
+            folder = tc.temp_folder();
+            names = {'2019_04_09_abc0', '2019_05_09_def1'};
+            content = @(i, k) sprintf('recording %d frame %d %s', i, k, repmat('x', 1, 50 * k));
+            for i = 1:2
+                seq = fullfile(folder, 'Automotive', names{i});
+                mkdir(fullfile(seq, 'radar_raw_frame'));
+                mkdir(fullfile(seq, 'images_0'));
+                for k = 1:3
+                    write_text(fullfile(seq, 'radar_raw_frame', sprintf('%06d.mat', k)), ...
+                        content(i, k));
+                    write_text(fullfile(seq, 'images_0', sprintf('%06d.jpg', k)), 'image');
+                end
+            end
+            archive = fullfile(folder, 'all.zip');
+            zip(archive, 'Automotive', folder);
+            fid = fopen(archive, 'r');
+            bytes = fread(fid, Inf, '*uint8').';
+            fclose(fid);
+            whole = mimo.frontend.zip_directory(bytes, numel(bytes));
+            D = mimo.frontend.zip_directory(bytes(whole.start - 9:end), numel(bytes));
+            tc.verifyEqual(D, whole);
+            tc.verifyEqual(sum(endsWith(D.names, '.mat')), 6);
+            tc.verifyEqual(D.names, names_in_place(bytes, D.offset));
+
+            url = ['file://', repmat('/', 1, ispc), strrep(archive, '\', '/')];
+            part = fullfile(folder, 'part.zip');
+            wanted = 'Automotive/2019_05_09_def1/radar_raw_frame/';
+            mimo.frontend.fetch_member(D, url, wanted, part);
+            files = unzip(part, fullfile(folder, 'out'));
+            tc.verifyNumElements(files, 3);
+            for k = 1:3
+                got = fileread(fullfile(folder, 'out', wanted, sprintf('%06d.mat', k)));
+                tc.verifyEqual(got, content(2, k));
+            end
+
+            tc.verifyError(@() mimo.frontend.zip_directory(bytes(1:50), numel(bytes)), ...
+                'mimo:frontend:zipDirectory');
+            tc.verifyError(@() mimo.frontend.zip_directory(bytes(whole.start + 5:end), ...
+                numel(bytes)), 'mimo:frontend:zipDirectory');
+            tc.verifyError(@() mimo.frontend.fetch_member(D, url, 'none/', part), ...
+                'mimo:frontend:noMember');
+            % Fewer bytes than asked for is an error, and nothing is left behind.
+            tc.verifyError(@() mimo.frontend.fetch_range(url, numel(bytes) - 10, ...
+                numel(bytes) + 10, part), 'mimo:frontend:download');
+            tc.verifyFalse(isfile(part));
+        end
+
+        function directory_of_an_archive_over_4_gb(tc)
+            % The zip64 records of an archive of 6 GB with one member at 5 GB, written by
+            % hand after the format's description.
+            start = 6e9;
+            position = 5e9;
+            name = uint8('a/b.mat');
+            le = @(v, n) uint8(mod(floor(v ./ 256.^(0:n - 1)), 256));
+            big = le(4294967295, 4);
+            entry = [uint8([80, 75, 1, 2]), le(45, 2), le(45, 2), le(0, 2), le(8, 2), ...
+                le(0, 8), le(1000, 4), le(3000, 4), le(numel(name), 2), le(17, 2), ...
+                le(0, 10), big, name, le(21589, 2), le(1, 2), le(9, 1), le(1, 2), le(8, 2), ...
+                le(position, 8)];
+            record = [uint8([80, 75, 6, 6]), le(44, 8), le(45, 2), le(45, 2), le(0, 8), ...
+                le(1, 8), le(1, 8), le(numel(entry), 8), le(start, 8)];
+            locator = [uint8([80, 75, 6, 7]), le(0, 4), le(start + numel(entry), 8), le(1, 4)];
+            last = [uint8([80, 75, 5, 6]), le(0, 4), le(1, 2), le(1, 2), ...
+                le(numel(entry), 4), big, le(0, 2)];
+            tail = [uint8(1:20), entry, record, locator, last];
+            D = mimo.frontend.zip_directory(tail, start + numel(tail) - 20);
+            tc.verifyEqual(D.names, {'a/b.mat'});
+            tc.verifyEqual([D.offset, D.compressed, D.size, D.start], ...
+                [position, 1000, 3000, start]);
+        end
+
         function archive_check_spots_a_quota_page(tc)
             folder = tc.temp_folder();
             tc.verifyEmpty(mimo.frontend.archive_problem(fullfile(folder, 'none.zip')));
@@ -580,6 +654,16 @@ end
 
 function save_cache_file(file, rows, X, info) %#ok<INUSD>
     save(file, 'rows', 'X', 'info', '-v7');
+end
+
+function names = names_in_place(bytes, offset)
+    % The names written in a zip file at the given member positions.
+    names = cell(numel(offset), 1);
+    for i = 1:numel(offset)
+        at = offset(i) + 1;
+        n = double(typecast(bytes(at + 26:at + 27), 'uint16'));
+        names{i} = char(bytes(at + 30:at + 29 + n));
+    end
 end
 
 function write_bytes(file, bytes)

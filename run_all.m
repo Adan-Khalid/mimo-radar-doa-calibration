@@ -20,8 +20,8 @@ function run_all(mode, opts)
 %   Options (name-value):
 %     'force'        cell of step names to run again
 %     'stopOnError'  stop at the first failed step (default false: run the others)
-%     'fetch'        true lets the full run download and unpack the recordings
-%                    (studies/real_fetch.m, about 16 GB); default false
+%     'fetch'        true lets the full run download the recordings, one at a time
+%                    (studies/real_fetch.m, about 10 GB in all); default false
 %     'dataRoot'     folder for the recordings (default: configs/recordings.json, which
 %                    means fullfile(tempdir, 'radar_data'))
 %     'checkpoint'   folder that keeps a copy of every finished step's small outputs,
@@ -276,8 +276,8 @@ end
 end
 
 function [ok, why] = data_ready(~)
-% The recordings are either the downloaded archive (unpacked one recording at a time) or
-% folders unpacked by hand (read in place).
+% The recordings are an archive on disk, an archive online whose directory is here (both
+% are unpacked one recording at a time), or folders unpacked by hand (read in place).
 ok = false;
 why = '';
 try

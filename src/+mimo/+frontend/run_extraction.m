@@ -3,15 +3,16 @@ function summary = run_extraction(opts)
 %   summary = mimo.frontend.run_extraction() takes the recordings of the tuning and test
 %   days from mimo.frontend.recording_source() and, for each one whose cache file is not
 %   already valid, in turn:
-%     1. when the source is the archive: unpacks only that recording's radar frames and
-%        labels (the members of configs/recordings.json) into the data root
+%     1. unpacks only that recording's radar frames and labels (the members of
+%        configs/recordings.json) into the data root, from the archive when it is on disk,
+%        else after downloading just those two folders of it (mimo.frontend.fetch_member)
 %     2. runs mimo.frontend.extract_sequence on the recording folder (its frames may be
 %        spread over thread workers, see there)
 %     3. writes <cacheDir>/<recording>.mat (rows, X, info) and copies it to the checkpoint
 %        folder (mimo.util.checkpoint), so a finished recording survives the end of a
 %        session
-%     4. when the source is the archive: deletes the recording folder it unpacked, also
-%        after an error, so the disk holds the archive and at most one recording.
+%     4. deletes the recording folder it unpacked, also after an error, so the disk holds
+%        at most one recording besides an archive that was already there.
 %        Recordings found as folders, and a recording folder already in the data root
 %        that this function did not unpack, are read in place and never changed.
 %   and prints one line per recording. A cache file is valid when it is finished and was
@@ -90,7 +91,7 @@ function [rows, X, info] = extract_one(src, name, radar, settings, realCfg, hash
 % One recording; an archive member is unpacked first and its folder deleted on the way out
 % (onCleanup runs on a normal return and after an error).
 seqDir = fullfile(src.root, name);
-if strcmp(src.kind, 'zip')
+if ~strcmp(src.kind, 'folders')
     ours = unpack(src, name);
     if ours
         cleaner = onCleanup(@() remove_unpacked(seqDir)); %#ok<NASGU>
@@ -101,7 +102,7 @@ end
 end
 
 function ours = unpack(src, name)
-% Unpack the radar frames and labels of one recording from the archive into src.base.
+% Unpack the radar frames and labels of one recording into src.base.
 % A marker file, written before unzip runs, says that this function made the folder, so
 % that it (and a partial unpack left by a stopped session) may be deleted again. A
 % folder that is already there without the marker was unpacked by someone else: it is
@@ -125,22 +126,45 @@ if ~isfolder(seqDir)
 end
 fid = fopen(marker, 'w');
 fclose(fid);
-patterns = cellfun(@(m) mimo.frontend.shell_quote([src.prefix, name, '/', m, '/*']), ...
-    members(:).', 'UniformOutput', false);
-cmd = sprintf('%s -q -o %s %s -d %s', mimo.frontend.unzip_command(), ...
-    mimo.frontend.shell_quote(src.zip), strjoin(patterns, ' '), ...
-    mimo.frontend.shell_quote(src.base));
-[status, out] = system(cmd);
-if status ~= 0
+try
+    for i = 1:numel(members)
+        unpack_member(src, name, members{i});
+    end
+catch err
     remove_unpacked(seqDir);
-    error('mimo:frontend:unzip', 'unpacking %s from %s failed: %s', name, src.zip, ...
-        strtrim(out));
+    rethrow(err);
 end
 for i = 1:numel(members)
     if ~isfolder(fullfile(seqDir, members{i}))
         remove_unpacked(seqDir);
         error('mimo:frontend:unzip', '%s has no %s folder after unpacking', name, members{i});
     end
+end
+end
+
+function unpack_member(src, name, member)
+% One folder of one recording. Without the archive on disk it is downloaded as a small zip
+% file first, which is deleted on the way out.
+folder = [src.prefix, name, '/', member, '/'];
+file = src.zip;
+if strcmp(src.kind, 'parts')
+    file = fullfile(src.base, [name, '_', member, '.zip']);
+    cleaner = onCleanup(@() delete_file(file)); %#ok<NASGU>
+    cfg = mimo.util.config('recordings');
+    mimo.frontend.fetch_member(src.directory, cfg.url, folder, file);
+end
+[status, out] = system(sprintf('%s -q -o %s %s -d %s', mimo.frontend.unzip_command(), ...
+    mimo.frontend.shell_quote(file), mimo.frontend.shell_quote([folder, '*']), ...
+    mimo.frontend.shell_quote(src.base)));
+if status ~= 0
+    error('mimo:frontend:unzip', 'unpacking %s of %s from %s failed: %s', member, name, ...
+        file, strtrim(out));
+end
+end
+
+function delete_file(file)
+if isfile(file)
+    delete(file);
 end
 end
 

@@ -1,11 +1,13 @@
 {
-  "_about": "Where the recordings come from (data/README.md, docs/DATA_CARD.md). The fetch step of run_all('full', 'fetch', true) downloads the archive once and checks its size. The front end then unpacks one recording at a time (its radar frames and labels only), processes it and deletes it again, so the disk holds the archive and at most one recording.",
+  "_about": "Where the recordings come from (data/README.md, docs/DATA_CARD.md). The fetch step of run_all('full', 'fetch', true) downloads the end of the archive, which lists its files. The front end then downloads and unpacks one recording at a time (its radar frames and labels only), processes it and deletes it again, so the disk never holds the whole archive.",
   "data_root": "",
-  "_data_root_note": "Folder that holds the archive. Empty means fullfile(tempdir, 'radar_data'). The environment variable MIMO_DATA_ROOT, or data_root in configs/paths.local.json, takes precedence; a folder that already holds unpacked recording folders is used as it is, read in place.",
+  "_data_root_note": "Folder for the recordings. Empty means fullfile(tempdir, 'radar_data'). The environment variable MIMO_DATA_ROOT, or data_root in configs/paths.local.json, takes precedence; a folder that already holds unpacked recording folders is used as it is, read in place.",
   "url": "https://drive.usercontent.google.com/download?id=1OfqXXgoFg6xRYZkRqPJye4cQ29Fomh3l&export=download&confirm=t",
   "_url_note": "Automotive.zip, from the Google Drive link in the dataset repository's README (github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection).",
   "file": "Automotive.zip",
   "bytes": 15798165115,
+  "tail_bytes": 8000000,
+  "_tail_note": "Bytes at the end of the archive that the fetch step downloads. They hold its directory (7,912,121 bytes and its end records).",
   "recordings": 22,
   "members": ["radar_raw_frame", "text_labels"],
   "_members_note": "Folders of a recording that are unpacked; the camera images (images_0) are not used. Inside the archive a recording is Automotive/<recording>/<folder>/."

@@ -29,14 +29,14 @@ The front end turns the recordings into one 8-channel snapshot per label-matched
 run_all('full', 'fetch', true)
 ```
 
-The fetch step (`studies/real_fetch.m`) downloads `Automotive.zip` (15,798,165,115 bytes, from the Google Drive link in the dataset repository's README, https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection) into the data root and checks its size. An interrupted download continues, and a finished one is not repeated. A shared Google Drive link has a daily download quota; when it is used up, the link serves a short "Quota exceeded" web page instead of the archive. The fetch spots such a page, deletes it (so a later download never continues from it) and stops with that reason: try again after the quota resets, usually within a day. Nothing is unpacked up front: the front end unpacks one recording at a time (its radar frames and labels; the camera images are not used), processes it and deletes it again, so the disk holds the archive and at most one recording. The data root is `fullfile(tempdir, 'radar_data')` unless one of these sets it:
+The recordings come from `Automotive.zip` (15,798,165,115 bytes, the Google Drive link in the dataset repository's README, https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection). The archive is never stored whole, because a MATLAB Online session ends when its files grow to that size. The fetch step (`studies/real_fetch.m`) downloads its last 8,000,000 bytes, which list where every file is. The front end then downloads the radar frames and labels of one recording at a time, unpacks them (which checks every file's checksum), processes them and deletes them again. That is about 10.3 GB in all and at most about 1.5 GB on the disk; the camera images are not downloaded. A shared Google Drive link has a daily download quota; when it is used up, the link serves a short "Quota exceeded" web page instead of the archive. The run spots such a page, deletes it and stops with that reason: try again after the quota resets, usually within a day. Finished recordings are kept. The data root is `fullfile(tempdir, 'radar_data')` unless one of these sets it:
 
 - `run_all('full', 'dataRoot', 'D:/data/uw-raw-adc')`;
 - the environment variable `MIMO_DATA_ROOT`;
 - `configs/paths.local.json` (not in git): `{"data_root": "D:/data/uw-raw-adc"}`;
 - `data_root` in `configs/recordings.json`.
 
-A copy unpacked by hand works too: point the data root at the folder that holds the recording folders (such as `2019_04_30_mlms000/` with `radar_raw_frame/` and `text_labels/`); they are then read in place and never changed.
+The whole archive, downloaded by hand into the data root, is used when it is there. A copy unpacked by hand works too: point the data root at the folder that holds the recording folders (such as `2019_04_30_mlms000/` with `radar_raw_frame/` and `text_labels/`); they are then read in place and never changed.
 
 The front end (range and Doppler FFTs, OS-CFAR, label matching) then runs over every recording and writes one cache file per recording to `data/cache/frontend/`, so an interrupted run continues with the next recording. It merges them into `data/export/mimo_snapshots.mat`.
 
@@ -44,4 +44,4 @@ The recordings are read in place; the code never changes them.
 
 ## Long runs in MATLAB Online
 
-`run_all` keeps a copy of every finished step's small outputs (tables, markers, the snapshot caches) in `/MATLAB Drive/mimo_ckpt/`. A new session with a fresh copy of the code continues from there, so a run that outlives a session loses at most the step in progress. The zipped results (`quick_results.zip`, `full_results.zip`) are copied there too. Large files (the archive and the recording being processed) stay in `tempdir`.
+`run_all` keeps a copy of every finished step's small outputs (tables, markers, the snapshot caches) in `/MATLAB Drive/mimo_ckpt/`. A new session with a fresh copy of the code continues from there, so a run that outlives a session loses at most the step in progress. The zipped results (`quick_results.zip`, `full_results.zip`) are copied there too. Large files (the recording being processed) stay in `tempdir`.
