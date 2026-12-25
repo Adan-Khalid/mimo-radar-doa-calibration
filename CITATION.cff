@@ -11,9 +11,9 @@ abstract: >-
   MATLAB study of direction finding with an 8-antenna, 77 GHz time-division
   MIMO car radar: six estimators against the Cramer-Rao bound, the motion
   phase of time-division MIMO, pilot calibration of gain, phase and coupling,
-  calibration behind a bumper model, and partly calibrated arrays. Version
-  1.0.0 reports simulation results; the evaluation on recorded road scenes
-  follows in an update.
+  calibration behind a bumper model, and partly calibrated arrays. Most
+  results are from simulation; five of the estimators are also evaluated on
+  recorded road scenes of a public dataset.
 license: MIT
 repository-code: "https://github.com/Adan-Khalid/mimo-radar-doa-calibration"
 keywords:

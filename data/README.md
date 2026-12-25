@@ -11,9 +11,11 @@ run_all('quick')   % a few minutes: tests, every study with few trials, figures
 run_all('full')    % the published trial counts
 ```
 
-## Real recordings (optional, not evaluated in this version)
+## Real recordings (optional)
 
-This version reports simulation results only. The code for the recordings is included: the front end, the calibration against labels, the receiver-mismatch check and the one-time scoring of the test days, with their settings fixed in advance (`configs/frozen_choices.json`, `docs/EXPERIMENTS.md`). Their results will follow in an update. An earlier version of this project already scored the test days once with the same calibration choices, on 2026-12-08.
+The recordings are used for the calibration against labels, the receiver-mismatch check and the one-time scoring of the test days, with settings fixed in advance (`configs/frozen_choices.json`, `docs/EXPERIMENTS.md`). An earlier version of this project had already scored the test days once with the same calibration choices, on 2026-12-08.
+
+The committed file `reports/real/test_scored.json` stops a second scoring. To reproduce the test-day scores in your own clone, delete that file first.
 
 The real-data part uses the University of Washington recordings "Raw ADC Data of 77GHz MMWave radar for Automotive Object Detection" (IEEE DataPort, doi 10.21227/xm40-jx59, CC BY 4.0). Source, licence, size and citation: `docs/DATA_CARD.md`.
 
@@ -21,7 +23,7 @@ There are two ways in.
 
 ### A. From the snapshot file
 
-The front end turns the recordings into one 8-channel snapshot per label-matched object, `data/export/mimo_snapshots.mat`. When that file is present, `run_all` runs the real-data studies from it. The file is not published with this version; it will be published with the recordings evaluation, with its SHA-256, which `mimo.util.sha256_file` computes for comparison.
+The front end turns the recordings into one 8-channel snapshot per label-matched object, `data/export/mimo_snapshots.mat`. When that file is present, `run_all` runs the real-data studies from it. The file is attached to the v1.0.0 release (4,682,967 bytes); put it in `data/export/`. Its SHA-256, which `mimo.util.sha256_file` computes for comparison, is `5017c6e0a90c8d6ab74b996e50b5354f39b527dc31fe17aae27b78e456e3dd66`.
 
 ### B. From the recordings
 

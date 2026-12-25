@@ -1,8 +1,8 @@
 # 6. Results
 
-This version reports the simulation studies. Every number on this page is read from a table in `reports/` that `run_all('full')` writes, and every figure is drawn from those tables by `studies/figures.m`. The settings, seed and output file of each study are in [EXPERIMENTS.md](EXPERIMENTS.md) (rows S1 to S16), the checks against known truth in [05_verification.md](05_verification.md), and the reasons behind each choice in [DECISIONS.md](DECISIONS.md).
+Sections 6.1 to 6.7 are simulation studies, section 6.8 is measured. Every number on this page is read from a table in `reports/` that `run_all('full')` writes, and every figure is drawn from those tables by `studies/figures.m`. The settings, seed and output file of each study are in [EXPERIMENTS.md](EXPERIMENTS.md) (rows S1 to S16), the checks against known truth in [05_verification.md](05_verification.md), and the reasons behind each choice in [DECISIONS.md](DECISIONS.md).
 
-The evaluation on recorded road scenes is not in this version: the calibration of the recordings against their labels, the receiver-mismatch check and the one-time scoring of the held-out test days. Its settings, the calibration chain it will score and its pass criteria were fixed before the recordings run (`configs/frozen_choices.json`; rows RD1 to RD6 and E1 of [EXPERIMENTS.md](EXPERIMENTS.md)). They stay as written for the update that adds it. The calibration choices were made on the tuning days by an earlier version of this project, which also scored the test days once with them ([EXPERIMENTS.md](EXPERIMENTS.md#test-days-scored-once-by-this-code-with-the-frozen-chain)).
+The evaluation on recorded road scenes is in section 6.8. Its settings, the calibration chain it scores and its pass criteria were fixed before the recordings run (`configs/frozen_choices.json`; rows RD1 to RD6 and E1 of [EXPERIMENTS.md](EXPERIMENTS.md)). The calibration choices were made on the tuning days by an earlier version of this project, which also scored the test days once with them ([EXPERIMENTS.md](EXPERIMENTS.md#test-days-scored-once-by-this-code-with-the-frozen-chain)).
 
 Intervals are 95 %: bootstrap over Monte Carlo trials for RMSE, Wilson intervals for probabilities. "Angle FFT" is the classic beamformer (Bartlett), the baseline throughout.
 
@@ -113,9 +113,70 @@ A structured model needs few pilots. Per-antenna gains are the safe fallback whe
 - **One wrap count per target (S16).** Maximum likelihood over both angles and both wrap counts gives each target its own correction and uses all antennas. 10 deg apart at 20 dB it resolves every one of the 400 trials, on both layouts, with equal speeds and with speeds one span apart; the best method before it reached 0.985 and 0.92 on the 2 TX line. Its RMSE with speeds one span apart is 0.41 deg on the 2 TX line and 0.24 on the 3 TX layout, against 2.25 and 1.03 for ESPRIT inside the blocks.
 - **Where it matters most.** With speeds one span apart and 4 deg between the targets, it resolves 0.75 of pairs at 10 dB on the 2 TX line and 0.96 on the 3 TX layout; ESPRIT inside the blocks resolves 0.33 and 0.43. With equal speeds the gain over the plain measured-Doppler correction is small: 0.88 against 0.84 at 20 dB and 6 deg on the 2 TX line. Its limits: two targets at most, their number given, equal SNR in this study, and zero elevation.
 
-## 6.8 Which method where
+## 6.8 Recorded road scenes (RD1 to RD6, E1)
 
-| Situation (simulation) | Choice | Evidence |
+The front end turns the 22 recordings into 25,858 snapshots, one per label-matched detection: 5,542 from the tuning days (2019-04-09 and 2019-04-30) and 20,316 from the test days (2019-05-09 and 2019-05-29). Every choice and every fitted value comes from the tuning days. The test days are scored once by this code, on every third frame: 6,768 detections of nine recordings. The tenth, 2019_05_29_pcms005, gave no label-matched detection. Intervals resample whole recordings; the shares of separated pairs have Wilson intervals. Angles are compared with camera-based labels, which have an error of their own.
+
+### What the tuning days show about the radar
+
+<p align="center"><img src="../reports/figures/real_calibration.png" alt="Fit of the transmitter distance, transmitter block phase against speed, and fitted channel phases on the tuning days" width="860"></p>
+
+*Left: how constant the phase between the transmitter blocks is for each assumed distance. Middle: that phase against the labelled speed, with the theoretical motion phase. Right: the fitted channel phases, free per channel and with the TX kron RX structure.*
+
+- **Geometry (RD1).** Transmitters four half wavelengths apart fit best, with a mean resultant length of 0.83 (0.76 to 0.89) against 0.61 (0.54 to 0.68) for three and 0.61 (0.50 to 0.71) for five. This supports the 8-antenna line.
+- **Motion phase (RD2).** The phase of the second block grows by 0.057 (0.039 to 0.104) rad per m/s, where theory says 0.194. The interval contains neither zero nor the theoretical value, and the slope hardly improves the fit (mean resultant length 0.860 against 0.853 without it). Correcting the theoretical phase raises the median error from 1.250 deg (0.99 to 2.13) to 1.586 deg (1.23 to 2.43). I have no explanation for the missing part of this phase; the frozen chain does not correct it.
+- **Calibration chain (RD3).** The selection rule still picks the frozen chain, TX kron RX gains, at 1.227 deg (0.89 to 2.28). It beats no calibration by 0.023 deg, just over the 0.02 deg the rule asks for, and the intervals overlap almost completely. That is weak evidence for any gain.
+- **Error against angle (RD4).** Within 20 deg of boresight the median signed error after calibration stays between -0.36 and 0.48 deg. Further out the estimates are pulled towards boresight: 3.6 deg at labels of -50 to -40 deg and -2.4 deg at 30 to 40 deg, from 103 and 45 detections. One angle scale does not remove this.
+
+<p align="center"><img src="../reports/figures/real_receiver_mismatch.png" alt="Transmitter phase offset per receiver, and the phase jump between virtual antennas 4 and 5 before and after removing receiver phases or a transmitter offset" width="820"></p>
+
+*Left: the transmitter offset seen by each receiver. Right: the phase jump between virtual antennas 4 and 5 as measured, with the receiver phases removed, and with a transmitter offset removed.*
+
+- **Receiver mismatch (RD5).** My FMCW processing chain read a jump of about -0.67 rad between virtual antennas 4 and 5 as a transmitter offset. Both criteria fixed before the run say it is mostly receiver mismatch. The four transmitter offsets, one per receiver, agree within 0.007 rad on the tuning days and 0.053 rad on the test days (limit 0.15). On the test days the jump is -0.667 (-0.732 to -0.598) rad; receiver phases fitted on the tuning days leave -0.158 (-0.220 to -0.091) rad, a transmitter offset leaves -0.564 (-0.628 to -0.495) rad. The transmitter offset itself cannot be told from zero: -0.104 (-0.215 to 0.072) rad on the tuning days, 0.003 (-0.196 to 0.237) on the test days.
+
+### One object per detection, test days (E1)
+
+<p align="center"><img src="../reports/figures/real_errors.png" alt="Cumulative distribution of the absolute angle error against the labels for five estimators, raw and calibrated" width="780"></p>
+
+*Share of the 6,768 test-day detections with an error below the value on the axis.*
+
+| Estimator | Median error, uncalibrated (deg) | Median error, calibrated (deg) | 90th percentile, uncalibrated | 90th percentile, calibrated |
+| --- | --- | --- | --- | --- |
+| Angle FFT | 2.25 (1.82 to 2.96) | 2.46 (1.76 to 3.03) | 5.42 | 5.58 |
+| MUSIC | 2.34 (1.85 to 2.91) | 2.24 (1.76 to 3.04) | 5.63 | 5.36 |
+| ESPRIT | 2.20 (1.81 to 2.97) | 2.35 (1.75 to 3.03) | 5.63 | 5.77 |
+| IAA | 2.47 (1.98 to 3.16) | 2.31 (1.83 to 3.11) | 5.58 | 5.61 |
+| SBL | 2.49 (1.87 to 3.25) | 2.45 (1.82 to 3.65) | 5.60 | 5.60 |
+
+Every difference from the baseline, the uncalibrated angle FFT, is well inside the intervals. The ten medians differ by at most 0.29 deg, far less than their distance from the labels, so what limits them is something they share. Two candidates are the labels' own error and the size of the objects: a radar sees the strongest reflection of a car, not the point its label marks. Cars, the largest objects, do have the largest calibrated medians (2.33 to 2.80 deg, pedestrians 2.16 to 2.28, cyclists 1.89 to 1.94). These data cannot separate the two causes.
+
+### Two objects, test days (E1)
+
+<p align="center"><img src="../reports/figures/real_two_objects.png" alt="Share of measured object pairs separated against their label separation, for five estimators, raw and calibrated" width="620"></p>
+
+*Two measured snapshots of different objects, scaled to equal power and added, 100 pairs per separation. A pair counts as separated when both estimates lie within half the separation of their labels.*
+
+| Share of pairs separated | 6 deg | 8 deg | 10 deg | 12 deg | 14 deg | 16 deg | 20 deg |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Angle FFT, uncalibrated (baseline) | 0.00 | 0.00 | 0.07 | 0.28 | 0.45 | 0.55 | 0.82 |
+| Angle FFT, calibrated | 0.00 | 0.01 | 0.08 | 0.30 | 0.44 | 0.58 | 0.82 |
+| MUSIC, calibrated | 0.09 | 0.25 | 0.38 | 0.54 | 0.69 | 0.86 | 0.97 |
+| ESPRIT, calibrated | 0.14 | 0.33 | 0.49 | 0.53 | 0.78 | 0.87 | 0.98 |
+| IAA, calibrated | 0.08 | 0.28 | 0.42 | 0.58 | 0.72 | 0.87 | 0.96 |
+| SBL, calibrated | 0.20 | 0.35 | 0.49 | 0.62 | 0.84 | 0.91 | 0.99 |
+
+- **High-resolution methods against the baseline.** At 10 deg SBL and ESPRIT separate 0.49 (0.39 to 0.59) of pairs, the uncalibrated angle FFT 0.07 (0.03 to 0.14). The four high-resolution methods lead the angle FFT at every separation from 6 deg up. At 4 deg and below no method separates more than 0.05.
+- **Calibration.** On the same pairs, calibration raises the share in 27 of the 36 cases (four high-resolution methods, nine separations) and lowers it in 6. The largest gain is 0.15, for ESPRIT at 10 deg (0.34 (0.25 to 0.44) to 0.49 (0.39 to 0.59)). The intervals overlap, so this is a tendency, not a proof.
+- **Against the simulation.** At 20 dB and 10 deg the simulation gives SBL 1.00, ESPRIT 1.00 and the angle FFT 0.29 (S4), so the measured rates are about half as high or less. Part of the gap comes from the scoring: at 10 deg an estimate may be 5 deg off its label, and 12 to 15 % of single detections already miss their label by more than that. Real objects also spread over several reflections, and adding two snapshots doubles the noise power.
+- **Maximum likelihood** is not in this table. It was added after the five methods of this evaluation were fixed (S15), and scoring it now would be a second look at the test days.
+
+<p align="center"><img src="../assets/demo.gif" alt="Nine example pairs of added measured detections, from 20 down to 2 degrees apart, with the angles three methods report" width="760"></p>
+
+*One example pair per separation, from the tuning days (RD6): an illustration, no rate is read from it. "Not separated" means that an estimate lies more than half the separation from its label, even when the spectrum shows two peaks.*
+
+## 6.9 Which method where
+
+| Situation (simulation unless stated) | Choice | Evidence |
 | --- | --- | --- |
 | Two targets closer than the beamwidth, one snapshot, 10 dB or more | Maximum likelihood on a small array; ESPRIT when time matters | 6.2: on the bound at 20 dB and 6 deg (1.33 deg against ESPRIT 2.44 and SBL 2.97); 1.5 ms per call against ESPRIT's 0.11 |
 | The same at 0 dB or below | SBL, with little confidence | 6.2: every method is 3 to 7 times above the bound; SBL has the lowest RMSE (7.24 deg at 0 dB) |
@@ -124,12 +185,14 @@ A structured model needs few pilots. Per-antenna gains are the safe fallback whe
 | Gain, phase and coupling errors, pilots available | Gain-phase plus coupling, TX kron RX, from 3 pilots | 6.5: 0.40 to 0.43 deg against 3.1 to 3.8 deg without calibration |
 | Bumper with an error that changes with angle | Calibration angles 2 deg apart or closer: the full matrix with a GP residual at 2 deg, the lookup table (simpler) from 1.5 deg | 6.6: at 2 deg spacing the GP residual 0.62 and 0.27 deg against the table's 0.83 and 0.52 on the tilted bumpers; at 1.5 deg the table 0.39 and 0.091; no method below 1.6 deg at 5 deg spacing |
 | Two targets in one cell, speeds unknown | Joint maximum likelihood, one wrap count per target | 6.7: 1.00 on both layouts, 10 deg apart, whatever the speeds; ESPRIT inside the blocks (0.92 and 0.99 with speeds one span apart) when the block phases are not motion phases |
+| One object per detection, recorded road scenes | The angle FFT; nothing tried here does better against camera labels | 6.8: medians of 2.20 to 2.49 deg for every method, calibrated or not |
+| Two measured objects added in one cell | SBL or ESPRIT with the calibration | 6.8: 0.49 of pairs 10 deg apart, against 0.07 for the angle FFT |
 
-## 6.9 Limits of these results
+## 6.10 Limits of these results
 
-- They are simulations. The bumper is an analytic model with an assumed tilt, curvature and array-face reflection: it shows how calibration behaves against an error that changes with angle, not what a given bumper does.
+- Sections 6.1 to 6.7 are simulations. The bumper is an analytic model with an assumed tilt, curvature and array-face reflection: it shows how calibration behaves against an error that changes with angle, not what a given bumper does.
 - The partly calibrated and motion-phase studies assume zero elevation.
 - Each bumper calibration point is repeated over 20 noise draws of one simulated bumper: the intervals cover the noise, not differences between bumpers.
 - Run times come from MATLAB Online with 8 threads and depend on the machine.
 - With one snapshot, results depend on the phase difference of the echoes. The resolution and accuracy studies draw it at random in every trial; S14 holds it fixed for one separation and SNR only.
-- Real channel mismatch, coupling, the front end on real frames and the error of the labels are only seen on the recordings, which follow in an update.
+- The recordings have no survey truth, one radar board and nine scored recordings. Their two-object pairs are sums of two measured snapshots, and an earlier version of this project had already scored the same test days once.

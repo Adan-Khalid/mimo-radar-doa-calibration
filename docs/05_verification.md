@@ -1,6 +1,6 @@
 # 5. Verification
 
-Before any number is used to compare methods, each block is checked against a case whose answer is known. This page has two parts: known-truth simulation (below), and the recordings, which are not in this version and follow in an update. Every number quoted here comes from a table in `reports/`; the design values come from `reports/design/design_table.csv` (step 2).
+Before any number is used to compare methods, each block is checked against a case whose answer is known. This page has two parts: known-truth simulation (5.1 to 5.5) and the checks on the recordings (5.6). Every number quoted here comes from a table in `reports/`; the design values come from `reports/design/design_table.csv` (step 2).
 
 ## 5.1 Unit tests against known truth
 
@@ -66,4 +66,9 @@ Some study outputs have an exact answer and serve as checks of the whole study c
 
 ## 5.6 Recordings
 
-Not in this version; it follows in an update: the transmitter-geometry and motion-phase checks on the tuning days (RD1, RD2), the receiver-mismatch check with its criteria fixed in advance (RD5), and the checks that the frozen chain and the front-end settings are the ones scored (`reports/real/test_scored.json`).
+The recordings have no exact truth, so these are checks of consistency, not of accuracy.
+
+- **Transmitter geometry (RD1).** Of six assumed distances between the transmitters, the four half wavelengths of the 8-antenna line fit best: mean resultant length 0.83 (0.76 to 0.89), against 0.61 (0.50 to 0.71) for the next best (`reports/real/tuning_checks.json`).
+- **Motion phase (RD2).** This check does not come out as theory predicts: 0.057 rad per m/s (0.039 to 0.104) against 0.194. The cause is open.
+- **Receiver mismatch (RD5).** Both criteria fixed before the run hold on the test days (`reports/real/receiver_mismatch.json`, section 6.8 of the results).
+- **What was scored.** `reports/real/test_scored.json` stores the SHA-256 of the frozen chain and of the front-end settings, equal to those in `reports/real/frozen_chain.json`, the recordings scored, the one without a detection, and the date. The file stops a second scoring.

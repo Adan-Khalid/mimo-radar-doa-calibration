@@ -254,7 +254,7 @@ The dataset documents say nothing about compensation; the files are described as
 
 ### 5.4 Labels
 
-From the RAMP-CNN paper (abstract and summary; the full text was not read) and the authors' answers in dataset issues #11 and #12: labels come from a camera detector with monocular depth, manually corrected; no accuracy figure is given; errors likely grow with distance; no speed ground truth. Any angle error measured against these labels therefore contains the labels' own error, which cannot be separated from the radar's. The tuning-day errors against the labels are reported with the recordings evaluation, which is not in this version.
+From the RAMP-CNN paper (abstract and summary; the full text was not read) and the authors' answers in dataset issues #11 and #12: labels come from a camera detector with monocular depth, manually corrected; no accuracy figure is given; errors likely grow with distance; no speed ground truth. Any angle error measured against these labels therefore contains the labels' own error, which cannot be separated from the radar's. On the tuning days the uncalibrated angle FFT has a median error of 1.25 deg against them (`reports/real/tuning_selection.csv`).
 
 ## 6. Similar public repositories (light survey, 12 repos)
 
@@ -294,7 +294,7 @@ Two tuning-day recordings (2019_04_30_mlms000, 2019_04_09_pms1000), every sixth 
 
 Reading at the time (a hypothesis): the per-channel errors look like receiver gain and phase mismatch, a structure the Kronecker model captures. My FMCW chain's "-0.67 rad offset between the TX1 and TX2 halves" was measured as the phase jump between virtual antennas 4 and 5, which are receiver 4 of TX1 and receiver 1 of TX2; with the receiver phases above, most of that jump comes from the receivers rather than from TX2. That would also explain why removing it from the whole TX2 half made angles worse. A blind (label-free) check from the lag-one covariance terms was too noisy on this scene mix, so blind calibration needs a per-snapshot method rather than a covariance average.
 
-To be tested on all tuning days by the receiver-mismatch study (`studies/real_receiver_mismatch.m`, RD5 in [EXPERIMENTS.md](EXPERIMENTS.md)), with criteria fixed before the run; its results come with the recordings evaluation, which is not in this version.
+To be tested on all tuning days by the receiver-mismatch study (`studies/real_receiver_mismatch.m`, RD5 in [EXPERIMENTS.md](EXPERIMENTS.md)), with criteria fixed before the run. Both criteria hold: on the test days, receiver phases fitted on the tuning days bring the jump from -0.67 to -0.16 rad.
 
 ### 7.2 Analytic bumper model
 
