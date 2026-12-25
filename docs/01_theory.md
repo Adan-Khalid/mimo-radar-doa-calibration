@@ -10,7 +10,7 @@ An FMCW radar transmits chirps whose frequency rises with slope $S$. The echo of
 
 $$f_b = \frac{2 S R}{c}.$$
 
-**Range FFT.** An FFT over the $N_s$ complex samples of one chirp (sample rate $f_s$) puts each target in a range bin. Bin $b$ is the range $R_b = b\,\dfrac{c f_s}{2 S N_s}$; the resolution is $c/(2B)$ with the sampled bandwidth $B = S N_s / f_s$, and the largest range with complex samples is $c f_s/(2S)$. A Hann window lowers the sidelobes of strong targets so weak ones next to them stay visible.
+**Range FFT.** An FFT over the $N_s$ complex samples of one chirp (sample rate $f_s$) puts each target in a range bin. Bin $b$ is the range $R_b = b\thinspace \dfrac{c f_s}{2 S N_s}$; the resolution is $c/(2B)$ with the sampled bandwidth $B = S N_s / f_s$, and the largest range with complex samples is $c f_s/(2S)$. A Hann window lowers the sidelobes of strong targets so weak ones next to them stay visible.
 
 **Doppler FFT.** Over the $N_\ell$ chirp loops of one frame, a target at radial speed $v$ advances its phase by $f_D = 2 v T_\ell/\lambda$ cycles per loop, where $T_\ell$ is the loop time. An FFT over loops measures $f_D$ modulo 1, so speeds are unambiguous only within
 
@@ -20,7 +20,7 @@ $$|v| < v_{\max} = \frac{\lambda}{4 T_\ell}.$$
 
 **Detection: CFAR on a non-coherent sum.** The power map is the sum of $|x|^2$ over all $K$ virtual channels at each range-Doppler cell. In noise, each channel's $|x|^2$ is exponential, so the sum follows a Gamma distribution with shape $K$. An ordered-statistic CFAR (OS-CFAR) compares each cell with $\alpha$ times the $k$-th smallest of the $N_t$ training cells around it (guard cells excluded). The threshold factor $\alpha$ for a design false-alarm probability $P_{fa}$ follows from the order statistic of $N_t$ uniform values, which is $\mathrm{Beta}(k, N_t - k + 1)$:
 
-$$P_{fa}(\alpha) = \int_0^1 \mathrm{Beta}(u; k, N_t-k+1)\; Q\!\left(K, \alpha F_K^{-1}(u)\right) du,$$
+$$P_{fa}(\alpha) = \int_0^1 \mathrm{Beta}(u; k, N_t-k+1)\thickspace  Q\negthinspace \left(K, \alpha F_K^{-1}(u)\right) du,$$
 
 with $F_K$ the Gamma($K$) distribution and $Q$ the regularised upper incomplete gamma function. OS-CFAR keeps its threshold when another target sits in the training cells, which cell averaging does not. Only cells that are the largest of their 3 x 3 neighbourhood are kept (peak grouping), so one target gives one detection.
 
@@ -30,7 +30,7 @@ with $F_K$ the Gamma($K$) distribution and $Q$ the regularised upper incomplete 
 
 A transmitter at position $p_t$ and a receiver at $p_r$ see a far target with the round-trip phase $\pi (p_t + p_r) u$. The pair acts like one antenna at the sum position $p_t + p_r$. So $N_{tx}$ transmitters and $N_{rx}$ receivers give $N_{tx} N_{rx}$ **virtual antennas**, and the virtual steering vector is
 
-$$\mathbf a_v(\theta) = \mathbf a_{tx}(\theta) \otimes \mathbf a_{rx}(\theta), \qquad [\mathbf a(\theta)]_m = e^{\,j\pi (x_m \sin\theta \cos\phi + z_m \sin\phi)},$$
+$$\mathbf a_v(\theta) = \mathbf a_{tx}(\theta) \otimes \mathbf a_{rx}(\theta), \qquad [\mathbf a(\theta)]_m = e^{\thinspace j\pi (x_m \sin\theta \cos\phi + z_m \sin\phi)},$$
 
 ordered transmitter-major: virtual antenna $k = t N_{rx} + r$. With elevation $\phi = 0$ only the horizontal positions $x_m$ matter.
 
@@ -41,9 +41,9 @@ The angular resolution of a line of $M$ half-wavelength-spaced antennas is about
 
 ## 1.3 The motion phase of time-division MIMO
 
-In TDM the transmitters fire one after another, $T_c$ apart, within each loop $T_\ell = N_{tx} T_c$. A target moving at radial speed $v$ moves $v\,t\,T_c$ before transmitter $t$ fires, which adds
+In TDM the transmitters fire one after another, $T_c$ apart, within each loop $T_\ell = N_{tx} T_c$. A target moving at radial speed $v$ moves $v\thinspace t\thinspace T_c$ before transmitter $t$ fires, which adds
 
-$$\Delta\varphi_t = \frac{4\pi v\, t\, T_c}{\lambda} = 2\pi f_D \frac{t}{N_{tx}}$$
+$$\Delta\varphi_t = \frac{4\pi v\thinspace  t\thinspace  T_c}{\lambda} = 2\pi f_D \frac{t}{N_{tx}}$$
 
 to the whole block of virtual antennas of transmitter $t$. The correction multiplies block $t$ by $e^{-j 2\pi f_D t / N_{tx}}$ with the measured $f_D$. If the true Doppler is $f_D + m$ ($m$ wraps), a factor $e^{j 2\pi m t/N_{tx}}$ is left over: a step of $\pi$ on the second block for two transmitters with odd $m$, steps of $2\pi/3$ for three. A step across the array looks like a phase slope to the angle FFT, so the beam moves or splits. A hypothesis test tries $f_D + m$ for $m = 0..N_{tx}-1$ and keeps the one with the highest beam peak. This is a known approach, not a new one: the dataset authors' own processing code applies a two-hypothesis compensation for its two transmitters, and Bechter, Roos and Waldschmidt (2017) treat the motion phase of TDM MIMO and its removal ([RESEARCH_LOG.md](RESEARCH_LOG.md), sections 2.5 and 6).
 
@@ -56,12 +56,12 @@ $$\mathbf X = \mathbf A(\boldsymbol\theta)\mathbf S + \mathbf W,$$
 with $\mathbf A$ the $M \times K$ steering matrix, $\mathbf S$ the source waveforms and $\mathbf W$ white circular complex Gaussian noise of unit power. SNR is per antenna and per snapshot. No unbiased estimator can have a smaller variance than the Cramer-Rao bound (CRB):
 
 - **Deterministic bound** (waveforms unknown but fixed; the right bound for one snapshot):
-$$\mathrm{CRB}_{det} = \frac{\sigma^2}{2N}\left[\mathrm{Re}\left\{(\mathbf D^H \mathbf P_A^\perp \mathbf D) \odot \hat{\mathbf P}^T\right\}\right]^{-1},$$
+$$\mathrm{CRB}_{det} = \frac{\sigma^2}{2N}\left[\mathrm{Re}\left\lbrace (\mathbf D^H \mathbf P_A^\perp \mathbf D) \odot \hat{\mathbf P}^T\right\rbrace \right]^{-1},$$
 with $\mathbf D$ the derivatives of the steering vectors with respect to $\theta$, $\mathbf P_A^\perp$ the projector onto the complement of the columns of $\mathbf A$, and $\hat{\mathbf P} = \mathbf S \mathbf S^H / N$.
 - **Stochastic bound** (Gaussian waveforms; the right bound for many snapshots):
-$$\mathrm{CRB}_{sto} = \frac{\sigma^2}{2N}\left[\mathrm{Re}\left\{(\mathbf D^H \mathbf P_A^\perp \mathbf D) \odot (\mathbf P \mathbf A^H \mathbf R^{-1} \mathbf A \mathbf P)^T\right\}\right]^{-1}.$$
+$$\mathrm{CRB}_{sto} = \frac{\sigma^2}{2N}\left[\mathrm{Re}\left\lbrace (\mathbf D^H \mathbf P_A^\perp \mathbf D) \odot (\mathbf P \mathbf A^H \mathbf R^{-1} \mathbf A \mathbf P)^T\right\rbrace \right]^{-1}.$$
 - **One source on a line**, in closed form (in $\mathrm{rad}^2$):
-$$\mathrm{CRB} = \frac{6}{N\,\mathrm{SNR}\,\pi^2 \cos^2\theta\; M (M^2-1)}.$$
+$$\mathrm{CRB} = \frac{6}{N\thinspace \mathrm{SNR}\thinspace \pi^2 \cos^2\theta\thickspace  M (M^2-1)}.$$
 It shows the three levers: SNR and snapshots reduce the variance linearly, the aperture with the third power of $M$.
 - **Unknown phase offsets between transmitter blocks** (section 1.11) add parameters to the Fisher information matrix; the angle bound is the angle block of its inverse. For one source each offset absorbs the phase of its block, and the variance grows by
 $$\frac{\sum_i (x_i - \bar x)^2}{\sum_b \sum_{i \in b} (x_i - \bar x_b)^2},$$
@@ -71,29 +71,29 @@ Below a threshold SNR, outliers (a sidelobe or noise peak picked instead of the 
 
 ## 1.5 The baseline: Bartlett beamformer and the angle FFT
 
-$$P_B(\theta) = \frac{\mathbf a^H(\theta)\, \mathbf R\, \mathbf a(\theta)}{\|\mathbf a(\theta)\|^4}, \qquad \mathbf R = \frac{1}{N}\mathbf X \mathbf X^H.$$
+$$P_B(\theta) = \frac{\mathbf a^H(\theta)\thinspace  \mathbf R\thinspace  \mathbf a(\theta)}{\Vert \mathbf a(\theta)\Vert ^4}, \qquad \mathbf R = \frac{1}{N}\mathbf X \mathbf X^H.$$
 
-On a half-wavelength line, $\mathbf a^H \mathbf x$ is the DFT of the antenna values at frequency $u/2$, so the zero-padded FFT across antennas gives the same spectrum on a grid in $u$. It cannot separate two sources closer than about one beamwidth, whatever the SNR, and its first sidelobe is 13 dB down. The peak is refined between grid points by a bounded one-dimensional search on the spectrum. The division by $\|\mathbf a\|^4$ matters once a calibrated manifold with angle-dependent gain is used (section 1.10).
+On a half-wavelength line, $\mathbf a^H \mathbf x$ is the DFT of the antenna values at frequency $u/2$, so the zero-padded FFT across antennas gives the same spectrum on a grid in $u$. It cannot separate two sources closer than about one beamwidth, whatever the SNR, and its first sidelobe is 13 dB down. The peak is refined between grid points by a bounded one-dimensional search on the spectrum. The division by $\Vert \mathbf a\Vert ^4$ matters once a calibrated manifold with angle-dependent gain is used (section 1.10).
 
 ## 1.6 MUSIC with forward-backward spatial smoothing
 
 Split the $M$-element line into $M - L + 1$ overlapping subarrays of length $L$, average their covariances, and add the backward version $\mathbf J \mathbf R^* \mathbf J$ ($\mathbf J$ the exchange matrix). The smoothed covariance can have rank up to $2(M-L+1)$, which restores the rank lost with coherent sources or a single snapshot. Its eigenvectors split into a signal subspace ($K$ largest eigenvalues) and a noise subspace $\mathbf E_n$. MUSIC peaks where the steering vector is orthogonal to the noise subspace:
 
-$$P_{MU}(\theta) = \frac{1}{\|\mathbf E_n^H \mathbf a_L(\theta)\|^2}.$$
+$$P_{MU}(\theta) = \frac{1}{\Vert \mathbf E_n^H \mathbf a_L(\theta)\Vert ^2}.$$
 
-The subarray length trades aperture (large $L$) against rank and averaging (small $L$); it needs $L > K$ and $2(M-L+1) \ge K$.
+The subarray length trades aperture (large $L$) against rank and averaging (small $L$); it needs $L \gt K$ and $2(M-L+1) \ge K$.
 
 ## 1.7 ESPRIT
 
 Within a subarray, the first $L-1$ and the last $L-1$ antennas see each source with the same steering vector up to the factor $e^{j\pi u}$ (shift invariance). With $\mathbf E_s$ the signal subspace of the smoothed covariance, $\mathbf J_1 \mathbf E_s \boldsymbol\Psi = \mathbf J_2 \mathbf E_s$. The eigenvalues of $\boldsymbol\Psi$ are $e^{j\pi u_k}$, so
 
-$$\theta_k = \arcsin\!\left(\frac{\angle \lambda_k}{\pi}\right).$$
+$$\theta_k = \arcsin\negthinspace \left(\frac{\angle \lambda_k}{\pi}\right).$$
 
 $\boldsymbol\Psi$ is solved by total least squares, because both sides are estimated from noisy data. ESPRIT needs no grid and no search.
 
 ## 1.8 IAA (iterative adaptive approach)
 
-IAA models the covariance as $\mathbf R = \mathbf A_g \operatorname{diag}(\mathbf p) \mathbf A_g^H$ over a grid of angles. Starting from the Bartlett powers, it repeats
+IAA models the covariance as $\mathbf R = \mathbf A_g \mathrm{diag}(\mathbf p) \mathbf A_g^H$ over a grid of angles. Starting from the Bartlett powers, it repeats
 
 $$s_k = \frac{\mathbf a_k^H \mathbf R^{-1} \mathbf x}{\mathbf a_k^H \mathbf R^{-1} \mathbf a_k}, \qquad p_k = \frac{1}{N}\sum |s_k|^2,$$
 
@@ -115,15 +115,15 @@ $$\frac{\hat p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^
 
 which stays inside $[0, 1]$ near 0 and 1. RMSE intervals come from bootstrap resampling of the trials. On recordings, whole recordings are resampled (cluster bootstrap), because detections within one recording share the scene, the object and the label quality.
 
-With one snapshot, resolution depends on the phase difference of the two echoes as well as on their separation and SNR. Seen from the array centre, two echoes in phase add into one lobe between the sources; in opposite phase they cancel at the midpoint, and the beam splits into two lobes outside the true pair. The deterministic bound of section 1.4 depends on this phase too: with one snapshot $\hat{\mathbf P} = \mathbf s \mathbf s^H$, so the term that couples the two angles is $\mathrm{Re}\{(\mathbf d_1^H \mathbf P_A^\perp \mathbf d_2)\, s_1^* s_2\}$, which changes with the phase of $s_1^* s_2$ while the diagonal terms do not. The resolution study draws the phases at random, so it averages over this; the phase study (S14) holds the phase difference fixed.
+With one snapshot, resolution depends on the phase difference of the two echoes as well as on their separation and SNR. Seen from the array centre, two echoes in phase add into one lobe between the sources; in opposite phase they cancel at the midpoint, and the beam splits into two lobes outside the true pair. The deterministic bound of section 1.4 depends on this phase too: with one snapshot $\hat{\mathbf P} = \mathbf s \mathbf s^H$, so the term that couples the two angles is $\mathrm{Re}\lbrace (\mathbf d_1^H \mathbf P_A^\perp \mathbf d_2)\thinspace  s_1^* s_2\rbrace $, which changes with the phase of $s_1^* s_2$ while the diagonal terms do not. The resolution study draws the phases at random, so it averages over this; the phase study (S14) holds the phase difference fixed.
 
 ## 1.11 Array imperfections
 
 Errors sit on the physical antennas: a gain-phase error $\mathbf G$ (diagonal) and mutual coupling $\mathbf C$, a banded symmetric Toeplitz matrix with ones on the diagonal, because coupling depends only on the distance between antennas and fades within a few spacings. A virtual antenna is a transmit path times a receive path, so the distortion of the virtual array is a Kronecker product:
 
-$$\tilde{\mathbf a}_v(\theta) = (\mathbf G_{tx}\mathbf C_{tx}\mathbf a_{tx}) \otimes (\mathbf G_{rx}\mathbf C_{rx}\mathbf a_{rx}) = \boldsymbol\Phi\, \mathbf a_v(\theta), \qquad \boldsymbol\Phi = (\mathbf G_{tx}\mathbf C_{tx}) \otimes (\mathbf G_{rx}\mathbf C_{rx}).$$
+$$\tilde{\mathbf a}_v(\theta) = (\mathbf G_{tx}\mathbf C_{tx}\mathbf a_{tx}) \otimes (\mathbf G_{rx}\mathbf C_{rx}\mathbf a_{rx}) = \boldsymbol\Phi\thinspace  \mathbf a_v(\theta), \qquad \boldsymbol\Phi = (\mathbf G_{tx}\mathbf C_{tx}) \otimes (\mathbf G_{rx}\mathbf C_{rx}).$$
 
-$2 + 4$ physical gains explain all 8 virtual gains. A gain error is the same at every angle; coupling mixes neighbours, so its effect changes with angle. **Position errors** $\delta x_m$ add a phase $\pi\,\delta x_m \sin\theta$ that changes with angle, so no single matrix can remove them.
+$2 + 4$ physical gains explain all 8 virtual gains. A gain error is the same at every angle; coupling mixes neighbours, so its effect changes with angle. **Position errors** $\delta x_m$ add a phase $\pi\thinspace \delta x_m \sin\theta$ that changes with angle, so no single matrix can remove them.
 
 ## 1.12 Calibration from pilot sources
 
@@ -133,7 +133,7 @@ Pilots at known angles give $\mathbf y_p = d_p \boldsymbol\Phi \mathbf a(\theta_
 - **Transmit and receive gains:** reshape $\mathbf g$ into an $N_{tx} \times N_{rx}$ matrix and keep its rank-one part, $\mathbf g \approx \mathbf c_{tx} \otimes \mathbf d_{rx}$.
 - **Gains and coupling:** nonlinear least squares over the physical gains and the Toeplitz coefficients, with the pilot amplitudes solved in closed form inside (variable projection), by Levenberg-Marquardt.
 - **Full matrix:** with $\mathbf W = \boldsymbol\Phi^{-1}$ the model is linear, $\mathbf W \mathbf y_p = d_p \mathbf a_p$, solved by least squares with a small ridge towards the gain-only solution when pilots are few.
-- **Score:** $\|c\,\hat{\boldsymbol\Phi}^{-1}\boldsymbol\Phi - \mathbf I\|_F / \sqrt M$ with $c = M / \mathrm{tr}(\hat{\boldsymbol\Phi}^{-1}\boldsymbol\Phi)$, which ignores the harmless common scale.
+- **Score:** $\Vert c\thinspace \hat{\boldsymbol\Phi}^{-1}\boldsymbol\Phi - \mathbf I\Vert _F / \sqrt M$ with $c = M / \mathrm{tr}(\hat{\boldsymbol\Phi}^{-1}\boldsymbol\Phi)$, which ignores the harmless common scale.
 
 No pilot calibration removes a common complex factor (harmless) or, if the pilot angles themselves are offset, a linear phase ramp (an angle offset).
 
@@ -141,12 +141,12 @@ No pilot calibration removes a common complex factor (harmless) or, if the pilot
 
 Each dielectric layer of thickness $d$ and refractive index $n$ has the characteristic matrix
 
-$$\begin{pmatrix} \cos\delta & j\sin\delta/\eta \\ j\eta\sin\delta & \cos\delta \end{pmatrix}, \qquad \delta = k_0 n d \cos\theta_t, \quad \eta = \begin{cases} n\cos\theta_t & \text{TE} \\ n/\cos\theta_t & \text{TM}\end{cases}$$
+$$\begin{pmatrix} \cos\delta & j\sin\delta/\eta \cr j\eta\sin\delta & \cos\delta \end{pmatrix}, \qquad \delta = k_0 n d \cos\theta_t, \quad \eta = \begin{cases} n\cos\theta_t & \text{TE} \cr n/\cos\theta_t & \text{TM}\end{cases}$$
 
-($\theta_t$ the angle inside the layer, $\varepsilon = \varepsilon'(1 - j\tan\delta_\ell)$ for loss). The product over layers gives $[B, C]^T$ and then $r = (\eta_0 B - C)/(\eta_0 B + C)$, $t = 2\eta_0/(\eta_0 B + C)$. The transmission relative to free space is $t\, e^{j k_0 d \cos\theta}$. One pass through 2.92 mm of polypropylene ($\varepsilon_r = 2.47$) adds about $-k_0 d (n-1) \approx -153°$ at 76.5 GHz, a published measured case and a test of the model.
+($\theta_t$ the angle inside the layer, $\varepsilon = \varepsilon'(1 - j\tan\delta_\ell)$ for loss). The product over layers gives $[B, C]^T$ and then $r = (\eta_0 B - C)/(\eta_0 B + C)$, $t = 2\eta_0/(\eta_0 B + C)$. The transmission relative to free space is $t\thinspace  e^{j k_0 d \cos\theta}$. One pass through 2.92 mm of polypropylene ($\varepsilon_r = 2.47$) adds about $-k_0 d (n-1) \approx -153°$ at 76.5 GHz, a published measured case and a test of the model.
 
 - A **flat bumper parallel** to the array gives every antenna the same transmission at a given angle: the phase differences across the array, which carry the angle, do not change. No angle error.
-- The wave reflected by the bumper's inner face and the array face comes back as a second plane wave. For a bumper **tilted** by $\alpha$ it arrives from $\theta + 2\alpha$ (round trip $n$: $\theta + 2n\alpha$), with amplitude $T(\theta - \alpha)\prod_{k=1}^{n} \Gamma_{face}\, r_{in}(\theta + (2k-1)\alpha)\, e^{-j 2 k_0 D \cos(\theta + (2k-1)\alpha)}$ at distance $D$. The sum is no longer one plane wave, so the angle is biased.
+- The wave reflected by the bumper's inner face and the array face comes back as a second plane wave. For a bumper **tilted** by $\alpha$ it arrives from $\theta + 2\alpha$ (round trip $n$: $\theta + 2n\alpha$), with amplitude $T(\theta - \alpha)\prod_{k=1}^{n} \Gamma_{face}\thinspace  r_{in}(\theta + (2k-1)\alpha)\thinspace  e^{-j 2 k_0 D \cos(\theta + (2k-1)\alpha)}$ at distance $D$. The sum is no longer one plane wave, so the angle is biased.
 - A **curved** bumper tilts differently at each antenna, so each antenna's transmission differs.
 - The two-way response is the transmit one-way response Kronecker the receive one-way response.
 
@@ -161,11 +161,11 @@ Measured responses $\mathbf v(\theta_p)$ at $P$ calibration angles; each method 
 - **Fourier series:** the same ratio as $\sum_n c_n e^{j 2\pi n\theta/T}$ ($T$ twice the calibrated sector), at the highest order the angles support, $(P-1)/2$ capped, with a small ridge;
 - **residual:** the full matrix first, then the ratio it leaves over by Gaussian-process regression (RBF kernel; length scale and noise chosen by the marginal likelihood on a grid).
 
-Every calibrated manifold is scaled to $\|\mathbf a\| = \sqrt M$, or Bartlett (which divides by $\|\mathbf a\|^4$) would prefer angles of low modelled gain. MUSIC and ESPRIT rely on an ideal line (smoothing, shift invariance), so they can use only the data correction. Every method is scored on angles that are not calibration angles.
+Every calibrated manifold is scaled to $\Vert \mathbf a\Vert  = \sqrt M$, or Bartlett (which divides by $\Vert \mathbf a\Vert ^4$) would prefer angles of low modelled gain. MUSIC and ESPRIT rely on an ideal line (smoothing, shift invariance), so they can use only the data correction. Every method is scored on angles that are not calibration angles.
 
 ## 1.15 The virtual array as a partly calibrated array
 
-$$\mathbf x = \boldsymbol\Gamma \mathbf A(\boldsymbol\theta)\mathbf s + \mathbf n, \qquad \boldsymbol\Gamma = \operatorname{diag}(e^{j\phi_{b(i)}}), \; \phi_0 = 0,$$
+$$\mathbf x = \boldsymbol\Gamma \mathbf A(\boldsymbol\theta)\mathbf s + \mathbf n, \qquad \boldsymbol\Gamma = \mathrm{diag}(e^{j\phi_{b(i)}}), \thickspace  \phi_0 = 0,$$
 
 where $b(i)$ is the transmitter of virtual antenna $i$. Inside each block the response is known; the block offsets are not. They come from a transmitter's hardware phase (stable, removable by pilots) or from the motion phase left by a wrapped Doppler (section 1.3), which changes from detection to detection.
 
@@ -190,13 +190,13 @@ Labels have their own errors, so the error against labels combines radar error a
 
 With unknown, deterministic waveforms in white Gaussian noise, the likelihood is largest at the angles whose steering vectors leave the smallest residual, that is, hold the most power:
 
-$$\hat{\boldsymbol\theta} = \arg\max_{\boldsymbol\theta} \sum_n \|\mathbf P_A(\boldsymbol\theta)\,\mathbf x_n\|^2, \qquad \mathbf P_A = \mathbf A(\mathbf A^H\mathbf A)^{-1}\mathbf A^H .$$
+$$\hat{\boldsymbol\theta} = \arg\max_{\boldsymbol\theta} \sum_n \Vert \mathbf P_A(\boldsymbol\theta)\thinspace \mathbf x_n\Vert ^2, \qquad \mathbf P_A = \mathbf A(\mathbf A^H\mathbf A)^{-1}\mathbf A^H .$$
 
-For one source on an ideal array this is the Bartlett spectrum. For two sources the $2\times 2$ inverse has a closed form, so with $b_i = \mathbf a_i^H\mathbf x$, $g = \mathbf a_i^H\mathbf a_j$ and $n_i = \|\mathbf a_i\|^2$ every pair of grid angles is scored at once:
+For one source on an ideal array this is the Bartlett spectrum. For two sources the $2\times 2$ inverse has a closed form, so with $b_i = \mathbf a_i^H\mathbf x$, $g = \mathbf a_i^H\mathbf a_j$ and $n_i = \Vert \mathbf a_i\Vert ^2$ every pair of grid angles is scored at once:
 
-$$\|\mathbf P_A\mathbf x\|^2 = \frac{n_j|b_i|^2 + n_i|b_j|^2 - 2\,\mathrm{Re}\{b_i^* g\, b_j\}}{n_i n_j - |g|^2}.$$
+$$\Vert \mathbf P_A\mathbf x\Vert ^2 = \frac{n_j|b_i|^2 + n_i|b_j|^2 - 2\thinspace \mathrm{Re}\lbrace b_i^* g\thinspace  b_j\rbrace }{n_i n_j - |g|^2}.$$
 
-The best pair is refined off the grid by Gauss-Newton steps on the projected residual, $\boldsymbol\delta = \mathbf H^{-1}\mathbf g$ with $\mathbf g = \mathrm{Re}\,\mathrm{diag}(\mathbf D^H(\mathbf X - \mathbf A\mathbf S)\mathbf S^H)$ and $\mathbf H = \mathrm{Re}\{(\mathbf D^H\mathbf P_A^\perp\mathbf D)\odot(\mathbf S\mathbf S^H)^T\}$, the same matrix as in the deterministic bound (section 1.4). The search needs no smoothing, so it keeps the whole aperture, works with one snapshot and with coherent sources, and does not start from a spectrum that must already show two peaks. Its price is a search over pairs, so this repository uses it for one or two sources. Below a threshold SNR the highest maximum can sit far from the truth, and the error leaves the bound. The method is classic: Ziskind and Wax (1988) maximise the same function by alternating projection, and Heidenreich and Zoubir (2013) study fast versions for two targets in automotive radar.
+The best pair is refined off the grid by Gauss-Newton steps on the projected residual, $\boldsymbol\delta = \mathbf H^{-1}\mathbf g$ with $\mathbf g = \mathrm{Re}\thinspace \mathrm{diag}(\mathbf D^H(\mathbf X - \mathbf A\mathbf S)\mathbf S^H)$ and $\mathbf H = \mathrm{Re}\lbrace (\mathbf D^H\mathbf P_A^\perp\mathbf D)\odot(\mathbf S\mathbf S^H)^T\rbrace $, the same matrix as in the deterministic bound (section 1.4). The search needs no smoothing, so it keeps the whole aperture, works with one snapshot and with coherent sources, and does not start from a spectrum that must already show two peaks. Its price is a search over pairs, so this repository uses it for one or two sources. Below a threshold SNR the highest maximum can sit far from the truth, and the error leaves the bound. The method is classic: Ziskind and Wax (1988) maximise the same function by alternating projection, and Heidenreich and Zoubir (2013) study fast versions for two targets in automotive radar.
 
 **With the wrap count.** After the correction with the measured Doppler, a target with $m$ wraps has the response $\mathbf a(\theta)\odot e^{j2\pi m t/N_{tx}}$ ($t$ the transmitter of each antenna). Taking $(\theta_i, m_i)$ as the unknowns of target $i$ and maximising the same power over both angles and every pair of wrap counts gives each target its own correction, on all virtual antennas. Joint estimation of velocity and angle in TDM MIMO is an active topic ([RESEARCH_LOG.md](RESEARCH_LOG.md), sections 1.2 and 2.5); no claim of a new method is made here.
 
