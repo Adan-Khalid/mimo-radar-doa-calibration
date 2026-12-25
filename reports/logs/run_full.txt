@@ -1404,3 +1404,591 @@ social-preview.png                 PASS    1280 x 640 pixels, copied to assets/s
 output check: every file passed
 [28] check_outputs                      done in 0.2 s
 run_all('full') finished: every step done or up to date
+
+run_all('full'), 2026-12-25 17:22:05, 29 steps, 8 threads, 8 workers, checkpoint on, 68 files restored
+[ 1] design                             up to date
+[ 2] tests                              running ...
+Running TestBounds
+......
+Done TestBounds
+__________
+
+Running TestBumper
+..........
+Done TestBumper
+__________
+
+Running TestCalib
+.......... ..
+Done TestCalib
+__________
+
+Running TestDoa
+.......... ........
+Done TestDoa
+__________
+
+Running TestEval
+.........
+Done TestEval
+__________
+
+Running TestFrontend
+2019_04_09_synthetic1: 1 of 2 done, 2 s
+2019_04_09_synthetic1: 2 of 2 done, 2 s
+.......... .......... .......
+Done TestFrontend
+__________
+
+Running TestImpair
+........
+Done TestImpair
+__________
+
+Running TestPartcal
+..........
+Done TestPartcal
+__________
+
+Running TestReal
+.......... .
+Done TestReal
+__________
+
+Running TestSignal
+.......
+Done TestSignal
+__________
+
+Running TestTdm
+........
+Done TestTdm
+__________
+
+Running TestUtil
+..
+Done TestUtil
+__________
+
+tests: 128 passed, 0 failed, 0 incomplete (skipped)
+[ 2] tests                              done in 13.4 s
+[ 3] sim_estimators:settings_choice     running ...
+sim_estimators:settings_choice: 1 of 20 done, 1 s
+sim_estimators:settings_choice: 2 of 20 done, 1 s
+sim_estimators:settings_choice: 3 of 20 done, 1 s
+sim_estimators:settings_choice: 4 of 20 done, 1 s
+sim_estimators:settings_choice: 5 of 20 done, 1 s
+sim_estimators:settings_choice: 6 of 20 done, 1 s
+sim_estimators:settings_choice: 7 of 20 done, 1 s
+sim_estimators:settings_choice: 8 of 20 done, 1 s
+sim_estimators:settings_choice: 9 of 20 done, 3 s
+sim_estimators:settings_choice: 10 of 20 done, 5 s
+sim_estimators:settings_choice: 11 of 20 done, 5 s
+sim_estimators:settings_choice: 12 of 20 done, 5 s
+sim_estimators:settings_choice: 13 of 20 done, 5 s
+sim_estimators:settings_choice: 14 of 20 done, 5 s
+sim_estimators:settings_choice: 15 of 20 done, 6 s
+sim_estimators:settings_choice: 16 of 20 done, 6 s
+sim_estimators:settings_choice: 17 of 20 done, 6 s
+sim_estimators:settings_choice: 18 of 20 done, 6 s
+sim_estimators:settings_choice: 19 of 20 done, 7 s
+sim_estimators:settings_choice: 20 of 20 done, 9 s
+sim_estimators:settings_choice: 20 rows written to sim/settings_choice.csv in 8.6 s
+[ 3] sim_estimators:settings_choice     done in 8.6 s
+[ 4] sim_estimators:rmse_vs_snr         running ...
+sim_estimators:rmse_vs_snr: 1 of 16 done, 6 s
+sim_estimators:rmse_vs_snr: 2 of 16 done, 12 s
+sim_estimators:rmse_vs_snr: 3 of 16 done, 17 s
+sim_estimators:rmse_vs_snr: 4 of 16 done, 22 s
+sim_estimators:rmse_vs_snr: 5 of 16 done, 26 s
+sim_estimators:rmse_vs_snr: 6 of 16 done, 31 s
+sim_estimators:rmse_vs_snr: 7 of 16 done, 34 s
+sim_estimators:rmse_vs_snr: 8 of 16 done, 38 s
+sim_estimators:rmse_vs_snr: 9 of 16 done, 43 s
+sim_estimators:rmse_vs_snr: 10 of 16 done, 47 s
+sim_estimators:rmse_vs_snr: 11 of 16 done, 52 s
+sim_estimators:rmse_vs_snr: 12 of 16 done, 57 s
+sim_estimators:rmse_vs_snr: 13 of 16 done, 62 s
+sim_estimators:rmse_vs_snr: 14 of 16 done, 65 s
+sim_estimators:rmse_vs_snr: 15 of 16 done, 69 s
+sim_estimators:rmse_vs_snr: 16 of 16 done, 72 s
+sim_estimators:rmse_vs_snr: 96 rows written to sim/rmse_vs_snr.csv in 71.9 s
+[ 4] sim_estimators:rmse_vs_snr         done in 71.9 s
+[ 5] sim_estimators:rmse_vs_snapshots   running ...
+sim_estimators:rmse_vs_snapshots: 1 of 7 done, 3 s
+sim_estimators:rmse_vs_snapshots: 2 of 7 done, 6 s
+sim_estimators:rmse_vs_snapshots: 3 of 7 done, 9 s
+sim_estimators:rmse_vs_snapshots: 4 of 7 done, 12 s
+sim_estimators:rmse_vs_snapshots: 5 of 7 done, 15 s
+sim_estimators:rmse_vs_snapshots: 6 of 7 done, 18 s
+sim_estimators:rmse_vs_snapshots: 7 of 7 done, 22 s
+sim_estimators:rmse_vs_snapshots: 42 rows written to sim/rmse_vs_snapshots.csv in 21.5 s
+[ 5] sim_estimators:rmse_vs_snapshots   done in 21.6 s
+[ 6] sim_estimators:resolution          running ...
+sim_estimators:resolution: 1 of 24 done, 5 s
+sim_estimators:resolution: 2 of 24 done, 10 s
+sim_estimators:resolution: 3 of 24 done, 14 s
+sim_estimators:resolution: 4 of 24 done, 19 s
+sim_estimators:resolution: 5 of 24 done, 23 s
+sim_estimators:resolution: 6 of 24 done, 28 s
+sim_estimators:resolution: 7 of 24 done, 33 s
+sim_estimators:resolution: 8 of 24 done, 37 s
+sim_estimators:resolution: 9 of 24 done, 42 s
+sim_estimators:resolution: 10 of 24 done, 46 s
+sim_estimators:resolution: 11 of 24 done, 51 s
+sim_estimators:resolution: 12 of 24 done, 55 s
+sim_estimators:resolution: 13 of 24 done, 59 s
+sim_estimators:resolution: 14 of 24 done, 63 s
+sim_estimators:resolution: 15 of 24 done, 67 s
+sim_estimators:resolution: 16 of 24 done, 71 s
+sim_estimators:resolution: 17 of 24 done, 73 s
+sim_estimators:resolution: 18 of 24 done, 76 s
+sim_estimators:resolution: 19 of 24 done, 79 s
+sim_estimators:resolution: 20 of 24 done, 82 s
+sim_estimators:resolution: 21 of 24 done, 85 s
+sim_estimators:resolution: 22 of 24 done, 88 s
+sim_estimators:resolution: 23 of 24 done, 91 s
+sim_estimators:resolution: 24 of 24 done, 94 s
+sim_estimators:resolution: 144 rows written to sim/resolution.csv in 93.7 s
+[ 6] sim_estimators:resolution          done in 93.7 s
+[ 7] sim_estimators:resolution_vs_phase running ...
+sim_estimators:resolution_vs_phase: 1 of 13 done, 5 s
+sim_estimators:resolution_vs_phase: 2 of 13 done, 9 s
+sim_estimators:resolution_vs_phase: 3 of 13 done, 14 s
+sim_estimators:resolution_vs_phase: 4 of 13 done, 18 s
+sim_estimators:resolution_vs_phase: 5 of 13 done, 22 s
+sim_estimators:resolution_vs_phase: 6 of 13 done, 25 s
+sim_estimators:resolution_vs_phase: 7 of 13 done, 29 s
+sim_estimators:resolution_vs_phase: 8 of 13 done, 33 s
+sim_estimators:resolution_vs_phase: 9 of 13 done, 37 s
+sim_estimators:resolution_vs_phase: 10 of 13 done, 42 s
+sim_estimators:resolution_vs_phase: 11 of 13 done, 46 s
+sim_estimators:resolution_vs_phase: 12 of 13 done, 50 s
+sim_estimators:resolution_vs_phase: 13 of 13 done, 55 s
+sim_estimators:resolution_vs_phase: 78 rows written to sim/resolution_vs_phase.csv in 54.8 s
+[ 7] sim_estimators:resolution_vs_phase done in 54.8 s
+[ 8] sim_tdm                            running ...
+sim_tdm:all: 1 of 50 done, 1 s
+sim_tdm:all: 2 of 50 done, 1 s
+sim_tdm:all: 3 of 50 done, 1 s
+sim_tdm:all: 4 of 50 done, 2 s
+sim_tdm:all: 5 of 50 done, 2 s
+sim_tdm:all: 6 of 50 done, 3 s
+sim_tdm:all: 7 of 50 done, 3 s
+sim_tdm:all: 8 of 50 done, 3 s
+sim_tdm:all: 9 of 50 done, 3 s
+sim_tdm:all: 10 of 50 done, 4 s
+sim_tdm:all: 11 of 50 done, 4 s
+sim_tdm:all: 12 of 50 done, 4 s
+sim_tdm:all: 13 of 50 done, 5 s
+sim_tdm:all: 14 of 50 done, 5 s
+sim_tdm:all: 15 of 50 done, 5 s
+sim_tdm:all: 16 of 50 done, 6 s
+sim_tdm:all: 17 of 50 done, 6 s
+sim_tdm:all: 18 of 50 done, 6 s
+sim_tdm:all: 19 of 50 done, 7 s
+sim_tdm:all: 20 of 50 done, 7 s
+sim_tdm:all: 21 of 50 done, 7 s
+sim_tdm:all: 22 of 50 done, 7 s
+sim_tdm:all: 23 of 50 done, 8 s
+sim_tdm:all: 24 of 50 done, 8 s
+sim_tdm:all: 25 of 50 done, 8 s
+sim_tdm:all: 26 of 50 done, 9 s
+sim_tdm:all: 27 of 50 done, 9 s
+sim_tdm:all: 28 of 50 done, 10 s
+sim_tdm:all: 29 of 50 done, 10 s
+sim_tdm:all: 30 of 50 done, 10 s
+sim_tdm:all: 31 of 50 done, 11 s
+sim_tdm:all: 32 of 50 done, 11 s
+sim_tdm:all: 33 of 50 done, 11 s
+sim_tdm:all: 34 of 50 done, 12 s
+sim_tdm:all: 35 of 50 done, 12 s
+sim_tdm:all: 36 of 50 done, 12 s
+sim_tdm:all: 37 of 50 done, 13 s
+sim_tdm:all: 38 of 50 done, 13 s
+sim_tdm:all: 39 of 50 done, 13 s
+sim_tdm:all: 40 of 50 done, 14 s
+sim_tdm:all: 41 of 50 done, 14 s
+sim_tdm:all: 42 of 50 done, 14 s
+sim_tdm:all: 43 of 50 done, 15 s
+sim_tdm:all: 44 of 50 done, 15 s
+sim_tdm:all: 45 of 50 done, 15 s
+sim_tdm:all: 46 of 50 done, 16 s
+sim_tdm:all: 47 of 50 done, 16 s
+sim_tdm:all: 48 of 50 done, 16 s
+sim_tdm:all: 49 of 50 done, 17 s
+sim_tdm:all: 50 of 50 done, 17 s
+sim_tdm:all: 150 rows written to tdm/tdm_vs_speed.csv in 17.1 s
+[ 8] sim_tdm                            done in 17.1 s
+[ 9] sim_imperfections                  running ...
+sim_imperfections:all: 1 of 15 done, 1 s
+sim_imperfections:all: 2 of 15 done, 3 s
+sim_imperfections:all: 3 of 15 done, 4 s
+sim_imperfections:all: 4 of 15 done, 5 s
+sim_imperfections:all: 5 of 15 done, 7 s
+sim_imperfections:all: 6 of 15 done, 8 s
+sim_imperfections:all: 7 of 15 done, 9 s
+sim_imperfections:all: 8 of 15 done, 10 s
+sim_imperfections:all: 9 of 15 done, 11 s
+sim_imperfections:all: 10 of 15 done, 13 s
+sim_imperfections:all: 11 of 15 done, 14 s
+sim_imperfections:all: 12 of 15 done, 15 s
+sim_imperfections:all: 13 of 15 done, 16 s
+sim_imperfections:all: 14 of 15 done, 17 s
+sim_imperfections:all: 15 of 15 done, 18 s
+sim_imperfections:all: 75 rows written to sim/imperfections.csv in 18.3 s
+[ 9] sim_imperfections                  done in 18.3 s
+[10] sim_calibration:vs_pilots          running ...
+sim_calibration:vs_pilots: 1 of 7 done, 5 s
+sim_calibration:vs_pilots: 2 of 7 done, 9 s
+sim_calibration:vs_pilots: 3 of 7 done, 14 s
+sim_calibration:vs_pilots: 4 of 7 done, 18 s
+sim_calibration:vs_pilots: 5 of 7 done, 23 s
+sim_calibration:vs_pilots: 6 of 7 done, 28 s
+sim_calibration:vs_pilots: 7 of 7 done, 33 s
+sim_calibration:vs_pilots: 35 rows written to sim/calibration_vs_pilots.csv in 32.5 s
+[10] sim_calibration:vs_pilots          done in 32.6 s
+[11] sim_calibration:vs_snr             running ...
+sim_calibration:vs_snr: 1 of 4 done, 5 s
+sim_calibration:vs_snr: 2 of 4 done, 9 s
+sim_calibration:vs_snr: 3 of 4 done, 14 s
+sim_calibration:vs_snr: 4 of 4 done, 19 s
+sim_calibration:vs_snr: 20 rows written to sim/calibration_vs_snr.csv in 18.5 s
+[11] sim_calibration:vs_snr             done in 18.5 s
+[12] sim_calibration:unstructured_truth running ...
+sim_calibration:unstructured_truth: 1 of 7 done, 4 s
+sim_calibration:unstructured_truth: 2 of 7 done, 9 s
+sim_calibration:unstructured_truth: 3 of 7 done, 13 s
+sim_calibration:unstructured_truth: 4 of 7 done, 18 s
+sim_calibration:unstructured_truth: 5 of 7 done, 22 s
+sim_calibration:unstructured_truth: 6 of 7 done, 26 s
+sim_calibration:unstructured_truth: 7 of 7 done, 30 s
+sim_calibration:unstructured_truth: 35 rows written to sim/calibration_unstructured_truth.csv in 30.3 s
+[12] sim_calibration:unstructured_truth done in 30.3 s
+[13] sim_bumper:transmission            running ...
+sim_bumper:transmission: 284 rows written to bumper/transmission.csv in 0.0 s
+[13] sim_bumper:transmission            done in 0.0 s
+[14] sim_bumper:error                   running ...
+sim_bumper:error: 1 of 12 done, 0 s
+sim_bumper:error: 2 of 12 done, 1 s
+sim_bumper:error: 3 of 12 done, 1 s
+sim_bumper:error: 4 of 12 done, 1 s
+sim_bumper:error: 5 of 12 done, 1 s
+sim_bumper:error: 6 of 12 done, 1 s
+sim_bumper:error: 7 of 12 done, 1 s
+sim_bumper:error: 8 of 12 done, 1 s
+sim_bumper:error: 9 of 12 done, 1 s
+sim_bumper:error: 10 of 12 done, 1 s
+sim_bumper:error: 11 of 12 done, 1 s
+sim_bumper:error: 12 of 12 done, 1 s
+sim_bumper:error: 2892 rows written to bumper/error_vs_angle.csv in 1.3 s
+sim_bumper:error: 12 rows written to bumper/error_summary.csv in 1.3 s
+[14] sim_bumper:error                   done in 1.3 s
+[15] sim_bumper:calibration             running ...
+sim_bumper:calibration: 1 of 35 done, 15 s
+sim_bumper:calibration: 2 of 35 done, 31 s
+sim_bumper:calibration: 3 of 35 done, 48 s
+sim_bumper:calibration: 4 of 35 done, 64 s
+sim_bumper:calibration: 5 of 35 done, 82 s
+sim_bumper:calibration: 6 of 35 done, 100 s
+sim_bumper:calibration: 7 of 35 done, 121 s
+sim_bumper:calibration: 8 of 35 done, 147 s
+sim_bumper:calibration: 9 of 35 done, 162 s
+sim_bumper:calibration: 10 of 35 done, 178 s
+sim_bumper:calibration: 11 of 35 done, 195 s
+sim_bumper:calibration: 12 of 35 done, 211 s
+sim_bumper:calibration: 13 of 35 done, 228 s
+sim_bumper:calibration: 14 of 35 done, 248 s
+sim_bumper:calibration: 15 of 35 done, 270 s
+sim_bumper:calibration: 16 of 35 done, 296 s
+sim_bumper:calibration: 17 of 35 done, 310 s
+sim_bumper:calibration: 18 of 35 done, 326 s
+sim_bumper:calibration: 19 of 35 done, 342 s
+sim_bumper:calibration: 20 of 35 done, 358 s
+sim_bumper:calibration: 21 of 35 done, 375 s
+sim_bumper:calibration: 22 of 35 done, 394 s
+sim_bumper:calibration: 23 of 35 done, 414 s
+sim_bumper:calibration: 24 of 35 done, 437 s
+sim_bumper:calibration: 25 of 35 done, 455 s
+sim_bumper:calibration: 26 of 35 done, 473 s
+sim_bumper:calibration: 27 of 35 done, 492 s
+sim_bumper:calibration: 28 of 35 done, 510 s
+sim_bumper:calibration: 29 of 35 done, 538 s
+sim_bumper:calibration: 30 of 35 done, 563 s
+sim_bumper:calibration: 31 of 35 done, 589 s
+sim_bumper:calibration: 32 of 35 done, 612 s
+sim_bumper:calibration: 33 of 35 done, 640 s
+sim_bumper:calibration: 34 of 35 done, 667 s
+sim_bumper:calibration: 35 of 35 done, 691 s
+sim_bumper:calibration: 196 rows written to bumper/calibration.csv in 690.6 s
+sim_bumper:calibration: 35 rows written to bumper/calibration_estimators.csv in 690.6 s
+[15] sim_bumper:calibration             done in 11.5 min
+[16] sim_partcal:bounds                 running ...
+sim_partcal:bounds: 6 rows written to partcal/bounds.csv in 0.0 s
+[16] sim_partcal:bounds                 done in 0.0 s
+[17] sim_partcal:offset                 running ...
+sim_partcal:offset: 1 of 52 done, 2 s
+sim_partcal:offset: 2 of 52 done, 4 s
+sim_partcal:offset: 3 of 52 done, 6 s
+sim_partcal:offset: 4 of 52 done, 8 s
+sim_partcal:offset: 5 of 52 done, 9 s
+sim_partcal:offset: 6 of 52 done, 11 s
+sim_partcal:offset: 7 of 52 done, 13 s
+sim_partcal:offset: 8 of 52 done, 15 s
+sim_partcal:offset: 9 of 52 done, 16 s
+sim_partcal:offset: 10 of 52 done, 18 s
+sim_partcal:offset: 11 of 52 done, 20 s
+sim_partcal:offset: 12 of 52 done, 22 s
+sim_partcal:offset: 13 of 52 done, 23 s
+sim_partcal:offset: 14 of 52 done, 25 s
+sim_partcal:offset: 15 of 52 done, 27 s
+sim_partcal:offset: 16 of 52 done, 29 s
+sim_partcal:offset: 17 of 52 done, 30 s
+sim_partcal:offset: 18 of 52 done, 32 s
+sim_partcal:offset: 19 of 52 done, 34 s
+sim_partcal:offset: 20 of 52 done, 36 s
+sim_partcal:offset: 21 of 52 done, 38 s
+sim_partcal:offset: 22 of 52 done, 40 s
+sim_partcal:offset: 23 of 52 done, 41 s
+sim_partcal:offset: 24 of 52 done, 43 s
+sim_partcal:offset: 25 of 52 done, 45 s
+sim_partcal:offset: 26 of 52 done, 47 s
+sim_partcal:offset: 27 of 52 done, 49 s
+sim_partcal:offset: 28 of 52 done, 51 s
+sim_partcal:offset: 29 of 52 done, 53 s
+sim_partcal:offset: 30 of 52 done, 56 s
+sim_partcal:offset: 31 of 52 done, 58 s
+sim_partcal:offset: 32 of 52 done, 60 s
+sim_partcal:offset: 33 of 52 done, 63 s
+sim_partcal:offset: 34 of 52 done, 65 s
+sim_partcal:offset: 35 of 52 done, 67 s
+sim_partcal:offset: 36 of 52 done, 69 s
+sim_partcal:offset: 37 of 52 done, 71 s
+sim_partcal:offset: 38 of 52 done, 74 s
+sim_partcal:offset: 39 of 52 done, 76 s
+sim_partcal:offset: 40 of 52 done, 78 s
+sim_partcal:offset: 41 of 52 done, 80 s
+sim_partcal:offset: 42 of 52 done, 82 s
+sim_partcal:offset: 43 of 52 done, 84 s
+sim_partcal:offset: 44 of 52 done, 87 s
+sim_partcal:offset: 45 of 52 done, 89 s
+sim_partcal:offset: 46 of 52 done, 91 s
+sim_partcal:offset: 47 of 52 done, 93 s
+sim_partcal:offset: 48 of 52 done, 95 s
+sim_partcal:offset: 49 of 52 done, 97 s
+sim_partcal:offset: 50 of 52 done, 100 s
+sim_partcal:offset: 51 of 52 done, 102 s
+sim_partcal:offset: 52 of 52 done, 104 s
+sim_partcal:offset: 442 rows written to partcal/offset.csv in 104.2 s
+[17] sim_partcal:offset                 done in 104.2 s
+[18] sim_partcal:snr                    running ...
+sim_partcal:snr: 1 of 14 done, 2 s
+sim_partcal:snr: 2 of 14 done, 4 s
+sim_partcal:snr: 3 of 14 done, 5 s
+sim_partcal:snr: 4 of 14 done, 7 s
+sim_partcal:snr: 5 of 14 done, 9 s
+sim_partcal:snr: 6 of 14 done, 11 s
+sim_partcal:snr: 7 of 14 done, 12 s
+sim_partcal:snr: 8 of 14 done, 14 s
+sim_partcal:snr: 9 of 14 done, 16 s
+sim_partcal:snr: 10 of 14 done, 19 s
+sim_partcal:snr: 11 of 14 done, 21 s
+sim_partcal:snr: 12 of 14 done, 23 s
+sim_partcal:snr: 13 of 14 done, 25 s
+sim_partcal:snr: 14 of 14 done, 27 s
+sim_partcal:snr: 119 rows written to partcal/snr.csv in 26.5 s
+[18] sim_partcal:snr                    done in 26.6 s
+[19] sim_partcal:speed                  running ...
+sim_partcal:speed: 1 of 26 done, 2 s
+sim_partcal:speed: 2 of 26 done, 3 s
+sim_partcal:speed: 3 of 26 done, 4 s
+sim_partcal:speed: 4 of 26 done, 5 s
+sim_partcal:speed: 5 of 26 done, 6 s
+sim_partcal:speed: 6 of 26 done, 8 s
+sim_partcal:speed: 7 of 26 done, 9 s
+sim_partcal:speed: 8 of 26 done, 10 s
+sim_partcal:speed: 9 of 26 done, 12 s
+sim_partcal:speed: 10 of 26 done, 13 s
+sim_partcal:speed: 11 of 26 done, 14 s
+sim_partcal:speed: 12 of 26 done, 15 s
+sim_partcal:speed: 13 of 26 done, 17 s
+sim_partcal:speed: 14 of 26 done, 18 s
+sim_partcal:speed: 15 of 26 done, 20 s
+sim_partcal:speed: 16 of 26 done, 21 s
+sim_partcal:speed: 17 of 26 done, 23 s
+sim_partcal:speed: 18 of 26 done, 24 s
+sim_partcal:speed: 19 of 26 done, 26 s
+sim_partcal:speed: 20 of 26 done, 27 s
+sim_partcal:speed: 21 of 26 done, 29 s
+sim_partcal:speed: 22 of 26 done, 30 s
+sim_partcal:speed: 23 of 26 done, 32 s
+sim_partcal:speed: 24 of 26 done, 33 s
+sim_partcal:speed: 25 of 26 done, 35 s
+sim_partcal:speed: 26 of 26 done, 36 s
+sim_partcal:speed: 273 rows written to partcal/speed.csv in 36.3 s
+[19] sim_partcal:speed                  done in 36.3 s
+[20] sim_partcal:wraps                  running ...
+sim_partcal:wraps: 1 of 4 done, 5 s
+sim_partcal:wraps: 2 of 4 done, 10 s
+sim_partcal:wraps: 3 of 4 done, 18 s
+sim_partcal:wraps: 4 of 4 done, 27 s
+sim_partcal:wraps: 38 rows written to partcal/wraps.csv in 27.0 s
+[20] sim_partcal:wraps                  done in 27.0 s
+[21] sim_partcal:wraps_vs_separation    running ...
+sim_partcal:wraps_vs_separation: 1 of 64 done, 4 s
+sim_partcal:wraps_vs_separation: 2 of 64 done, 7 s
+sim_partcal:wraps_vs_separation: 3 of 64 done, 10 s
+sim_partcal:wraps_vs_separation: 4 of 64 done, 14 s
+sim_partcal:wraps_vs_separation: 5 of 64 done, 17 s
+sim_partcal:wraps_vs_separation: 6 of 64 done, 20 s
+sim_partcal:wraps_vs_separation: 7 of 64 done, 24 s
+sim_partcal:wraps_vs_separation: 8 of 64 done, 27 s
+sim_partcal:wraps_vs_separation: 9 of 64 done, 30 s
+sim_partcal:wraps_vs_separation: 10 of 64 done, 34 s
+sim_partcal:wraps_vs_separation: 11 of 64 done, 37 s
+sim_partcal:wraps_vs_separation: 12 of 64 done, 40 s
+sim_partcal:wraps_vs_separation: 13 of 64 done, 44 s
+sim_partcal:wraps_vs_separation: 14 of 64 done, 47 s
+sim_partcal:wraps_vs_separation: 15 of 64 done, 50 s
+sim_partcal:wraps_vs_separation: 16 of 64 done, 54 s
+sim_partcal:wraps_vs_separation: 17 of 64 done, 57 s
+sim_partcal:wraps_vs_separation: 18 of 64 done, 61 s
+sim_partcal:wraps_vs_separation: 19 of 64 done, 64 s
+sim_partcal:wraps_vs_separation: 20 of 64 done, 67 s
+sim_partcal:wraps_vs_separation: 21 of 64 done, 71 s
+sim_partcal:wraps_vs_separation: 22 of 64 done, 74 s
+sim_partcal:wraps_vs_separation: 23 of 64 done, 77 s
+sim_partcal:wraps_vs_separation: 24 of 64 done, 80 s
+sim_partcal:wraps_vs_separation: 25 of 64 done, 84 s
+sim_partcal:wraps_vs_separation: 26 of 64 done, 87 s
+sim_partcal:wraps_vs_separation: 27 of 64 done, 90 s
+sim_partcal:wraps_vs_separation: 28 of 64 done, 93 s
+sim_partcal:wraps_vs_separation: 29 of 64 done, 97 s
+sim_partcal:wraps_vs_separation: 30 of 64 done, 100 s
+sim_partcal:wraps_vs_separation: 31 of 64 done, 103 s
+sim_partcal:wraps_vs_separation: 32 of 64 done, 106 s
+sim_partcal:wraps_vs_separation: 33 of 64 done, 112 s
+sim_partcal:wraps_vs_separation: 34 of 64 done, 119 s
+sim_partcal:wraps_vs_separation: 35 of 64 done, 125 s
+sim_partcal:wraps_vs_separation: 36 of 64 done, 132 s
+sim_partcal:wraps_vs_separation: 37 of 64 done, 139 s
+sim_partcal:wraps_vs_separation: 38 of 64 done, 146 s
+sim_partcal:wraps_vs_separation: 39 of 64 done, 152 s
+sim_partcal:wraps_vs_separation: 40 of 64 done, 159 s
+sim_partcal:wraps_vs_separation: 41 of 64 done, 166 s
+sim_partcal:wraps_vs_separation: 42 of 64 done, 172 s
+sim_partcal:wraps_vs_separation: 43 of 64 done, 179 s
+sim_partcal:wraps_vs_separation: 44 of 64 done, 186 s
+sim_partcal:wraps_vs_separation: 45 of 64 done, 192 s
+sim_partcal:wraps_vs_separation: 46 of 64 done, 199 s
+sim_partcal:wraps_vs_separation: 47 of 64 done, 206 s
+sim_partcal:wraps_vs_separation: 48 of 64 done, 213 s
+sim_partcal:wraps_vs_separation: 49 of 64 done, 219 s
+sim_partcal:wraps_vs_separation: 50 of 64 done, 225 s
+sim_partcal:wraps_vs_separation: 51 of 64 done, 231 s
+sim_partcal:wraps_vs_separation: 52 of 64 done, 237 s
+sim_partcal:wraps_vs_separation: 53 of 64 done, 244 s
+sim_partcal:wraps_vs_separation: 54 of 64 done, 250 s
+sim_partcal:wraps_vs_separation: 55 of 64 done, 257 s
+sim_partcal:wraps_vs_separation: 56 of 64 done, 264 s
+sim_partcal:wraps_vs_separation: 57 of 64 done, 270 s
+sim_partcal:wraps_vs_separation: 58 of 64 done, 276 s
+sim_partcal:wraps_vs_separation: 59 of 64 done, 282 s
+sim_partcal:wraps_vs_separation: 60 of 64 done, 288 s
+sim_partcal:wraps_vs_separation: 61 of 64 done, 295 s
+sim_partcal:wraps_vs_separation: 62 of 64 done, 301 s
+sim_partcal:wraps_vs_separation: 63 of 64 done, 308 s
+sim_partcal:wraps_vs_separation: 64 of 64 done, 314 s
+sim_partcal:wraps_vs_separation: 608 rows written to partcal/wraps_vs_separation.csv in 314.4 s
+[21] sim_partcal:wraps_vs_separation    done in 5.2 min
+[22] timing                             running ...
+timing all: fft, 8 antennas, 1 snapshot(s): median 0.78 ms, 0.1 s
+timing all: music, 8 antennas, 1 snapshot(s): median 0.68 ms, 0.1 s
+timing all: esprit, 8 antennas, 1 snapshot(s): median 0.11 ms, 0.1 s
+timing all: iaa, 8 antennas, 1 snapshot(s): median 3.33 ms, 0.2 s
+timing all: sbl, 8 antennas, 1 snapshot(s): median 10.44 ms, 0.5 s
+timing all: ml, 8 antennas, 1 snapshot(s): median 1.49 ms, 0.6 s
+timing all: fft, 8 antennas, 16 snapshot(s): median 0.67 ms, 0.6 s
+timing all: music, 8 antennas, 16 snapshot(s): median 0.72 ms, 0.6 s
+timing all: esprit, 8 antennas, 16 snapshot(s): median 0.13 ms, 0.6 s
+timing all: iaa, 8 antennas, 16 snapshot(s): median 2.74 ms, 0.8 s
+timing all: sbl, 8 antennas, 16 snapshot(s): median 7.04 ms, 1.0 s
+timing all: ml, 8 antennas, 16 snapshot(s): median 1.57 ms, 1.0 s
+timing all: fft, 16 antennas, 1 snapshot(s): median 0.86 ms, 1.1 s
+timing all: music, 16 antennas, 1 snapshot(s): median 0.81 ms, 1.1 s
+timing all: esprit, 16 antennas, 1 snapshot(s): median 0.11 ms, 1.1 s
+timing all: iaa, 16 antennas, 1 snapshot(s): median 4.75 ms, 1.2 s
+timing all: sbl, 16 antennas, 1 snapshot(s): median 8.72 ms, 1.5 s
+timing all: ml, 16 antennas, 1 snapshot(s): median 3.21 ms, 1.6 s
+timing all: fft, 16 antennas, 16 snapshot(s): median 0.82 ms, 1.6 s
+timing all: music, 16 antennas, 16 snapshot(s): median 0.95 ms, 1.6 s
+timing all: esprit, 16 antennas, 16 snapshot(s): median 0.14 ms, 1.7 s
+timing all: iaa, 16 antennas, 16 snapshot(s): median 3.18 ms, 1.7 s
+timing all: sbl, 16 antennas, 16 snapshot(s): median 6.30 ms, 1.9 s
+timing all: ml, 16 antennas, 16 snapshot(s): median 3.29 ms, 2.0 s
+timing all: fft, 32 antennas, 1 snapshot(s): median 1.27 ms, 2.1 s
+timing all: music, 32 antennas, 1 snapshot(s): median 1.18 ms, 2.1 s
+timing all: esprit, 32 antennas, 1 snapshot(s): median 0.26 ms, 2.1 s
+timing all: iaa, 32 antennas, 1 snapshot(s): median 7.68 ms, 2.4 s
+timing all: sbl, 32 antennas, 1 snapshot(s): median 12.06 ms, 2.7 s
+timing all: ml, 32 antennas, 1 snapshot(s): median 14.93 ms, 3.1 s
+timing all: fft, 32 antennas, 16 snapshot(s): median 1.24 ms, 3.1 s
+timing all: music, 32 antennas, 16 snapshot(s): median 1.18 ms, 3.2 s
+timing all: esprit, 32 antennas, 16 snapshot(s): median 0.30 ms, 3.2 s
+timing all: iaa, 32 antennas, 16 snapshot(s): median 7.19 ms, 3.4 s
+timing all: sbl, 32 antennas, 16 snapshot(s): median 6.02 ms, 3.6 s
+timing all: ml, 32 antennas, 16 snapshot(s): median 16.52 ms, 4.1 s
+timing all: 36 rows written to runtime/runtime.csv in 4.1 s
+[22] timing                             done in 4.1 s
+[23] real_fetch                         skipped: downloading the recordings was not asked for (run_all('full', 'fetch', true))
+[24] real_extract                       skipped: no recordings: neither the archive <data>/Automotive.zip nor unpacked recording folders were found; download the archive with run_all('full', 'fetch', true) or see data/README.md
+[25] real_calibration                   skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[26] real_receiver_mismatch             skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[27] real_evaluate                      skipped: data/export/mimo_snapshots.mat is not there (the real_extract step writes it)
+[28] figures                            running ...
+saved arrays.png (47 KB)
+arrays.png                         PASS    virtual antennas on the azimuth line: 8, 4, 8
+saved estimators_rmse_vs_snr.png (77 KB)
+estimators_rmse_vs_snr.png         PASS    
+saved estimators_rmse_vs_snapshots.png (49 KB)
+estimators_rmse_vs_snapshots.png   PASS    
+saved estimators_resolution.png (128 KB)
+estimators_resolution.png          PASS    
+saved estimators_phase.png (120 KB)
+estimators_phase.png               PASS    
+saved estimators_runtime.png (59 KB)
+estimators_runtime.png             PASS    
+saved tdm_motion_phase.png (70 KB)
+tdm_motion_phase.png               PASS    
+saved imperfections.png (73 KB)
+imperfections.png                  PASS    
+saved calibration_pilots.png (81 KB)
+calibration_pilots.png             PASS    
+saved bumper_transmission.png (61 KB)
+bumper_transmission.png            PASS    
+saved bumper_error.png (77 KB)
+bumper_error.png                   PASS    
+saved bumper_calibration.png (80 KB)
+bumper_calibration.png             PASS    
+saved partcal_offset.png (248 KB)
+partcal_offset.png                 PASS    
+saved partcal_speed.png (124 KB)
+partcal_speed.png                  PASS    
+saved partcal_joint.png (150 KB)
+partcal_joint.png                  PASS    Recordings layout, 2 TX, 
+real_spectra.png                   SKIPPED missing input reports/real/tuning_example_snapshots.csv, reports/real/tuning_error_vs_angle.csv
+real_calibration.png               SKIPPED missing input reports/real/tuning_checks.json, reports/real/tuning_motion_phase.csv
+real_errors.png                    SKIPPED missing input reports/real/test_error_quantiles.csv
+real_two_objects.png               SKIPPED missing input reports/real/two_objects.csv
+real_receiver_mismatch.png         SKIPPED missing input reports/real/receiver_mismatch.csv
+real_example_pair.png              SKIPPED missing input reports/real/demo_pairs.csv, reports/real/demo_snapshots.csv, reports/real/two_objects.csv
+demo_frame_*.png                   SKIPPED missing input reports/real/demo_pairs.csv, reports/real/demo_snapshots.csv, reports/real/two_objects.csv
+saved hero.png (105 KB)
+hero.png                           PASS    resolution at 10 dB, motion phase with 2 TX, bumper tilted 5 deg, copied to assets/hero.png
+social-preview.png                 PASS    1280 x 640 pixels, copied to assets/social-preview.png
+17 of 24 figures drawn, 7 skipped, 0 failed
+[28] figures                            done in 98.2 s
+[29] check_outputs                      running ...
+output check: every file passed
+[29] check_outputs                      done in 0.2 s
+run_all('full') finished: every step done or up to date
