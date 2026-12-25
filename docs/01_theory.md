@@ -47,6 +47,8 @@ $$\Delta\varphi_t = \frac{4\pi v\, t\, T_c}{\lambda} = 2\pi f_D \frac{t}{N_{tx}}
 
 to the whole block of virtual antennas of transmitter $t$. The correction multiplies block $t$ by $e^{-j 2\pi f_D t / N_{tx}}$ with the measured $f_D$. If the true Doppler is $f_D + m$ ($m$ wraps), a factor $e^{j 2\pi m t/N_{tx}}$ is left over: a step of $\pi$ on the second block for two transmitters with odd $m$, steps of $2\pi/3$ for three. A step across the array looks like a phase slope to the angle FFT, so the beam moves or splits. A hypothesis test tries $f_D + m$ for $m = 0..N_{tx}-1$ and keeps the one with the highest beam peak. This is a known approach, not a new one: the dataset authors' own processing code applies a two-hypothesis compensation for its two transmitters, and Bechter, Roos and Waldschmidt (2017) treat the motion phase of TDM MIMO and its removal ([RESEARCH_LOG.md](RESEARCH_LOG.md), sections 2.5 and 6).
 
+The test applies one correction to the whole snapshot, so it suits one target, or several with the same wrap count. Two targets in one cell can share the measured Doppler and still differ in $m$; then no single correction is right for both. Section 1.17 estimates the angle and the wrap count of each target together.
+
 ## 1.4 Signal model and the Cramer-Rao bound
 
 $$\mathbf X = \mathbf A(\boldsymbol\theta)\mathbf S + \mathbf W,$$
@@ -184,9 +186,23 @@ Robustness costs the aperture between the blocks, but it also covers offsets tha
 
 Labels have their own errors, so the error against labels combines radar error and label error. Calibrating against labels also absorbs any fixed offset between the label frame and the radar.
 
+## 1.17 Maximum likelihood for one or two sources
+
+With unknown, deterministic waveforms in white Gaussian noise, the likelihood is largest at the angles whose steering vectors leave the smallest residual, that is, hold the most power:
+
+$$\hat{\boldsymbol\theta} = \arg\max_{\boldsymbol\theta} \sum_n \|\mathbf P_A(\boldsymbol\theta)\,\mathbf x_n\|^2, \qquad \mathbf P_A = \mathbf A(\mathbf A^H\mathbf A)^{-1}\mathbf A^H .$$
+
+For one source on an ideal array this is the Bartlett spectrum. For two sources the $2\times 2$ inverse has a closed form, so with $b_i = \mathbf a_i^H\mathbf x$, $g = \mathbf a_i^H\mathbf a_j$ and $n_i = \|\mathbf a_i\|^2$ every pair of grid angles is scored at once:
+
+$$\|\mathbf P_A\mathbf x\|^2 = \frac{n_j|b_i|^2 + n_i|b_j|^2 - 2\,\mathrm{Re}\{b_i^* g\, b_j\}}{n_i n_j - |g|^2}.$$
+
+The best pair is refined off the grid by Gauss-Newton steps on the projected residual, $\boldsymbol\delta = \mathbf H^{-1}\mathbf g$ with $\mathbf g = \mathrm{Re}\,\mathrm{diag}(\mathbf D^H(\mathbf X - \mathbf A\mathbf S)\mathbf S^H)$ and $\mathbf H = \mathrm{Re}\{(\mathbf D^H\mathbf P_A^\perp\mathbf D)\odot(\mathbf S\mathbf S^H)^T\}$, the same matrix as in the deterministic bound (section 1.4). The search needs no smoothing, so it keeps the whole aperture, works with one snapshot and with coherent sources, and does not start from a spectrum that must already show two peaks. Its price is a search over pairs, so this repository uses it for one or two sources. Below a threshold SNR the highest maximum can sit far from the truth, and the error leaves the bound. The method is classic: Ziskind and Wax (1988) maximise the same function by alternating projection, and Heidenreich and Zoubir (2013) study fast versions for two targets in automotive radar.
+
+**With the wrap count.** After the correction with the measured Doppler, a target with $m$ wraps has the response $\mathbf a(\theta)\odot e^{j2\pi m t/N_{tx}}$ ($t$ the transmitter of each antenna). Taking $(\theta_i, m_i)$ as the unknowns of target $i$ and maximising the same power over both angles and every pair of wrap counts gives each target its own correction, on all virtual antennas. Joint estimation of velocity and angle in TDM MIMO is an active topic ([RESEARCH_LOG.md](RESEARCH_LOG.md), sections 1.2 and 2.5); no claim of a new method is made here.
+
 ## References
 
-Estimators: R. O. Schmidt, IEEE TAP 34(3), 1986 (MUSIC); R. Roy and T. Kailath, IEEE TASSP 37(7), 1989 (ESPRIT); T. Yardibi, J. Li, P. Stoica, M. Xue, A. Baggeroer, IEEE TAES 46(1), 2010 (IAA); D. Wipf and B. Rao, IEEE TSP 52(8), 2004 and 55(7), 2007 (SBL); P. Gerstoft, C. Mecklenbrauker, A. Xenaki, S. Nannuru, IEEE SPL 23(10), 2016 (SBL for DoA); S. U. Pillai and B. H. Kwon, IEEE TASSP 37(1), 1989 (forward-backward smoothing).
+Estimators: R. O. Schmidt, IEEE TAP 34(3), 1986 (MUSIC); R. Roy and T. Kailath, IEEE TASSP 37(7), 1989 (ESPRIT); T. Yardibi, J. Li, P. Stoica, M. Xue, A. Baggeroer, IEEE TAES 46(1), 2010 (IAA); D. Wipf and B. Rao, IEEE TSP 52(8), 2004 and 55(7), 2007 (SBL); P. Gerstoft, C. Mecklenbrauker, A. Xenaki, S. Nannuru, IEEE SPL 23(10), 2016 (SBL for DoA); S. U. Pillai and B. H. Kwon, IEEE TASSP 37(1), 1989 (forward-backward smoothing); I. Ziskind and M. Wax, IEEE TASSP 36(10), 1988 and P. Heidenreich and A. M. Zoubir, Signal Processing 93(12), 2013 (maximum likelihood).
 
 Bounds: P. Stoica and A. Nehorai, IEEE TASSP 37(5), 1989 and 38(10), 1990; P. Stoica, E. G. Larsson, A. B. Gershman, IEEE SPL 8(5), 2001; D. C. Rife and R. R. Boorstyn, IEEE TIT 20(5), 1974.
 

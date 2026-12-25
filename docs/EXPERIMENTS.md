@@ -219,6 +219,25 @@ Probability of resolution and RMSE against the phase difference of two echoes at
   - The angle FFT resolves no pair except at 120 deg (0.017) and 135 deg (0.90), where the two lobes of its split beam lie within 4 deg of the sources; its RMSE there is 3.25 deg, and 13.5 to 18.0 deg up to 120 deg.
   - The unit test `sbl_stops_outside_an_opposite_phase_pair` keeps the noise-free case of the SBL bias: both estimates more than 1 deg outside a pair at +-4 deg, unchanged with 20 times more iterations, while ESPRIT is within 0.1 deg.
 
+### S15
+
+Maximum likelihood added to the estimator studies. Written before the run.
+
+- **Why:** the comparison against the bound lacked the estimator that is known to reach it, and S14 shows a case (opposite phase) where SBL is biased for a reason that a joint search does not have.
+- **Settings:** `mimo.doa.ml` joins S1 to S4, S11 and S14 as a sixth method on the same trials, seeds and settings. It is run last at every point, so the rows of the other five methods must not change. It has no setting tuned for accuracy: the start grid (32 angles per antenna) only has to be fine enough to find the highest maximum, and was fixed on scenes with other seeds before the run.
+- **Not changed:** the evaluation of the recordings keeps the five methods fixed in advance (RD1 to RD6, E1).
+- **To report whatever the outcome:** the SNR below which it is worse than SBL, its rate at 10 dB, and its run time.
+
+### S16
+
+Two targets in one cell, each with its own wrap count (`mimo.tdm.joint_wraps`). Written before the run.
+
+- **Why:** S13 needs a different method for each case: one common correction resolves targets with equal speeds, only ESPRIT inside the blocks (half the aperture or less) resolves targets one Doppler span apart, and the wrap hypothesis test loses pairs on the 2 TX layout. The radar does not know which case it has.
+- **Settings:** `configs/studies/partcal.json` (`wraps`, `wraps_vs_separation`): one snapshot, both layouts, equal speeds and speeds one span apart; S13 as before with the new method run last, and a new sweep over separations of 2 to 20 deg at 10 and 20 dB, 300 trials per point
+- **Seed:** 2026 + 500000 + 1000 (layout - 1) + 10 (point - 1) + 2 for the sweep
+- **Output:** `reports/partcal/wraps.csv`, `reports/partcal/wraps_vs_separation.csv`, `reports/figures/partcal_joint.png`
+- **Limits known in advance:** the number of targets is given, both have the same SNR and zero elevation, and both share one measured Doppler.
+
 ## Recordings: evaluation fixed in advance, results in the next update
 
 ### Tuning days

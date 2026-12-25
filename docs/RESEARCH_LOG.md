@@ -35,6 +35,8 @@ Terms and experiments in this line of work: partly calibrated arrays, fully cali
 | Petrov, Yigit, Krasnov, Yarovoy, "Radar calibration by corner reflectors with mass-production errors", EuRAD 2021 (2022) | 10.23919/eurad50154.2022.9784534 | Crossref only |
 | Yuan, Fioranelli, Yarovoy, "Vehicular-motion-based DOA estimation with a limited amount of snapshots for automotive MIMO radar", IEEE TAES 59(6), 2023 | 10.1109/taes.2023.3291335 | abstract: snapshots gathered from the vehicle's motion, measured data |
 | Yuan, Li, Fioranelli, "Robust joint Doppler disambiguation and phase-compensated DOA estimation for FMCW-TDM MIMO radar", IEEE TRS, 2026 | 10.1109/trs.2026.3707122 | Crossref only |
+| Prophet, Schmid, Lösch, "Joint angle and velocity estimation in an extended velocity unambiguity for TDM MIMO radars", EuRAD 2023 | 10.23919/eurad58043.2023.10289624 | abstract: an adapted transmit scheme and an algorithm that extend the unambiguous velocity, in simulation and measurement |
+| Geng, Wang, Yang, Sun, Gini, Greco, "Joint velocity and angle estimation for single-cycle TDM MIMO automotive radar", Digital Signal Processing 153, 2024 | 10.1016/j.dsp.2024.104617 | Crossref only |
 | Roldan, Lamberti, Fioranelli, Yarovoy, "Low complexity single-snapshot DoA estimation via Bayesian compressive sensing", IEEE RadarConf 2023 | 10.1109/radarconf2351548.2023.10149589 | Crossref only |
 | Zhao, Aslan, Garcia-Tejero, Yarovoy, "Impact of subarray position errors in mm-wave MIMO automotive radar polarimetric phase calibration", URSI EMTS 2025 | 10.46620/ursiemts25/pxom1912 | Crossref only |
 | Onat, Roldan, Fioranelli, Yarovoy, Aslan, "Dataset dependency of data-driven ML techniques in pattern prediction under mutual coupling", URSI AT-RASC 2024 | 10.46620/ursiatrasc24/jmta5770 | Crossref only |
@@ -96,6 +98,7 @@ Terms: unknown mutual coupling, symmetric Toeplitz coupling, coherent signals, n
 | M13 | Kahlert, Xu, Fei, Gardill, Sun, "High-resolution DOA estimation using single-snapshot MUSIC for automotive radar with mixed-ADC allocations", IEEE SAM 2024 | 10.1109/SAM60225.2024.10636418 | single-snapshot MUSIC on an automotive line array, RMSE against the CRB; simulation only, no ESPRIT, IAA or sparse comparison |
 | M14 | Heidenreich, Zoubir, "Computationally simple DOA estimation of two resolved targets with a single snapshot", ICASSP 2012 | 10.1109/ICASSP.2012.6288437 | single snapshot, two targets more than a beamwidth apart; reduces the beamformer's leakage bias; simulation |
 | M15 | Heidenreich, Zoubir, "Fast maximum likelihood DOA estimation in the two-target case with applications to automotive radar", Signal Processing 93(12), 3400-3409, 2013 | 10.1016/j.sigpro.2013.03.009 | DOI and metadata checked; abstract could not be read |
+| M16 | Ziskind, Wax, "Maximum likelihood localization of multiple sources by alternating projection", IEEE TASSP 36(10), 1553-1560, 1988 | 10.1109/29.7543 | Crossref record checked, paper not read; the function that `mimo.doa.ml` maximises over pairs |
 
 ### 2.2 Bounds and resolution
 
