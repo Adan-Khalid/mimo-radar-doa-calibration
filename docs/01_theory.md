@@ -20,7 +20,7 @@ $$|v| < v_{\max} = \frac{\lambda}{4 T_\ell}.$$
 
 **Detection: CFAR on a non-coherent sum.** The power map is the sum of $|x|^2$ over all $K$ virtual channels at each range-Doppler cell. In noise, each channel's $|x|^2$ is exponential, so the sum follows a Gamma distribution with shape $K$. An ordered-statistic CFAR (OS-CFAR) compares each cell with $\alpha$ times the $k$-th smallest of the $N_t$ training cells around it (guard cells excluded). The threshold factor $\alpha$ for a design false-alarm probability $P_{fa}$ follows from the order statistic of $N_t$ uniform values, which is $\mathrm{Beta}(k, N_t - k + 1)$:
 
-$$P_{fa}(\alpha) = \int_0^1 \mathrm{Beta}(u; k, N_t-k+1)\thickspace  Q\negthinspace \left(K, \alpha F_K^{-1}(u)\right) du,$$
+$$P_{fa}(\alpha) = \int_0^1 \mathrm{Beta}(u; k, N_t-k+1)\thinspace  Q\negthinspace \left(K, \alpha F_K^{-1}(u)\right) du,$$
 
 with $F_K$ the Gamma($K$) distribution and $Q$ the regularised upper incomplete gamma function. OS-CFAR keeps its threshold when another target sits in the training cells, which cell averaging does not. Only cells that are the largest of their 3 x 3 neighbourhood are kept (peak grouping), so one target gives one detection.
 
@@ -61,7 +61,7 @@ with $\mathbf D$ the derivatives of the steering vectors with respect to $\theta
 - **Stochastic bound** (Gaussian waveforms; the right bound for many snapshots):
 $$\mathrm{CRB}_{sto} = \frac{\sigma^2}{2N}\left[\mathrm{Re}\left\lbrace (\mathbf D^H \mathbf P_A^\perp \mathbf D) \odot (\mathbf P \mathbf A^H \mathbf R^{-1} \mathbf A \mathbf P)^T\right\rbrace \right]^{-1}.$$
 - **One source on a line**, in closed form (in $\mathrm{rad}^2$):
-$$\mathrm{CRB} = \frac{6}{N\thinspace \mathrm{SNR}\thinspace \pi^2 \cos^2\theta\thickspace  M (M^2-1)}.$$
+$$\mathrm{CRB} = \frac{6}{N\thinspace \mathrm{SNR}\thinspace \pi^2 \cos^2\theta\thinspace  M (M^2-1)}.$$
 It shows the three levers: SNR and snapshots reduce the variance linearly, the aperture with the third power of $M$.
 - **Unknown phase offsets between transmitter blocks** (section 1.11) add parameters to the Fisher information matrix; the angle bound is the angle block of its inverse. For one source each offset absorbs the phase of its block, and the variance grows by
 $$\frac{\sum_i (x_i - \bar x)^2}{\sum_b \sum_{i \in b} (x_i - \bar x_b)^2},$$
@@ -165,7 +165,7 @@ Every calibrated manifold is scaled to $\Vert \mathbf a\Vert  = \sqrt M$, or Bar
 
 ## 1.15 The virtual array as a partly calibrated array
 
-$$\mathbf x = \boldsymbol\Gamma \mathbf A(\boldsymbol\theta)\mathbf s + \mathbf n, \qquad \boldsymbol\Gamma = \mathrm{diag}(e^{j\phi_{b(i)}}), \thickspace  \phi_0 = 0,$$
+$$\mathbf x = \boldsymbol\Gamma \mathbf A(\boldsymbol\theta)\mathbf s + \mathbf n, \qquad \boldsymbol\Gamma = \mathrm{diag}(e^{j\phi_{b(i)}}), \thinspace  \phi_0 = 0,$$
 
 where $b(i)$ is the transmitter of virtual antenna $i$. Inside each block the response is known; the block offsets are not. They come from a transmitter's hardware phase (stable, removable by pilots) or from the motion phase left by a wrapped Doppler (section 1.3), which changes from detection to detection.
 
