@@ -13,7 +13,7 @@ With one snapshot at 10 dB, maximum likelihood separates two targets 8° apart i
 </p>
 <p align="center"><em>Three problems of the radar in simulation, each method against its baseline: two close targets in one snapshot, a moving target while the transmitters take turns, and a bumper tilted 5° in front of the antennas. Bands are 95 % intervals.</em></p>
 
-**Scope.** Most results are from simulation, where the truth is known. The recorded part uses public raw data of the same kind of radar: calibration is fitted on two recording days, and two other days are scored once, under settings and criteria fixed before the run (an earlier version of this project had already scored those days once: see [Limitations](#limitations-and-next-steps)). Maximum likelihood was added after that evaluation was fixed, so it has simulation results only.
+**Scope.** Most results are from simulation, where the truth is known. The recorded part uses public raw data of the same kind of radar: calibration is fitted on two recording days, and two other days are scored once by this code, under settings and criteria fixed before the run (an earlier version of this project had already scored those days once: see [Limitations](#limitations-and-next-steps)). Maximum likelihood was added after that evaluation was fixed, so it has simulation results only.
 
 ## Results at a glance
 
