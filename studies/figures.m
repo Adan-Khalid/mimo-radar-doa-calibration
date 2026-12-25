@@ -266,7 +266,7 @@ for ax = [ax1, ax2]
     set(ax, 'XLim', [phases(1), phases(end)], 'XTick', ticks);
     xlab(ax, S, 'Phase difference at the array centre (deg)');
 end
-leg_tile(ax2, S, h, 'south', numel(h));
+leg_tile(ax2, S, h, 'south', ceil(numel(h) / 2));
 note = save_one(fig, ctx, name);
 end
 
