@@ -11,19 +11,21 @@ Array for the estimator studies: 8-element half-wavelength line (the virtual arr
 | ID | What | Main result |
 | --- | --- | --- |
 | [S1](#s1) | Subarray length `L` for MUSIC and ESPRIT; SBL noise known or learned | `L = 6` for MUSIC and ESPRIT; SBL learns the noise power (its intervals overlap those with the noise known) |
-| [S2](#s2) | RMSE against SNR | one snapshot, 20 dB: SBL 0.268 deg, ESPRIT 0.282, bound 0.246; angle FFT 2.50 |
-| [S3](#s3) | RMSE against snapshots | 64 snapshots, 10 dB: SBL 0.0807 deg and ESPRIT 0.0858 on the stochastic bound (0.0806); angle FFT 0.124 |
-| [S4](#s4) | Probability of resolution against separation | one snapshot, 10 dB, 8 deg apart: SBL 0.77, ESPRIT 0.66, angle FFT 0.03 |
+| [S2](#s2) | RMSE against SNR | one snapshot, 20 dB: maximum likelihood 0.258 deg, SBL 0.268, ESPRIT 0.282, bound 0.246; angle FFT 2.50 |
+| [S3](#s3) | RMSE against snapshots | 64 snapshots, 10 dB: maximum likelihood 0.0804 deg, SBL 0.0807 and ESPRIT 0.0858 on the stochastic bound (0.0806); angle FFT 0.124 |
+| [S4](#s4) | Probability of resolution against separation | one snapshot, 10 dB, 8 deg apart: maximum likelihood 0.79, SBL 0.77, ESPRIT 0.66, angle FFT 0.03 |
 | [S5](#s5) | Angle error from the TDM motion phase against radial speed | wrap test 0.33 to 0.41 deg (90th percentile) at every speed to 24 m/s; measured Doppler alone 13.2 to 14.6 above `v_max` |
 | [S6](#s6) | Angle error against array imperfections, no calibration | ESPRIT median 0.16 to 0.20 deg on a perfect array, 0.79 at 10 deg phase spread, 0.88 at -10 dB coupling |
 | [S7](#s7) | Pilot calibration against number of pilots and pilot SNR; structured and unstructured truth | gain-phase plus coupling 0.40 to 0.43 deg (90th percentile) from 3 pilots; no calibration 3.1 to 3.8 |
 | [S8](#s8) | Angle error caused by the bumper model, no calibration | tilt 5 deg: RMS 2.88 deg, largest 9.31; an untilted flat bumper causes none |
 | [S9](#s9) | Calibration that varies with angle, against calibration-angle density | tilt 5 deg, 2 deg spacing: RMS 2.69 deg without calibration, 0.62 with the full matrix plus GP residual, 0.83 with the lookup table |
 | [S10](#s10) | Bumper calibration with every estimator | tilt 5 deg, 2 deg spacing: angle FFT with the GP residual and SBL with the table 0.42 deg; MUSIC and ESPRIT 2.43 to 2.64 |
-| [S11](#s11) | Run time per call | 8 antennas, one snapshot: ESPRIT 0.11 ms, angle FFT 0.61, SBL 9.2 |
+| [S11](#s11) | Run time per call | 8 antennas, one snapshot: ESPRIT 0.11 ms, angle FFT 0.78, maximum likelihood 1.5, SBL 10.4 |
 | [S12](#s12) | Partly calibrated array: an unknown phase on every transmitter block after the first | unknown offsets raise the one-target bound 2.05 times (2 x 4 line); ESPRIT inside the blocks resolves 0.97 to 0.99 of pairs |
 | [S13](#s13) | The TDM motion phase as a block offset, with one or two targets per cell | speeds one Doppler span apart: single corrections resolve at most 0.06, ESPRIT inside the blocks 0.92 (2 TX) and 0.99 (3 TX) |
 | [S14](#s14) | Probability of resolution and RMSE against the phase difference of two echoes | 8 deg apart, one snapshot, 20 dB: SBL resolves 0.91 to 1.00 at every phase but has 3.00 deg RMSE in opposite phase (bound 1.79, ESPRIT 1.98); MUSIC 0.36 and IAA 0.30 in phase |
+| [S15](#s15) | Maximum likelihood as a sixth estimator in S2 to S4, S11 and S14 | on the bound from 10 dB on (0.99 to 1.05 times, one snapshot) and at every phase difference (0.97 to 1.10); worse than SBL at 0 dB (9.55 against 7.24 deg) |
+| [S16](#s16) | Two targets in one cell, each with its own wrap count | 10 deg apart, 20 dB: resolves 1.00 on both layouts, with equal speeds and with speeds one span apart (before: 0.985 and 0.92 at best on 2 TX) |
 
 ### S1
 
@@ -172,9 +174,9 @@ Run time per call.
 - **Seed:** 2026
 - **Output:** `reports/runtime/runtime.csv`, `reports/figures/estimators_runtime.png`
 - **Result:**
-  - 8 antennas, one snapshot: ESPRIT 0.11 ms, angle FFT 0.61, MUSIC 0.67, IAA 3.2, SBL 9.2. 32 antennas: ESPRIT 0.24, MUSIC 1.04, angle FFT 1.17, IAA 7.4, SBL 10.7.
+  - 8 antennas, one snapshot: ESPRIT 0.11 ms, MUSIC 0.68, angle FFT 0.78, maximum likelihood 1.5, IAA 3.3, SBL 10.4. 32 antennas: ESPRIT 0.26, MUSIC 1.18, angle FFT 1.27, IAA 7.7, SBL 12.1, maximum likelihood 14.9.
   - The angle FFT here is a search on a 0.25 deg grid with refinement of each peak (as for MUSIC), not a single FFT, so its time is that of the search; ESPRIT needs no search.
-  - The 90th percentiles are 1.06 to 1.86 times the medians.
+  - The 90th percentiles are 1.03 to 2.28 times the medians.
   - The timing is measured again whenever the estimator code or `configs/studies/estimators.json` changes, so these medians come from the latest such run, on the machine named in the table.
 
 ### S12
@@ -227,6 +229,15 @@ Maximum likelihood added to the estimator studies. Written before the run.
 - **Settings:** `mimo.doa.ml` joins S1 to S4, S11 and S14 as a sixth method on the same trials, seeds and settings. It is run last at every point, so the rows of the other five methods must not change. It has no setting tuned for accuracy: the start grid (32 angles per antenna) only has to be fine enough to find the highest maximum, and was fixed on scenes with other seeds before the run.
 - **Not changed:** the evaluation of the recordings keeps the five methods fixed in advance (RD1 to RD6, E1).
 - **To report whatever the outcome:** the SNR below which it is worse than SBL, its rate at 10 dB, and its run time.
+- **Output:** the tables and figures of S2, S3, S4, S11 and S14 (S1 chooses settings that maximum likelihood does not have, so it has no row there)
+- **Result:**
+  - The rows of the other five methods did not change in any table.
+  - One snapshot, 20 deg apart: 0.99 to 1.05 times the bound from 10 dB on (0.258 deg at 20 dB). At 5 dB it is level with SBL (1.61 against 1.49 deg, bound 1.37). At 0 dB it is worse in RMSE, 9.55 deg (7.83 to 11.21) against 7.24 (5.52 to 8.94), and at -5 dB 24.2 against 18.5: below the threshold the highest maximum can sit far from the truth.
+  - 16 snapshots: 0.98 to 1.09 times the bound from 10 dB on. 64 snapshots, 10 dB: 0.0804 deg, bound 0.0806.
+  - Resolution at 10 dB: 0.79 (0.74 to 0.83) at 8 deg against SBL 0.77; 0.147 at 4 deg against SBL 0.193, intervals overlapping. At 20 dB and 6 deg: 0.92 (0.88 to 0.94), RMSE 1.33 deg (1.18 to 1.50) against a bound of 1.34, ESPRIT 2.44 and SBL 2.97.
+  - Coherent pair, 16 snapshots: 1.00 at 4 deg, 0.31 at 2 deg (ESPRIT 0.15, the other methods 0.00).
+  - Phase difference, 8 deg apart: 0.97 to 1.10 times the bound at every phase. In opposite phase RMSE 1.93 deg (SBL 3.00, ESPRIT 1.98, bound 1.79) but probability of resolution 0.88 (0.84 to 0.91) against SBL 0.96 (0.94 to 0.98): SBL's two estimates are biased outwards by about 3 deg, which still counts as resolved under the 4 deg rule.
+  - Run time: 1.5 ms on 8 antennas, 3.2 on 16, 14.9 on 32 (one snapshot).
 
 ### S16
 
@@ -237,6 +248,11 @@ Two targets in one cell, each with its own wrap count (`mimo.tdm.joint_wraps`). 
 - **Seed:** 2026 + 500000 + 1000 (layout - 1) + 10 (point - 1) + 2 for the sweep
 - **Output:** `reports/partcal/wraps.csv`, `reports/partcal/wraps_vs_separation.csv`, `reports/figures/partcal_joint.png`
 - **Limits known in advance:** the number of targets is given, both have the same SNR and zero elevation, and both share one measured Doppler.
+- **Result:**
+  - 10 deg apart, 20 dB, 400 trials: 1.00 (0.990 to 1.000) in all four cases. RMSE with equal speeds 0.71 deg (2 TX) and 0.63 (3 TX), with speeds one span apart 0.41 and 0.24; ESPRIT inside the blocks 1.22, 1.55, 2.25 and 1.03.
+  - Speeds one span apart, 10 dB, 4 deg apart: 0.75 (0.70 to 0.80) on 2 TX and 0.96 (0.93 to 0.97) on 3 TX; ESPRIT inside the blocks 0.33 and 0.43, RARE 0.22 and 0.30. At 20 dB and 2 deg: 0.93 and 1.00, against 0.55 and 0.70.
+  - Equal speeds, 20 dB, 6 deg apart: 0.88 (2 TX) and 0.92 (3 TX), against 0.84 and 0.85 for ESPRIT after the measured-Doppler correction alone. At 10 dB and 16 deg on 2 TX that plain correction is as good (0.997 against 0.990): when the speeds are known to be equal, the search over wraps is not needed.
+  - Two targets one span apart are easier to tell apart than two with equal speeds (0.24 to 0.41 deg against 0.63 to 0.71): the different motion phases make their responses less alike, which is extra information once it is modelled.
 
 ## Recordings: evaluation fixed in advance, results in the next update
 

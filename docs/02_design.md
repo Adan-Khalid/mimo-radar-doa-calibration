@@ -26,7 +26,7 @@ The numbers themselves are in the generated table; the results pages quote them 
 
 ## Choices that follow
 
-- **High-resolution estimators are needed.** The target separation is below the angle FFT's resolution on 8 antennas, so MUSIC, ESPRIT, IAA and SBL are compared with the FFT, each against the Cramer-Rao bound.
+- **High-resolution estimators are needed.** The target separation is below the angle FFT's resolution on 8 antennas, so MUSIC, ESPRIT, IAA, SBL and maximum likelihood are compared with the FFT, each against the Cramer-Rao bound.
 - **Monte Carlo sizes** come from the statistics rows: about 200 trials for RMSE curves and about 300 for probabilities of resolution, rounded to the values in the study configs.
 - **The motion phase is corrected or treated as unknown.** The uncorrected error near the speed limit is larger than the angle target, so the TDM study corrects it with the measured Doppler and tests the wrap hypotheses; the partly calibrated study treats it as an unknown block offset instead.
 - **Calibration angles for the bumper** are spaced from the bounce ripple period, and every calibrated method is scored on angles it was not calibrated on.

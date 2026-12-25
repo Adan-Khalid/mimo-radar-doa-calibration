@@ -4,11 +4,11 @@
 
 First public version, with the simulation studies.
 
-- Five estimators (angle FFT, MUSIC, ESPRIT, IAA, SBL) with one calling convention, and the deterministic and stochastic Cramer-Rao bounds.
+- Six estimators (angle FFT, MUSIC, ESPRIT, IAA, SBL, and maximum likelihood for one or two targets) with one calling convention, and the deterministic and stochastic Cramer-Rao bounds.
 - Accuracy against SNR and snapshots, and probability of resolution against separation and against the phase difference of two echoes, with 95 % intervals.
 - The motion phase of time-division MIMO, corrected with the measured Doppler and a test of the wrap counts.
 - Gain, phase and coupling errors, and pilot calibration with structured and unstructured models.
 - An analytic bumper model and calibration that varies with angle, repeated over 20 noise draws per point.
-- Partly calibrated arrays: ESPRIT inside the transmitter blocks and RARE.
+- Partly calibrated arrays: ESPRIT inside the transmitter blocks and RARE; for two targets in one cell, a joint search over the angle and wrap count of each.
 - The code for the recordings (front end, calibration against labels, receiver-mismatch check, one-time scoring of the test days), with its settings fixed in advance. Its results follow in the next version.
 - Unit tests, MISS_HIT style and lint, CI on every push, and a resumable `run_all`.
