@@ -60,7 +60,7 @@ $$\mathrm{CRB}_{det} = \frac{\sigma^2}{2N}\left[\mathrm{Re}\left\{(\mathbf D^H \
 with $\mathbf D$ the derivatives of the steering vectors with respect to $\theta$, $\mathbf P_A^\perp$ the projector onto the complement of the columns of $\mathbf A$, and $\hat{\mathbf P} = \mathbf S \mathbf S^H / N$.
 - **Stochastic bound** (Gaussian waveforms; the right bound for many snapshots):
 $$\mathrm{CRB}_{sto} = \frac{\sigma^2}{2N}\left[\mathrm{Re}\left\{(\mathbf D^H \mathbf P_A^\perp \mathbf D) \odot (\mathbf P \mathbf A^H \mathbf R^{-1} \mathbf A \mathbf P)^T\right\}\right]^{-1}.$$
-- **One source on a line**, in closed form (rad$^2$):
+- **One source on a line**, in closed form (in $\mathrm{rad}^2$):
 $$\mathrm{CRB} = \frac{6}{N\,\mathrm{SNR}\,\pi^2 \cos^2\theta\; M (M^2-1)}.$$
 It shows the three levers: SNR and snapshots reduce the variance linearly, the aperture with the third power of $M$.
 - **Unknown phase offsets between transmitter blocks** (section 1.11) add parameters to the Fisher information matrix; the angle bound is the angle block of its inverse. For one source each offset absorbs the phase of its block, and the variance grows by
@@ -171,7 +171,7 @@ where $b(i)$ is the transmitter of virtual antenna $i$. Inside each block the re
 
 - **Offsets from the snapshot (one source):** with block beams $b_b(\theta) = \mathbf a_b^H(\theta)\mathbf x_b$, $|\sum_b e^{-j\phi_b} b_b(\theta)|^2 \le (\sum_b |b_b(\theta)|)^2$, with equality at $\phi_b = \angle b_b - \angle b_0$. The joint maximum is at $\theta^* = \arg\max_\theta \sum_b |b_b(\theta)|$; the error then stays on the offset-unknown bound.
 - **Offsets from shared positions:** two virtual antennas of different blocks at the same horizontal position see the same steering phase, so $x_u x_v^*$ has the phase $\phi_b - \phi_c$ for any number of sources (at zero elevation).
-- **RARE:** write $\mathbf a(\theta) = \mathbf T(\theta)\mathbf h$ with column $b$ of $\mathbf T$ the block-$b$ part of the ideal steering vector and $\mathbf h$ the block phases. For a true source $\mathbf E_n^H \mathbf T(\theta_k)\mathbf h_k = 0$, so $\mathbf T^H \mathbf E_n \mathbf E_n^H \mathbf T$ loses rank at every true angle, whatever $\mathbf h_k$; the spectrum is $1/\lambda_{\min}$. Smoothing that keeps the block phases takes receivers $p..p+m-1$ of every block with the same $p$.
+- **RARE:** write $\mathbf a(\theta) = \mathbf T(\theta)\mathbf h$ with column $b$ of $\mathbf T$ the part of the ideal steering vector for block $b$ and $\mathbf h$ the block phases. For a true source $\mathbf E_n^H \mathbf T(\theta_k)\mathbf h_k = 0$, so $\mathbf T^H \mathbf E_n \mathbf E_n^H \mathbf T$ loses rank at every true angle, whatever $\mathbf h_k$; the spectrum is $1/\lambda_{\min}$. Smoothing that keeps the block phases takes receivers $p..p+m-1$ of every block with the same $p$.
 - **ESPRIT inside blocks:** rows $0..m-2$ and $1..m-1$ of every block are shifted copies for every source, so the rotation eigenvalues are $e^{j\pi\sin\theta_k}$ whatever the block phases.
 
 Robustness costs the aperture between the blocks, but it also covers offsets that differ between sources, such as two objects in one range-Doppler cell whose speeds differ by a whole Doppler span.
