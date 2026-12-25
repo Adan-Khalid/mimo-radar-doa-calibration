@@ -1992,3 +1992,447 @@ social-preview.png                 PASS    1280 x 640 pixels, copied to assets/s
 output check: every file passed
 [29] check_outputs                      done in 0.2 s
 run_all('full') finished: every step done or up to date
+
+run_all('full'), 2026-12-25 18:01:37, 29 steps, 8 threads, 8 workers, checkpoint on, 69 files restored
+[ 1] design                             up to date
+[ 2] tests                              running ...
+Running TestBounds
+......
+Done TestBounds
+__________
+
+Running TestBumper
+..........
+Done TestBumper
+__________
+
+Running TestCalib
+.......... ..
+Done TestCalib
+__________
+
+Running TestDoa
+.......... ........
+Done TestDoa
+__________
+
+Running TestEval
+.........
+Done TestEval
+__________
+
+Running TestFrontend
+2019_04_09_synthetic1: 1 of 2 done, 2 s
+2019_04_09_synthetic1: 2 of 2 done, 2 s
+.......... .......... .........
+Done TestFrontend
+__________
+
+Running TestImpair
+........
+Done TestImpair
+__________
+
+Running TestPartcal
+..........
+Done TestPartcal
+__________
+
+Running TestReal
+.......... .
+Done TestReal
+__________
+
+Running TestSignal
+.......
+Done TestSignal
+__________
+
+Running TestTdm
+........
+Done TestTdm
+__________
+
+Running TestUtil
+..
+Done TestUtil
+__________
+
+tests: 130 passed, 0 failed, 0 incomplete (skipped)
+[ 2] tests                              done in 13.0 s
+[ 3] sim_estimators:settings_choice     up to date
+[ 4] sim_estimators:rmse_vs_snr         up to date
+[ 5] sim_estimators:rmse_vs_snapshots   up to date
+[ 6] sim_estimators:resolution          up to date
+[ 7] sim_estimators:resolution_vs_phase up to date
+[ 8] sim_tdm                            up to date
+[ 9] sim_imperfections                  up to date
+[10] sim_calibration:vs_pilots          up to date
+[11] sim_calibration:vs_snr             up to date
+[12] sim_calibration:unstructured_truth up to date
+[13] sim_bumper:transmission            up to date
+[14] sim_bumper:error                   up to date
+[15] sim_bumper:calibration             up to date
+[16] sim_partcal:bounds                 up to date
+[17] sim_partcal:offset                 up to date
+[18] sim_partcal:snr                    up to date
+[19] sim_partcal:speed                  up to date
+[20] sim_partcal:wraps                  up to date
+[21] sim_partcal:wraps_vs_separation    up to date
+[22] timing                             up to date
+[23] real_fetch                         running ...
+Automotive.zip: 22 recordings, 19754 radar frames (source: parts)
+[23] real_fetch                         done in 1.3 s
+[24] real_extract                       running ...
+2019_04_09_bms1000: 1 of 8 done, 1 s
+2019_04_09_bms1000: 2 of 8 done, 2 s
+2019_04_09_bms1000: 3 of 8 done, 2 s
+2019_04_09_bms1000: 4 of 8 done, 3 s
+2019_04_09_bms1000: 5 of 8 done, 4 s
+2019_04_09_bms1000: 6 of 8 done, 4 s
+2019_04_09_bms1000: 7 of 8 done, 5 s
+2019_04_09_bms1000: 8 of 8 done, 6 s
+2019_04_09_bms1000: 278 snapshots from 299 frames in 16 s
+2019_04_09_cms1000: 1 of 8 done, 1 s
+2019_04_09_cms1000: 2 of 8 done, 2 s
+2019_04_09_cms1000: 3 of 8 done, 2 s
+2019_04_09_cms1000: 4 of 8 done, 3 s
+2019_04_09_cms1000: 5 of 8 done, 4 s
+2019_04_09_cms1000: 6 of 8 done, 5 s
+2019_04_09_cms1000: 7 of 8 done, 5 s
+2019_04_09_cms1000: 8 of 8 done, 6 s
+2019_04_09_cms1000: 299 snapshots from 300 frames in 18 s
+2019_04_09_css1000: 1 of 8 done, 1 s
+2019_04_09_css1000: 2 of 8 done, 2 s
+2019_04_09_css1000: 3 of 8 done, 2 s
+2019_04_09_css1000: 4 of 8 done, 3 s
+2019_04_09_css1000: 5 of 8 done, 4 s
+2019_04_09_css1000: 6 of 8 done, 4 s
+2019_04_09_css1000: 7 of 8 done, 5 s
+2019_04_09_css1000: 8 of 8 done, 6 s
+2019_04_09_css1000: 298 snapshots from 299 frames in 18 s
+2019_04_09_pms1000: 1 of 8 done, 1 s
+2019_04_09_pms1000: 2 of 8 done, 2 s
+2019_04_09_pms1000: 3 of 8 done, 2 s
+2019_04_09_pms1000: 4 of 8 done, 3 s
+2019_04_09_pms1000: 5 of 8 done, 4 s
+2019_04_09_pms1000: 6 of 8 done, 4 s
+2019_04_09_pms1000: 7 of 8 done, 5 s
+2019_04_09_pms1000: 8 of 8 done, 6 s
+2019_04_09_pms1000: 297 snapshots from 300 frames in 17 s
+2019_04_09_pms2000: 1 of 8 done, 1 s
+2019_04_09_pms2000: 2 of 8 done, 2 s
+2019_04_09_pms2000: 3 of 8 done, 2 s
+2019_04_09_pms2000: 4 of 8 done, 3 s
+2019_04_09_pms2000: 5 of 8 done, 4 s
+2019_04_09_pms2000: 6 of 8 done, 5 s
+2019_04_09_pms2000: 7 of 8 done, 5 s
+2019_04_09_pms2000: 8 of 8 done, 6 s
+2019_04_09_pms2000: 591 snapshots from 300 frames in 20 s
+2019_04_09_pms3000: 1 of 8 done, 1 s
+2019_04_09_pms3000: 2 of 8 done, 2 s
+2019_04_09_pms3000: 3 of 8 done, 2 s
+2019_04_09_pms3000: 4 of 8 done, 3 s
+2019_04_09_pms3000: 5 of 8 done, 4 s
+2019_04_09_pms3000: 6 of 8 done, 4 s
+2019_04_09_pms3000: 7 of 8 done, 5 s
+2019_04_09_pms3000: 8 of 8 done, 6 s
+2019_04_09_pms3000: 659 snapshots from 300 frames in 17 s
+2019_04_30_cm1s000: 1 of 8 done, 0 s
+2019_04_30_cm1s000: 2 of 8 done, 0 s
+2019_04_30_cm1s000: 3 of 8 done, 0 s
+2019_04_30_cm1s000: 4 of 8 done, 1 s
+2019_04_30_cm1s000: 5 of 8 done, 1 s
+2019_04_30_cm1s000: 6 of 8 done, 1 s
+2019_04_30_cm1s000: 7 of 8 done, 1 s
+2019_04_30_cm1s000: 8 of 8 done, 1 s
+2019_04_30_cm1s000: 29 snapshots from 300 frames in 13 s
+2019_04_30_mlms000: 1 of 8 done, 1 s
+2019_04_30_mlms000: 2 of 8 done, 2 s
+2019_04_30_mlms000: 3 of 8 done, 2 s
+2019_04_30_mlms000: 4 of 8 done, 3 s
+2019_04_30_mlms000: 5 of 8 done, 4 s
+2019_04_30_mlms000: 6 of 8 done, 4 s
+2019_04_30_mlms000: 7 of 8 done, 5 s
+2019_04_30_mlms000: 8 of 8 done, 6 s
+2019_04_30_mlms000: 651 snapshots from 300 frames in 17 s
+2019_04_30_mlms001: 1 of 8 done, 1 s
+2019_04_30_mlms001: 2 of 8 done, 2 s
+2019_04_30_mlms001: 3 of 8 done, 2 s
+2019_04_30_mlms001: 4 of 8 done, 3 s
+2019_04_30_mlms001: 5 of 8 done, 4 s
+2019_04_30_mlms001: 6 of 8 done, 4 s
+2019_04_30_mlms001: 7 of 8 done, 5 s
+2019_04_30_mlms001: 8 of 8 done, 6 s
+2019_04_30_mlms001: 773 snapshots from 300 frames in 17 s
+2019_04_30_pbms002: 1 of 8 done, 1 s
+2019_04_30_pbms002: 2 of 8 done, 2 s
+2019_04_30_pbms002: 3 of 8 done, 2 s
+2019_04_30_pbms002: 4 of 8 done, 3 s
+2019_04_30_pbms002: 5 of 8 done, 4 s
+2019_04_30_pbms002: 6 of 8 done, 4 s
+2019_04_30_pbms002: 7 of 8 done, 5 s
+2019_04_30_pbms002: 8 of 8 done, 6 s
+2019_04_30_pbms002: 585 snapshots from 300 frames in 17 s
+2019_04_30_pbss000: 1 of 8 done, 1 s
+2019_04_30_pbss000: 2 of 8 done, 2 s
+2019_04_30_pbss000: 3 of 8 done, 2 s
+2019_04_30_pbss000: 4 of 8 done, 3 s
+2019_04_30_pbss000: 5 of 8 done, 4 s
+2019_04_30_pbss000: 6 of 8 done, 4 s
+2019_04_30_pbss000: 7 of 8 done, 5 s
+2019_04_30_pbss000: 8 of 8 done, 6 s
+2019_04_30_pbss000: 589 snapshots from 300 frames in 16 s
+2019_04_30_pcms001: 1 of 8 done, 1 s
+2019_04_30_pcms001: 2 of 8 done, 2 s
+2019_04_30_pcms001: 3 of 8 done, 2 s
+2019_04_30_pcms001: 4 of 8 done, 3 s
+2019_04_30_pcms001: 5 of 8 done, 4 s
+2019_04_30_pcms001: 6 of 8 done, 5 s
+2019_04_30_pcms001: 7 of 8 done, 5 s
+2019_04_30_pcms001: 8 of 8 done, 6 s
+2019_04_30_pcms001: 493 snapshots from 300 frames in 17 s
+2019_05_09_bm1s007: 1 of 8 done, 2 s
+2019_05_09_bm1s007: 2 of 8 done, 4 s
+2019_05_09_bm1s007: 3 of 8 done, 6 s
+2019_05_09_bm1s007: 4 of 8 done, 8 s
+2019_05_09_bm1s007: 5 of 8 done, 10 s
+2019_05_09_bm1s007: 6 of 8 done, 12 s
+2019_05_09_bm1s007: 7 of 8 done, 14 s
+2019_05_09_bm1s007: 8 of 8 done, 16 s
+2019_05_09_bm1s007: 4250 snapshots from 898 frames in 28 s
+2019_05_09_cm1s003: 1 of 8 done, 2 s
+2019_05_09_cm1s003: 2 of 8 done, 4 s
+2019_05_09_cm1s003: 3 of 8 done, 6 s
+2019_05_09_cm1s003: 4 of 8 done, 8 s
+2019_05_09_cm1s003: 5 of 8 done, 10 s
+2019_05_09_cm1s003: 6 of 8 done, 12 s
+2019_05_09_cm1s003: 7 of 8 done, 14 s
+2019_05_09_cm1s003: 8 of 8 done, 16 s
+2019_05_09_cm1s003: 3766 snapshots from 898 frames in 29 s
+2019_05_09_mlms003: 1 of 8 done, 2 s
+2019_05_09_mlms003: 2 of 8 done, 4 s
+2019_05_09_mlms003: 3 of 8 done, 6 s
+2019_05_09_mlms003: 4 of 8 done, 8 s
+2019_05_09_mlms003: 5 of 8 done, 10 s
+2019_05_09_mlms003: 6 of 8 done, 12 s
+2019_05_09_mlms003: 7 of 8 done, 14 s
+2019_05_09_mlms003: 8 of 8 done, 16 s
+2019_05_09_mlms003: 5389 snapshots from 898 frames in 28 s
+2019_05_09_pbms004: 1 of 8 done, 2 s
+2019_05_09_pbms004: 2 of 8 done, 4 s
+2019_05_09_pbms004: 3 of 8 done, 6 s
+2019_05_09_pbms004: 4 of 8 done, 8 s
+2019_05_09_pbms004: 5 of 8 done, 10 s
+2019_05_09_pbms004: 6 of 8 done, 12 s
+2019_05_09_pbms004: 7 of 8 done, 14 s
+2019_05_09_pbms004: 8 of 8 done, 16 s
+2019_05_09_pbms004: 1312 snapshots from 898 frames in 30 s
+2019_05_09_pcms002: 1 of 8 done, 2 s
+2019_05_09_pcms002: 2 of 8 done, 4 s
+2019_05_09_pcms002: 3 of 8 done, 6 s
+2019_05_09_pcms002: 4 of 8 done, 8 s
+2019_05_09_pcms002: 5 of 8 done, 10 s
+2019_05_09_pcms002: 6 of 8 done, 12 s
+2019_05_09_pcms002: 7 of 8 done, 14 s
+2019_05_09_pcms002: 8 of 8 done, 16 s
+2019_05_09_pcms002: 1260 snapshots from 898 frames in 28 s
+2019_05_29_bcms000: 1 of 8 done, 2 s
+2019_05_29_bcms000: 2 of 8 done, 4 s
+2019_05_29_bcms000: 3 of 8 done, 6 s
+2019_05_29_bcms000: 4 of 8 done, 8 s
+2019_05_29_bcms000: 5 of 8 done, 10 s
+2019_05_29_bcms000: 6 of 8 done, 12 s
+2019_05_29_bcms000: 7 of 8 done, 14 s
+2019_05_29_bcms000: 8 of 8 done, 16 s
+2019_05_29_bcms000: 902 snapshots from 898 frames in 26 s
+2019_05_29_cm1s014: 1 of 8 done, 1 s
+2019_05_29_cm1s014: 2 of 8 done, 1 s
+2019_05_29_cm1s014: 3 of 8 done, 1 s
+2019_05_29_cm1s014: 4 of 8 done, 1 s
+2019_05_29_cm1s014: 5 of 8 done, 2 s
+2019_05_29_cm1s014: 6 of 8 done, 2 s
+2019_05_29_cm1s014: 7 of 8 done, 2 s
+2019_05_29_cm1s014: 8 of 8 done, 3 s
+2019_05_29_cm1s014: 137 snapshots from 898 frames in 13 s
+2019_05_29_mlms006: 1 of 8 done, 2 s
+2019_05_29_mlms006: 2 of 8 done, 4 s
+2019_05_29_mlms006: 3 of 8 done, 6 s
+2019_05_29_mlms006: 4 of 8 done, 8 s
+2019_05_29_mlms006: 5 of 8 done, 10 s
+2019_05_29_mlms006: 6 of 8 done, 12 s
+2019_05_29_mlms006: 7 of 8 done, 14 s
+2019_05_29_mlms006: 8 of 8 done, 16 s
+2019_05_29_mlms006: 1456 snapshots from 898 frames in 27 s
+2019_05_29_pbms007: 1 of 8 done, 2 s
+2019_05_29_pbms007: 2 of 8 done, 4 s
+2019_05_29_pbms007: 3 of 8 done, 6 s
+2019_05_29_pbms007: 4 of 8 done, 8 s
+2019_05_29_pbms007: 5 of 8 done, 10 s
+2019_05_29_pbms007: 6 of 8 done, 12 s
+2019_05_29_pbms007: 7 of 8 done, 15 s
+2019_05_29_pbms007: 8 of 8 done, 17 s
+2019_05_29_pbms007: 1844 snapshots from 898 frames in 27 s
+2019_05_29_pcms005: 1 of 8 done, 1 s
+2019_05_29_pcms005: 2 of 8 done, 1 s
+2019_05_29_pcms005: 3 of 8 done, 2 s
+2019_05_29_pcms005: 4 of 8 done, 2 s
+2019_05_29_pcms005: 5 of 8 done, 2 s
+2019_05_29_pcms005: 6 of 8 done, 3 s
+2019_05_29_pcms005: 7 of 8 done, 3 s
+2019_05_29_pcms005: 8 of 8 done, 4 s
+2019_05_29_pcms005: 0 snapshots from 898 frames in 16 s
+real_extract: real/extraction.csv, 22 recordings, 25858 snapshots (5542 tuning, 20316 test), in 7.7 min
+[24] real_extract                       done in 7.7 min
+[25] real_calibration                   running ...
+real_calibration: 1 of 29 done, 36 s
+real_calibration: 2 of 29 done, 37 s
+real_calibration: 3 of 29 done, 38 s
+real_calibration: 4 of 29 done, 39 s
+real_calibration: 5 of 29 done, 40 s
+real_calibration: 6 of 29 done, 41 s
+real_calibration: 7 of 29 done, 41 s
+real_calibration: 8 of 29 done, 42 s
+real_calibration: 9 of 29 done, 42 s
+real_calibration: 10 of 29 done, 42 s
+real_calibration: 11 of 29 done, 43 s
+real_calibration: 12 of 29 done, 45 s
+real_calibration: 13 of 29 done, 45 s
+real_calibration: 14 of 29 done, 48 s
+real_calibration: 15 of 29 done, 50 s
+real_calibration: 16 of 29 done, 52 s
+real_calibration: 17 of 29 done, 55 s
+real_calibration: 18 of 29 done, 57 s
+real_calibration: 19 of 29 done, 59 s
+real_calibration: 20 of 29 done, 61 s
+real_calibration: 21 of 29 done, 64 s
+real_calibration: 22 of 29 done, 66 s
+real_calibration: 23 of 29 done, 68 s
+real_calibration: 24 of 29 done, 70 s
+real_calibration: 25 of 29 done, 73 s
+real_calibration: 26 of 29 done, 75 s
+real_calibration: 27 of 29 done, 77 s
+real_calibration: 28 of 29 done, 80 s
+real_calibration: 29 of 29 done, 82 s
+real_calibration: real/frozen_chain.json, gains_structured, sha256 cff912e82a616744b7144488e8c37e31183aabe03ad75a41f5f1d11e9a29c3a5
+real_calibration: real/tuning_selection.csv, 6 rows
+real_calibration: real/tuning_motion_phase.csv, 3601 rows
+real_calibration: real/tuning_example_snapshots.csv, 24 rows
+real_calibration: real/tuning_error_vs_angle.csv, 9 rows
+real_calibration: real/tuning_checks.json; the selection rule picks gains_structured, the frozen chain is gains_structured (they agree); 6 files in 82.4 s
+[25] real_calibration                   done in 82.4 s
+[26] real_receiver_mismatch             running ...
+real_receiver_mismatch: 1 of 26 done, 5 s
+real_receiver_mismatch: 2 of 26 done, 9 s
+real_receiver_mismatch: 3 of 26 done, 13 s
+real_receiver_mismatch: 4 of 26 done, 17 s
+real_receiver_mismatch: 5 of 26 done, 21 s
+real_receiver_mismatch: 6 of 26 done, 26 s
+real_receiver_mismatch: 7 of 26 done, 30 s
+real_receiver_mismatch: 8 of 26 done, 34 s
+real_receiver_mismatch: 9 of 26 done, 38 s
+real_receiver_mismatch: 10 of 26 done, 43 s
+real_receiver_mismatch: 11 of 26 done, 47 s
+real_receiver_mismatch: 12 of 26 done, 51 s
+real_receiver_mismatch: 13 of 26 done, 56 s
+real_receiver_mismatch: 14 of 26 done, 61 s
+real_receiver_mismatch: 15 of 26 done, 65 s
+real_receiver_mismatch: 16 of 26 done, 73 s
+real_receiver_mismatch: 17 of 26 done, 80 s
+real_receiver_mismatch: 18 of 26 done, 87 s
+real_receiver_mismatch: 19 of 26 done, 94 s
+real_receiver_mismatch: 20 of 26 done, 102 s
+real_receiver_mismatch: 21 of 26 done, 109 s
+real_receiver_mismatch: 22 of 26 done, 116 s
+real_receiver_mismatch: 23 of 26 done, 124 s
+real_receiver_mismatch: 24 of 26 done, 131 s
+real_receiver_mismatch: 25 of 26 done, 138 s
+real_receiver_mismatch: 26 of 26 done, 146 s
+real_receiver_mismatch: real/receiver_mismatch.csv, 3 rows
+real_receiver_mismatch: real/receiver_mismatch.json, C1 1, C2 1, supported 1; 146.1 s
+[26] real_receiver_mismatch             done in 2.4 min
+[27] real_evaluate                      running ...
+real_evaluate:test: 1 of 23 done, 12 s
+real_evaluate:test: 2 of 23 done, 23 s
+real_evaluate:test: 3 of 23 done, 34 s
+real_evaluate:test: 4 of 23 done, 46 s
+real_evaluate:test: 5 of 23 done, 57 s
+real_evaluate:test: 6 of 23 done, 68 s
+real_evaluate:test: 7 of 23 done, 79 s
+real_evaluate:test: 8 of 23 done, 90 s
+real_evaluate:test: 9 of 23 done, 101 s
+real_evaluate:test: 10 of 23 done, 111 s
+real_evaluate:test: 11 of 23 done, 122 s
+real_evaluate:test: 12 of 23 done, 133 s
+real_evaluate:test: 13 of 23 done, 144 s
+real_evaluate:test: 14 of 23 done, 150 s
+real_evaluate:test: 15 of 23 done, 152 s
+real_evaluate:test: 16 of 23 done, 155 s
+real_evaluate:test: 17 of 23 done, 157 s
+real_evaluate:test: 18 of 23 done, 160 s
+real_evaluate:test: 19 of 23 done, 162 s
+real_evaluate:test: 20 of 23 done, 165 s
+real_evaluate:test: 21 of 23 done, 167 s
+real_evaluate:test: 22 of 23 done, 170 s
+real_evaluate:test: 23 of 23 done, 172 s
+real_evaluate: real/test_scores.csv, 10 rows
+real_evaluate: real/test_by_class.csv, 30 rows
+real_evaluate: real/two_objects.csv, 90 rows
+real_evaluate: real/test_error_quantiles.csv, 4010 rows
+real_evaluate: real/demo_pairs.csv, 10 rows
+real_evaluate: real/demo_snapshots.csv, 80 rows
+real_evaluate: real/test_scored.json; test days scored with the frozen chain (6768 rows, 9 recordings) in 3.0 min
+[27] real_evaluate                      done in 3.0 min
+[28] figures                            running ...
+saved arrays.png (47 KB)
+arrays.png                         PASS    virtual antennas on the azimuth line: 8, 4, 8
+saved estimators_rmse_vs_snr.png (77 KB)
+estimators_rmse_vs_snr.png         PASS    
+saved estimators_rmse_vs_snapshots.png (49 KB)
+estimators_rmse_vs_snapshots.png   PASS    
+saved estimators_resolution.png (128 KB)
+estimators_resolution.png          PASS    
+saved estimators_phase.png (118 KB)
+estimators_phase.png               PASS    
+saved estimators_runtime.png (59 KB)
+estimators_runtime.png             PASS    
+saved tdm_motion_phase.png (70 KB)
+tdm_motion_phase.png               PASS    
+saved imperfections.png (73 KB)
+imperfections.png                  PASS    
+saved calibration_pilots.png (81 KB)
+calibration_pilots.png             PASS    
+saved bumper_transmission.png (61 KB)
+bumper_transmission.png            PASS    
+saved bumper_error.png (77 KB)
+bumper_error.png                   PASS    
+saved bumper_calibration.png (80 KB)
+bumper_calibration.png             PASS    
+saved partcal_offset.png (248 KB)
+partcal_offset.png                 PASS    
+saved partcal_speed.png (124 KB)
+partcal_speed.png                  PASS    
+saved partcal_joint.png (150 KB)
+partcal_joint.png                  PASS    Recordings layout, 2 TX, 
+saved real_spectra.png (107 KB)
+real_spectra.png                   PASS    3 detections, 8 antennas each
+saved real_calibration.png (108 KB)
+real_calibration.png               PASS    3601 moving detections, 11 speed bins with 20 or more
+saved real_errors.png (57 KB)
+real_errors.png                    PASS    401 quantiles per estimator and data
+saved real_two_objects.png (66 KB)
+real_two_objects.png               PASS    
+saved real_receiver_mismatch.png (49 KB)
+real_receiver_mismatch.png         PASS    
+saved real_example_pair.png (60 KB)
+real_example_pair.png              PASS    example pair 10 deg apart
+demo_frame_*.png                   PASS    9 frames of 900 x 390 pixels, joined into assets/demo.gif (0.3 MB)
+saved hero.png (105 KB)
+hero.png                           PASS    resolution at 10 dB, motion phase with 2 TX, bumper tilted 5 deg, copied to assets/hero.png
+social-preview.png                 PASS    1280 x 640 pixels, copied to assets/social-preview.png
+24 of 24 figures drawn, 0 skipped, 0 failed
+[28] figures                            done in 2.4 min
+[29] check_outputs                      running ...
+output check: every file passed
+[29] check_outputs                      done in 0.5 s
+run_all('full') finished: every step done or up to date

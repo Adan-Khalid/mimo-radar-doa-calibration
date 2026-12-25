@@ -1,0 +1,48 @@
+{
+  "split": "test",
+  "dry_run": false,
+  "scored_at": "2026-12-25T18:16:24",
+  "frozen_sha256": "cff912e82a616744b7144488e8c37e31183aabe03ad75a41f5f1d11e9a29c3a5",
+  "frontend_settings_sha256": "c9fd2dfd94ab909c3773814c6567bdf5685e60f4363932e2eb4887f15090b517",
+  "frame_rule": "frame number divisible by 3",
+  "row_step": 1,
+  "rows": 6768,
+  "recordings": [
+    "2019_05_09_bm1s007",
+    "2019_05_09_cm1s003",
+    "2019_05_09_mlms003",
+    "2019_05_09_pbms004",
+    "2019_05_09_pcms002",
+    "2019_05_29_bcms000",
+    "2019_05_29_cm1s014",
+    "2019_05_29_mlms006",
+    "2019_05_29_pbms007"
+  ],
+  "recordings_left_out": [
+    "2019_05_29_pcms005"
+  ],
+  "left_out_reason": "no label-matched detection in the scored frames",
+  "pair_rows": 6768,
+  "pairs_per_separation": 100,
+  "pairs_drawn": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "bootstrap_resamples": 2000,
+  "tables": [
+    "test_scores.csv",
+    "test_by_class.csv",
+    "two_objects.csv",
+    "test_error_quantiles.csv",
+    "demo_pairs.csv",
+    "demo_snapshots.csv"
+  ],
+  "seconds": 177
+}

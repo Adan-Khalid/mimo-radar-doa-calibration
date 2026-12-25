@@ -1,0 +1,11 @@
+{
+  "criteria": {
+    "C1": "d span < 0.15 rad on tuning and test days",
+    "C2": "test days: tuning-day receiver phases at least halve the jump; interval of the reduction excludes zero"
+  },
+  "C1_holds": true,
+  "C2_holds": true,
+  "supported": true,
+  "selection": "SNR >= 20 dB, moving, |label azimuth| <= 40 deg",
+  "scope": "tuning and test days"
+}

@@ -1,0 +1,54 @@
+{
+  "settings": {
+    "chain": {
+      "name": "gains_structured",
+      "tdm": false,
+      "tdm_sign": 1,
+      "gains_re": [
+        1,
+        0.79670100309384739,
+        0.92647903558014,
+        0.5912876926050421,
+        1.0469726169397697,
+        0.88777821935248957,
+        0.968763907839324,
+        0.66043908546077523
+      ],
+      "gains_im": [
+        0,
+        0.26641942290153847,
+        -0.006128781947951167,
+        0.20545785255721333,
+        -0.20138954074911339,
+        0.11848659127137909,
+        -0.19299985436386552,
+        0.09602958869831868
+      ],
+      "angle_scale": 1
+    },
+    "array": "uw_2x4",
+    "pilot_rule": "label matched, SNR >= 15 dB",
+    "selection": "leave one tuning recording out, angle FFT, lowest pooled median absolute error; a more complex chain is chosen only if it beats every simpler one by more than 0.02 deg",
+    "frontend_settings_sha256": "c9fd2dfd94ab909c3773814c6567bdf5685e60f4363932e2eb4887f15090b517",
+    "tuning_recordings": [
+      "2019_04_09_bms1000",
+      "2019_04_09_cms1000",
+      "2019_04_09_css1000",
+      "2019_04_09_pms1000",
+      "2019_04_09_pms2000",
+      "2019_04_09_pms3000",
+      "2019_04_30_cm1s000",
+      "2019_04_30_mlms000",
+      "2019_04_30_mlms001",
+      "2019_04_30_pbms002",
+      "2019_04_30_pbss000",
+      "2019_04_30_pcms001"
+    ],
+    "estimators": {
+      "music_L": 6,
+      "esprit_L": 6,
+      "sbl_noise": "learned"
+    }
+  },
+  "sha256": "cff912e82a616744b7144488e8c37e31183aabe03ad75a41f5f1d11e9a29c3a5"
+}
