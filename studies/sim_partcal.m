@@ -35,8 +35,11 @@ function files = sim_partcal(mode, outRoot, part, action)
 %               second at the same speed ('equal speeds') or one Doppler span (2 v_max)
 %               faster ('one span apart'): one measured Doppler, different motion phases
 %               left on the two targets
-%   The last four write one row per point and method: layout, the point (offset_deg,
-%   snr_db, speed_mps or condition), targets, method, trials, rmse_deg with its 95 %
+%     'wraps_vs_separation'  the two conditions of 'wraps' against the separation of the
+%               targets, at each SNR of the config
+%   The last five write one row per point and method: layout, the point (offset_deg,
+%   snr_db, speed_mps, condition, or condition, snr_db and separation_deg), targets,
+%   method, trials, rmse_deg with its 95 %
 %   percentile bootstrap interval (rmse_lo, rmse_hi; trials resampled), median_abs_deg,
 %   failed_trials (trials in which some target got no estimate), p_resolved with its
 %   Wilson interval (p_lo, p_hi; NaN for one target), crb_cal_deg and crb_offset_deg (one
@@ -58,6 +61,9 @@ function files = sim_partcal(mode, outRoot, part, action)
 %                     cfg.block_m antennas per sub-array, forward-backward averaging for
 %                     two transmitters and, in 'speed' and 'wraps', for every layout (the
 %                     motion phase grows linearly with the block)
+%     joint_ml        two targets in 'wraps' and 'wraps_vs_separation': maximum likelihood
+%                     over both angles and the wrap count of each target
+%                     (mimo.tdm.joint_wraps), on all virtual antennas
 %   *_fft is the angle FFT on all virtual antennas (mimo.doa.bartlett) and *_esprit
 %   ESPRIT with subarray cfg.esprit_L and forward-backward averaging on the antennas at
 %   elevation 0 sorted by position (mimo.array.azimuth_line).
@@ -66,8 +72,10 @@ function files = sim_partcal(mode, outRoot, part, action)
 %   point needs; the jobs of a part run through mimo.util.run_points (on background
 %   threads when run_all allows it) and the table is written once, here, when all are
 %   done. Point seeds: cfg.seed + 100000 p + 1000 (l - 1) + 10 (i - 1) + k, with p the
-%   part (offset 1, snr 2, speed 3, wraps 4), l the layout, i the value (from 1) and k
-%   the number of targets. Trial t of a point draws from trial_stream(pointSeed, t) only:
+%   part (offset 1, snr 2, speed 3, wraps 4, wraps_vs_separation 5), l the layout, i the
+%   value (from 1; in part 5 it counts the separations within the SNRs within the
+%   conditions) and k the number of targets. Trial t of a point draws from
+%   trial_stream(pointSeed, t) only:
 %   the angles, the target phases, the offsets ('offset', 'snr'), the noise. The
 %   bootstrap of a point draws from trial_stream(pointSeed + 777, 1), shared by its
 %   methods in turn. 'bounds' has no randomness and takes well under a second.
@@ -78,7 +86,7 @@ arguments
     part {mustBeTextScalar}
     action {mustBeMember(action, {'run', 'list'})} = 'run'
 end
-parts = {'bounds', 'offset', 'snr', 'speed', 'wraps'};
+parts = {'bounds', 'offset', 'snr', 'speed', 'wraps', 'wraps_vs_separation'};
 part = char(part);
 if ~any(strcmp(part, parts))
     error('sim_partcal:unknownPart', 'unknown part ''%s'', choose from: %s', part, ...
@@ -140,7 +148,7 @@ end
 
 function jobs = point_jobs(cfg, mode, part, nBoot)
 % One job per layout, value and number of targets, in table order.
-partId = find(strcmp(part, {'offset', 'snr', 'speed', 'wraps'}));
+partId = find(strcmp(part, {'offset', 'snr', 'speed', 'wraps', 'wraps_vs_separation'}));
 pc = cfg.(part);
 mc = cfg.speed;
 c0 = 299792458;
@@ -177,9 +185,11 @@ for li = 1:numel(layouts)
                 job.speeds = vals(i);
                 jobs{end + 1} = job; %#ok<AGROW>
             end
+        case 'wraps_vs_separation'
+            jobs = [jobs, separation_jobs(base, pc, seed0)]; %#ok<AGROW>
         otherwise
             v0 = pc.base_speed_mps;
-            conditions = {'equal speeds', v0; 'one span apart', v0 + 2 * base.vmax};
+            conditions = wrap_conditions(v0, base.vmax);
             for i = 1:size(conditions, 1)
                 job = make_job(base, 'condition', conditions{i, 1}, 2, pc.snr_db, ...
                     seed0 + 10 * (i - 1) + 2);
@@ -188,6 +198,30 @@ for li = 1:numel(layouts)
             end
     end
 end
+end
+
+function jobs = separation_jobs(base, pc, seed0)
+% Two targets in one cell against their separation, for both conditions and every SNR.
+v0 = pc.base_speed_mps;
+conditions = wrap_conditions(v0, base.vmax);
+jobs = {};
+for c = 1:size(conditions, 1)
+    for snr = pc.snr_db(:).'
+        for sep = pc.separations_deg(:).'
+            job = make_job(base, 'condition', conditions{c, 1}, 2, snr, ...
+                seed0 + 10 * numel(jobs) + 2);
+            job.speeds = [v0, conditions{c, 2}];
+            job.sepDeg = sep;
+            jobs{end + 1} = job; %#ok<AGROW>
+        end
+    end
+end
+end
+
+function c = wrap_conditions(v0, vmax)
+% The name of each condition and the speed of the second target: the speed v0 of the
+% first, or one Doppler span (2 v_max) more, which measures as the same Doppler.
+c = {'equal speeds', v0; 'one span apart', v0 + 2 * vmax};
 end
 
 function s = layout_setup(name, cfg, part)
@@ -206,7 +240,8 @@ same = abs(s.x - s.x.') < 1e-9 & s.blocks ~= s.blocks.';
 s.shared = any(same(:));
 % Forward-backward averaging keeps the block phases for two blocks, or when they grow
 % linearly with the block index (the motion phase); not for hardware offsets on three.
-s.fb = arr.nTx == 2 || any(strcmp(part, {'speed', 'wraps'}));
+s.joint = any(strcmp(part, {'wraps', 'wraps_vs_separation'}));
+s.fb = arr.nTx == 2 || s.joint || strcmp(part, 'speed');
 s.hypGrid = mimo.doa.grid_rad('stepDeg', 0.5);
 end
 
@@ -341,7 +376,8 @@ end
 
 function [names, angles] = estimate_all(s, variants, raw, k)
 % Angles (radians) of every method: the angle FFT (all variants but 'overlap') and
-% ESPRIT on every variant, then RARE and ESPRIT in blocks on raw.
+% ESPRIT on every variant, then RARE, ESPRIT in blocks and (s.joint) joint maximum
+% likelihood on raw.
 names = {};
 angles = {};
 for i = 1:size(variants, 1)
@@ -363,6 +399,11 @@ angles{end + 1} = r.angles;
 r = mimo.partcal.esprit_in_blocks(raw, k, blockOpts{:});
 names{end + 1} = 'block_esprit';
 angles{end + 1} = r.angles;
+if s.joint
+    % raw is already corrected with the measured Doppler, so nothing is left to remove.
+    names{end + 1} = 'joint_ml';
+    angles{end + 1} = mimo.tdm.joint_wraps(raw, s.arr, 0, k);
+end
 end
 
 function T = summarise(out, job)
@@ -390,6 +431,10 @@ if ischar(job.x)
     T.(job.xName) = repmat({job.x}, n, 1);
 else
     T.(job.xName) = repmat(job.x, n, 1);
+end
+if strcmp(job.part, 'wraps_vs_separation')
+    T.snr_db = repmat(job.snrDb, n, 1);
+    T.separation_deg = repmat(job.sepDeg, n, 1);
 end
 T.targets = repmat(job.k, n, 1);
 T.method = out.names(:);

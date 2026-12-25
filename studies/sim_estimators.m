@@ -1,5 +1,5 @@
 function files = sim_estimators(mode, outRoot, part, action)
-%SIM_ESTIMATORS  Five estimators against the Cramer-Rao bound on a uniform line.
+%SIM_ESTIMATORS  Six estimators against the Cramer-Rao bound on a uniform line.
 %   files = sim_estimators(mode, outRoot, part) runs one part of the estimator study on a
 %   half-wavelength line of cfg.n_antennas antennas (configs/studies/estimators.json),
 %   writes its table under outRoot/sim and returns the table's path (a 1 x 1 cell).

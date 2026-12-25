@@ -67,6 +67,7 @@ jobs = {
     'bumper_calibration.png', rep('bumper/calibration.csv'), @fig_bumper_calibration
     'partcal_offset.png', rep('partcal/offset.csv', 'partcal/snr.csv'), @fig_partcal_offset
     'partcal_speed.png', rep('partcal/speed.csv', 'partcal/wraps.csv'), @fig_partcal_speed
+    'partcal_joint.png', rep('partcal/wraps_vs_separation.csv'), @fig_partcal_joint
     'real_spectra.png', rep('real/tuning_example_snapshots.csv', ...
     'real/tuning_error_vs_angle.csv'), @fig_real_spectra
     'real_calibration.png', rep('real/tuning_checks.json', 'real/tuning_motion_phase.csv'), ...
@@ -173,7 +174,7 @@ for q = 1:numel(ns)
     ax = new_axes(tl, S);
     axs(q) = ax;
     sub = T(T.snapshots == ns(q), :);
-    h = [method_lines(ax, sub, S.methods, 'method', 'snr_db', 'rmse_deg'), ...
+    h = [method_lines(ax, sub, S.estimators, 'method', 'snr_db', 'rmse_deg'), ...
         crb_line(ax, S, sub, 'snr_db')];
     set(ax, 'YScale', 'log');
     xlab(ax, S, 'SNR per antenna (dB)');
@@ -189,7 +190,7 @@ S = ctx.S;
 T = report_table(ctx, 'sim/rmse_vs_snapshots.csv');
 [fig, tl] = mimo.report.new_figure(S, px(5.2), px(3.4), 1, 1);
 ax = new_axes(tl, S);
-h = [method_lines(ax, T, S.methods, 'method', 'snapshots', 'rmse_deg'), ...
+h = [method_lines(ax, T, S.estimators, 'method', 'snapshots', 'rmse_deg'), ...
     crb_line(ax, S, T, 'snapshots')];
 ns = unique(T.snapshots).';
 set(ax, 'XScale', 'log', 'YScale', 'log', 'XTick', ns, 'XTickLabel', num_labels(ns));
@@ -216,7 +217,7 @@ for q = 1:size(cases, 2)
     ax = new_axes(tl, S);
     axs(q) = ax;
     sub = T(strcmp(caseCol, cases{2, q}) & T.snr_db == cases{1, q}, :);
-    h = method_lines(ax, sub, S.methods, 'method', 'separation_deg', 'p_resolved', ...
+    h = method_lines(ax, sub, S.estimators, 'method', 'separation_deg', 'p_resolved', ...
         {'p_lo', 'p_hi'});
     xline(ax, beamwidth, '--', 'Color', S.muted, 'LineWidth', 0.8, 'HandleVisibility', 'off');
     xlab(ax, S, 'Separation (deg)');
@@ -250,12 +251,12 @@ phases = unique(T.phase_deg).';
 ticks = phases(mod(phases, 30) == 0);
 [fig, tl] = mimo.report.new_figure(S, px(8.6), px(3.6), 1, 2);
 ax1 = new_axes(tl, S);
-method_lines(ax1, T, S.methods, 'method', 'phase_deg', 'p_resolved', {'p_lo', 'p_hi'});
+method_lines(ax1, T, S.estimators, 'method', 'phase_deg', 'p_resolved', {'p_lo', 'p_hi'});
 set(ax1, 'YLim', [-0.02, 1.02]);
 ylab(ax1, S, 'Probability of resolution');
 ttl(ax1, S, ['Resolution, ', setting]);
 ax2 = new_axes(tl, S);
-h = [method_lines(ax2, T, S.methods, 'method', 'phase_deg', 'rmse_deg', ...
+h = [method_lines(ax2, T, S.estimators, 'method', 'phase_deg', 'rmse_deg', ...
     {'rmse_lo', 'rmse_hi'}), crb_line(ax2, S, T, 'phase_deg')];
 set(ax2, 'YScale', 'log');
 nice_log(ax2, 'Y');
@@ -285,7 +286,7 @@ axs = gobjects(1, numel(ns));
 for q = 1:numel(ns)
     ax = new_axes(tl, S);
     axs(q) = ax;
-    h = method_lines(ax, T(T.snapshots == ns(q), :), S.methods, 'method', 'n_antennas', ...
+    h = method_lines(ax, T(T.snapshots == ns(q), :), S.estimators, 'method', 'n_antennas', ...
         'median_ms');
     set(ax, 'XScale', 'log', 'YScale', 'log', 'XTick', sizes, 'XTickLabel', num_labels(sizes));
     xlab(ax, S, 'Antennas');
@@ -298,7 +299,7 @@ log_panels(axs, S, 'Median time (ms)');
 leg_tile(axs(1), S, hFirst, 'south', numel(hFirst));
 
 ax = new_axes(tl, S);
-for st = S.methods
+for st = S.estimators
     pts = zeros(numel(ns), 4);
     for q = 1:numel(ns)
         t = T.median_ms(strcmp(T.method, st.key) & T.snapshots == ns(q) & T.n_antennas == nAnt);
@@ -596,6 +597,39 @@ plot(ax, r.(xKey), r.(yKey), 'Color', st.color, 'LineStyle', st.ls, 'Marker', st
     'MarkerSize', 4, 'MarkerFaceColor', st.color, 'LineWidth', 1.2, 'DisplayName', st.label);
 end
 
+function note = fig_partcal_joint(ctx, name)
+% Two targets in one cell on the first layout: probability of resolution against their
+% separation, one row per SNR and one column per condition.
+S = ctx.S;
+T = report_table(ctx, 'partcal/wraps_vs_separation.csv');
+layout = T.layout{1};
+T = T(strcmp(T.layout, layout), :);
+shown = {'ignore_esprit', 'hyp_esprit', 'rare', 'block_esprit', 'joint_ml'};
+conditions = {'equal speeds', 'one span apart'};
+titles = {'equal speeds', 'speeds one Doppler span apart'};
+snrs = unique(T.snr_db).';
+[fig, tl] = mimo.report.new_figure(S, px(8.6), px(6.2), numel(snrs), numel(conditions));
+for row = 1:numel(snrs)
+    for col = 1:numel(conditions)
+        ax = new_axes(tl, S);
+        sub = T(T.snr_db == snrs(row) & strcmp(T.condition, conditions{col}), :);
+        for k = 1:numel(shown)
+            pc_line(ax, S, sub, 'separation_deg', 'p_resolved', shown{k});
+        end
+        set(ax, 'YLim', [-0.02, 1.02], 'XLim', [0, max(T.separation_deg)]);
+        ttl(ax, S, sprintf('%g dB, %s', snrs(row), titles{col}));
+        if col == 1
+            ylab(ax, S, 'Probability of resolution');
+        end
+        if row == numel(snrs)
+            xlab(ax, S, 'Separation (deg)');
+        end
+    end
+end
+legend_of(ax, S, style_entries(S.partcal, shown), 'south', 3);
+note = [layout_title(layout), ', ', save_one(fig, ctx, name)];
+end
+
 function note = fig_partcal_speed(ctx, name)
 S = ctx.S;
 sp = report_table(ctx, 'partcal/speed.csv');
@@ -603,7 +637,8 @@ wr = report_table(ctx, 'partcal/wraps.csv');
 layouts = unique(sp.layout, 'stable');
 speedM = {'known_fft', 'ignore_fft', 'hyp_fft', 'est_fft', 'overlap_esprit', 'rare', ...
     'block_esprit'};
-wrapM = {'ignore_esprit', 'hyp_esprit', 'est_esprit', 'overlap_esprit', 'rare', 'block_esprit'};
+wrapM = {'ignore_esprit', 'hyp_esprit', 'est_esprit', 'overlap_esprit', 'rare', ...
+    'block_esprit', 'joint_ml'};
 wrapStyles = style_entries(S.partcal, wrapM);
 conditions = {'equal speeds', 'one span apart'};
 % Equal speeds (filled) sit below each method's tick and one span apart (open) above it,

@@ -78,6 +78,25 @@ classdef TestTdm < matlab.unittest.TestCase
             tc.verifyEqual(y ./ a, exp(2j * pi * (arr.txOf - 1) / 3), 'AbsTol', 1e-12);
         end
 
+        function joint_wraps_finds_the_angle_and_wrap_of_each_target(tc)
+            % Two noise-free targets in one cell, with every combination of wrap counts.
+            th = deg2rad([-3, 6]);
+            f0 = 0.2;
+            for name = {'uw_2x4', 'awr1843_3x4'}
+                arr = mimo.array.load_layout(name{1});
+                A = mimo.array.steering(arr.virtual, th);
+                for m1 = 0:arr.nTx - 1
+                    for m2 = 0:arr.nTx - 1
+                        x = [A(:, 1) .* mimo.tdm.motion_phasor(arr, f0 + m1), ...
+                            A(:, 2) .* mimo.tdm.motion_phasor(arr, f0 + m2)] * [1; 0.8j];
+                        [est, m] = mimo.tdm.joint_wraps(x, arr, f0, 2);
+                        tc.verifyEqual(est, th, 'AbsTol', deg2rad(1e-3));
+                        tc.verifyEqual(m, [m1, m2]);
+                    end
+                end
+            end
+        end
+
         function hypotheses_pick_the_right_wrap(tc)
             grid = mimo.doa.grid_rad('stepDeg', 0.25, 'limitDeg', 90);
             % Two transmitters, one wrap.

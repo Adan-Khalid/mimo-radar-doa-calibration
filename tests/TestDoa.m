@@ -182,6 +182,7 @@ classdef TestDoa < matlab.unittest.TestCase
             tc.verifyEqual(mimo.doa.method_label('esprit'), 'ESPRIT, FB smoothing');
             tc.verifyEqual(mimo.doa.method_label('iaa'), 'IAA');
             tc.verifyEqual(mimo.doa.method_label('sbl'), 'SBL');
+            tc.verifyEqual(mimo.doa.method_label('ml'), 'Maximum likelihood');
             X = ones(8, 2);
             tc.verifyError(@() mimo.doa.estimate('capon', X, 1), 'mimo:doa:unknownMethod');
             tc.verifyError(@() mimo.doa.music(X, 8), 'mimo:doa:tooManySources');
@@ -201,6 +202,55 @@ classdef TestDoa < matlab.unittest.TestCase
             sblRes = mimo.doa.estimate('sbl', x, 2);
             tc.verifyEqual(espRes.angles, [-4, 4] * tc.Deg, 'AbsTol', 1.5 * tc.Deg);
             tc.verifyEqual(sblRes.angles, [-4, 4] * tc.Deg, 'AbsTol', 1.5 * tc.Deg);
+        end
+
+        function ml_finds_a_noiseless_pair_at_every_phase(tc)
+            % Without noise the true pair holds all the power, whatever the phase between
+            % the echoes; in opposite phase SBL misses it (next test).
+            pos = mimo.array.ula(8);
+            th = deg2rad([-4, 4]);
+            atCentre = mimo.array.steering(mean(pos, 1), th);
+            for ph = deg2rad([0, 45, 90, 135, 180])
+                x = mimo.array.steering(pos, th) * ([1; exp(1j * ph)] ./ atCentre(:));
+                r = mimo.doa.estimate('ml', x, 2);
+                tc.verifyEqual(r.angles, th, 'AbsTol', 1e-4 * tc.Deg);
+                tc.verifyEqual(r.info.power, real(x' * x), 'RelTol', 1e-9);
+            end
+        end
+
+        function ml_with_one_source_is_the_angle_fft(tc)
+            rs = RandStream('mrg32k3a', 'Seed', 5);
+            pos = mimo.array.ula(8);
+            X = mimo.array.steering(pos, deg2rad(17.3)) * [3, 2j, -4] + ...
+                mimo.signal.complex_noise(rs, [8, 3]);
+            fft = mimo.doa.estimate('fft', X, 1);
+            r = mimo.doa.estimate('ml', X, 1);
+            tc.verifyEqual(r.angles, fft.angles, 'AbsTol', 1e-4 * tc.Deg);
+        end
+
+        function ml_holds_at_least_the_power_of_every_other_pair(tc)
+            % The definition of the estimate: no other pair of angles, the estimates of the
+            % five methods and the truth included, may hold more of the data's power.
+            pos = mimo.array.ula(8);
+            for seed = 1:5
+                [X, th] = tc.two_sources('coherent', seed);
+                X = X(:, 1:4);
+                r = mimo.doa.estimate('ml', X, 2);
+                others = {th};
+                for name = mimo.doa.method_names()
+                    other = mimo.doa.estimate(name{1}, X, 2);
+                    others{end + 1} = other.angles; %#ok<AGROW>
+                end
+                for i = 1:numel(others)
+                    A = mimo.array.steering(pos, others{i});
+                    p = real(sum(conj(X) .* (A * (pinv(A) * X)), 'all'));
+                    tc.verifyGreaterThanOrEqual(r.info.power, p * (1 - 1e-9));
+                end
+            end
+        end
+
+        function ml_takes_one_or_two_sources(tc)
+            tc.verifyError(@() mimo.doa.ml(ones(8, 1), 3), 'MATLAB:validators:mustBeMember');
         end
 
         function sbl_stops_outside_an_opposite_phase_pair(tc)

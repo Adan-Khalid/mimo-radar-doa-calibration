@@ -45,5 +45,23 @@
     "base_speed_mps": 2.0,
     "snr_db": 20,
     "trials": 400
+  },
+  "wraps_vs_separation": {
+    "base_speed_mps": 2.0,
+    "separations_deg": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      16,
+      20
+    ],
+    "snr_db": [
+      10,
+      20
+    ],
+    "trials": 300
   }
 }
