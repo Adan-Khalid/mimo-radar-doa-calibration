@@ -2,7 +2,7 @@
 
 **Six direction-finding methods (angle FFT, MUSIC, ESPRIT, IAA, SBL, maximum likelihood) for an 8-antenna, 77 GHz car radar, written from the equations in MATLAB and measured against the Cramer-Rao bound, with the corrections a real radar needs for moving targets, channel errors and a bumper.**
 
-With one snapshot at 10 dB, maximum likelihood separates two targets 8° apart in 79 % of trials; the classic angle FFT, the baseline, manages 3 %. On recorded road scenes, SBL and ESPRIT separate 49 % of measured pairs 10° apart, against 7 % for the angle FFT. For a single object none of the methods beats it there.
+With one snapshot at 10 dB, maximum likelihood separates two targets 8° apart in 79 % of trials; the classic angle FFT, the baseline, manages 3 %. On recorded road scenes, SBL and ESPRIT separate 49 % of measured pairs 10° apart, against 7 % for the angle FFT. For a single object no method is clearly better there.
 
 ![MATLAB R2026b](https://img.shields.io/badge/MATLAB-R2026b-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
@@ -20,8 +20,8 @@ With one snapshot at 10 dB, maximum likelihood separates two targets 8° apart i
 | Problem | Metric | Baseline | This project | Source |
 | --- | --- | --- | --- | --- |
 | Simulation: two targets 8° apart, one snapshot, 10 dB | Probability of resolving them | Angle FFT 0.03 | **Maximum likelihood 0.79** (SBL 0.77, ESPRIT 0.66) | `reports/sim/resolution.csv` |
-| Recordings: two measured objects 10° apart, added (100 pairs) | Share of pairs separated | Angle FFT, uncalibrated 0.07 (0.03 to 0.14) | **SBL and ESPRIT, calibrated, 0.49 (0.39 to 0.59)** | `reports/real/two_objects.csv` |
-| Recordings: one object, 6,768 detections of 9 test recordings | Median error against the camera labels | Angle FFT, uncalibrated 2.25° (1.82 to 2.96) | No gain: 2.24° to 2.46° for the five methods after calibration | `reports/real/test_scores.csv` |
+| Recordings: two measured detections 10° apart, added (100 pairs) | Share of pairs separated | Angle FFT, uncalibrated 0.07 (0.03 to 0.14) | **SBL and ESPRIT, calibrated, 0.49 (0.39 to 0.59)** | `reports/real/two_objects.csv` |
+| Recordings: one object, 6,768 detections of 9 test recordings | Median error against the camera labels | Angle FFT, uncalibrated 2.25° (1.82 to 2.96) | No clear gain: 2.24° to 2.46° for the five methods after calibration | `reports/real/test_scores.csv` |
 | Simulation: moving target, 2 transmitters taking turns, 0 to 24 m/s | Worst 90th percentile angle error | Measured Doppler alone 14.6° | **0.41°** with the wrap hypothesis test | `reports/tdm/tdm_vs_speed.csv` |
 | Simulation: bumper tilted 5°, calibration angles 2° apart, 20 noise draws | RMS error on held-out angles | No calibration 2.69° | **0.62°** with a full matrix plus GP residual (lookup table 0.83°) | `reports/bumper/calibration.csv` |
 
@@ -89,13 +89,13 @@ The documentation follows the engineering order of the work:
 ### On recorded road scenes
 
 <p align="center"><img src="reports/figures/real_two_objects.png" alt="Share of measured object pairs separated against their label separation, for five estimators, raw and calibrated, on the test days" width="620"></p>
-<p align="center"><em>Two detections of different objects from the test days, scaled to equal power and added, 100 pairs per separation. Solid lines are calibrated, dotted lines raw.</em></p>
+<p align="center"><em>Two detections from different frames of the test days, scaled to equal power and added, 100 pairs per separation. Solid lines are calibrated, dotted lines raw.</em></p>
 
 The front end finds 25,858 label-matched detections in the recordings, mostly of pedestrians, cyclists and cars. What they show ([docs/06_results.md](docs/06_results.md), section 6.8):
 
 - **Two objects: the advantage carries over, at lower rates than in simulation.** At 10° apart SBL and ESPRIT separate 0.49 of pairs and the angle FFT 0.07; the simulation gives 1.00 and 0.29 at 20 dB. At 20° apart the calibrated high-resolution methods reach 0.96 to 0.99 and the angle FFT 0.82.
-- **One object: no gain.** Neither calibration nor a high-resolution method lowers the median error of the uncalibrated angle FFT, 2.25° (1.82 to 2.96): the ten combinations of method and calibration lie between 2.20° and 2.49°, all inside each other's intervals. What limits this number is common to all of them; the camera labels and the size of the objects are likely reasons, but the data cannot separate the two.
-- **The phase jump in the middle of the virtual array is mostly receiver mismatch.** On the test days it is -0.67 rad. Receiver phases fitted on the tuning days leave -0.16 rad of it, a transmitter offset leaves -0.56 rad. Both criteria set before the run hold.
+- **One object: no clear gain.** Neither calibration nor a high-resolution method changes the median error of the uncalibrated angle FFT, 2.25° (1.82 to 2.96), by more than the uncertainty: the ten combinations of method and calibration lie between 2.20° and 2.49°, all inside each other's intervals. What limits this number is common to all of them; the camera labels and the size of the objects are likely reasons, but the data cannot separate the two.
+- **The phase jump in the middle of the virtual array is mostly receiver mismatch.** On the test days it is -0.67 rad. Removing the receiver phases fitted on the tuning days leaves -0.16 rad; removing a transmitter offset instead leaves -0.56 rad. Both criteria set before the run hold: the transmitter offset is the same on every receiver to within 0.15 rad, and removing the receiver phases at least halves the jump.
 - **The motion phase is much weaker than theory.** Fitted on the tuning days it grows by 0.057 (0.039 to 0.104) rad per m/s; theory says 0.194. The cause is open, and the frozen calibration does not correct this phase.
 
 **Checked against known truth.** Before any comparison, the code is checked where the answer is known ([docs/05_verification.md](docs/05_verification.md)):
@@ -122,8 +122,8 @@ The front end finds 25,858 label-matched detections in the recordings, mostly of
 | Two targets in one cell, speeds one Doppler span apart, 2 TX (400 trials) | Probability of resolution | Any single correction 0.00 to 0.02 | Joint maximum likelihood 1.00, ESPRIT inside the blocks 0.92 | `configs/studies/partcal.json` | `reports/partcal/wraps.csv` |
 | The same, 4° apart at 10 dB | Probability of resolution | Any single correction 0.05 at most | Joint maximum likelihood 0.75, ESPRIT inside the blocks 0.33 | `configs/studies/partcal.json` | `reports/partcal/wraps_vs_separation.csv` |
 | Run time, 8 antennas, one snapshot (25 repeats) | Median time per call | Angle FFT as a 0.25° grid search with peak refinement 0.78 ms | ESPRIT 0.11 ms (maximum likelihood 1.5 ms, SBL 10.4 ms) | `studies/timing.m` | `reports/runtime/runtime.csv` |
-| Recordings, one object, test days (6,768 detections, 9 recordings) | Median error against the labels | Angle FFT, uncalibrated 2.25° (1.82 to 2.96) | No gain; calibrated: MUSIC 2.24°, IAA 2.31°, ESPRIT 2.35°, SBL 2.45°, angle FFT 2.46° | `configs/frozen_choices.json` | `reports/real/test_scores.csv` |
-| Recordings, two objects added, 10° and 14° apart, test days (100 pairs each) | Share of pairs separated | Angle FFT, uncalibrated 0.07 and 0.45 | Calibrated: SBL 0.49 and 0.84, ESPRIT 0.49 and 0.78, IAA 0.42 and 0.72, MUSIC 0.38 and 0.69 | `configs/frozen_choices.json` | `reports/real/two_objects.csv` |
+| Recordings, one object, test days (6,768 detections, 9 recordings) | Median error against the labels | Angle FFT, uncalibrated 2.25° (1.82 to 2.96) | No clear gain; calibrated: MUSIC 2.24°, IAA 2.31°, ESPRIT 2.35°, SBL 2.45°, angle FFT 2.46° | `configs/frozen_choices.json` | `reports/real/test_scores.csv` |
+| Recordings, two detections added, 10° and 14° apart, test days (100 pairs each) | Share of pairs separated | Angle FFT, uncalibrated 0.07 and 0.45 | Calibrated: SBL 0.49 and 0.84, ESPRIT 0.49 and 0.78, IAA 0.42 and 0.72, MUSIC 0.38 and 0.69 | `configs/frozen_choices.json` | `reports/real/two_objects.csv` |
 
 The simulation needs no split of a dataset: within each study every point has its own fixed seed, with one random stream per trial, and every fitted calibration is scored on separate test targets (pilot study) or held-out angles (bumper studies). The recordings are split by day: 2019-04-09 and 2019-04-30 for calibration and every choice, 2019-05-09 and 2019-05-29 for the test.
 
@@ -202,9 +202,11 @@ Its radar settings are copied, with their source, into `configs/radar.json`. The
 ## Limitations and next steps
 
 - The recordings have no survey truth. Errors are measured against camera-based labels with an unknown error of their own, so the single-object numbers mix the error of the radar with that of the labels.
-- The two-object pairs are sums of two measured snapshots, not two objects recorded in one cell. Their rate counts an estimate as right when it lies within half the separation of its label, so label errors lower it too.
+- The pairs are sums of two measured snapshots from different frames, not two objects recorded in one cell, and both can show the same road user at different times. An estimate counts as right when it lies within half the separation of its label, so label errors lower the rate.
+- Every method is told that there are two targets, so some pairs count as separated by chance, more easily at wide separations. That share was not measured; the comparison with the angle FFT under the same rule is the meaningful one. The pairs of one separation also reuse detections of the same nine recordings, so their intervals are probably too narrow.
+- A detection enters the scoring only if its position, computed with the uncalibrated angle FFT, lies within 1.5 to 4 m of a label. That cuts off large errors and may favour the uncalibrated angle FFT in the single-object comparison.
 - One radar board, one campus, daylight, four days. One of the ten test recordings gave no label-matched detection. The intervals come from nine recordings and are wide.
-- On the tuning days the calibration beat no calibration by 0.023° in median error, just over the 0.02° the selection rule asks for, and the test days show no gain for a single object.
+- On the tuning days the calibration beat no calibration by 0.023° in median error, just over the 0.02° the selection rule asks for, and the test days show no clear gain for a single object.
 - The bumper is an analytic model: a dielectric slab with an assumed tilt, curvature and array-face reflection. It shows how calibration behaves against an error that changes with angle, not what a given bumper does.
 - The bumper calibration is fitted and scored on the same simulated bumper at 40 dB, with no mounting tolerance or drift between calibration and use.
 - The partly calibrated and motion-phase studies assume targets at zero elevation. On the 3 TX layout an elevation would read as a block offset.
