@@ -1,0 +1,57 @@
+{
+  "recording": "2019_04_09_pms2000",
+  "frame": 890,
+  "day": "2019-04-09",
+  "split": "tuning",
+  "use": "illustration only: no result, choice or score uses this frame",
+  "cells": 389,
+  "labels": [
+    {
+      "class_code": 0,
+      "range_m": 9.8,
+      "direction_deg": -8.63
+    },
+    {
+      "class_code": 0,
+      "range_m": 10.01,
+      "direction_deg": 6.77
+    }
+  ],
+  "fft_peaks": [
+    {
+      "direction_deg": -8.5,
+      "level_db": 0
+    },
+    {
+      "direction_deg": 5.5,
+      "level_db": -0.4
+    },
+    {
+      "direction_deg": 28,
+      "level_db": -10.9
+    },
+    {
+      "direction_deg": -50,
+      "level_db": -13.3
+    }
+  ],
+  "sbl_peaks": [
+    {
+      "direction_deg": -9.5,
+      "level_db": 0
+    },
+    {
+      "direction_deg": 6,
+      "level_db": -0.1
+    },
+    {
+      "direction_deg": -8.5,
+      "level_db": -0.1
+    },
+    {
+      "direction_deg": -6,
+      "level_db": -17.6
+    }
+  ],
+  "camera_source": "Gao et al., Raw ADC Data of 77GHz MMWave radar for Automotive Object Detection, CC BY 4.0, cropped, faces blurred"
+}

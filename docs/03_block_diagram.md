@@ -46,6 +46,7 @@ Blocks R1 to R4 together are the front end, `+frontend`.
 | Bounds | `mimo.bounds` | `crb_deterministic`, `crb_stochastic`, `crb_single_source_ula`, `crb_block_offsets` | [1.4](01_theory.md#14-signal-model-and-the-cramer-rao-bound) |
 | Evaluation | `mimo.eval` | `matched_errors`, `resolved`, `rmse`, `bootstrap_rmse`, `wilson`, `cluster_bootstrap` | [1.10](01_theory.md#110-resolution-and-intervals) |
 | Tables and figures | `mimo.report` | `figure_style`, `new_figure`, `save_figure`, `write_gif`, `check_outputs` | |
+| Recorded moment for the README picture | `mimo.scene` | `direction_maps`, `blur_regions`, `read_scene`, `panel` | [1.1](01_theory.md#11-from-raw-samples-to-one-snapshot-per-object-fmcw-front-end), [1.9](01_theory.md#19-sparse-bayesian-learning-sbl) |
 
 ## Studies
 
@@ -62,4 +63,5 @@ Each study in `studies/` runs one experiment through these blocks and writes its
 | `real_fetch` | (downloads the recordings) | the data folder, outside the repository |
 | `real_extract` | frontend | `data/cache/frontend`, `data/export/mimo_snapshots.mat` |
 | `real_calibration` (tuning days), `real_receiver_mismatch`, `real_evaluate` (test days, once; two-object cases and demo pairs) | real, calib, doa, eval | `reports/real` |
-| `figures` | report | `reports/figures`, `assets` |
+| `real_scene` (one tuning-day frame, illustration only) | frontend, real, doa, scene | `reports/real` |
+| `figures` | report, scene | `reports/figures`, `assets` |

@@ -10,5 +10,5 @@
   "_tail_note": "Bytes at the end of the archive that the fetch step downloads. They hold its directory (7,912,121 bytes and its end records).",
   "recordings": 22,
   "members": ["radar_raw_frame", "text_labels"],
-  "_members_note": "Folders of a recording that are unpacked; the camera images (images_0) are not used. Inside the archive a recording is Automotive/<recording>/<folder>/."
+  "_members_note": "Folders of a recording that are unpacked; the front end does not use the camera images (images_0). Inside the archive a recording is Automotive/<recording>/<folder>/."
 }

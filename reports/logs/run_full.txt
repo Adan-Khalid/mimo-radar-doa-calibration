@@ -2436,3 +2436,240 @@ social-preview.png                 PASS    1280 x 640 pixels, copied to assets/s
 output check: every file passed
 [29] check_outputs                      done in 0.5 s
 run_all('full') finished: every step done or up to date
+
+run_all('full'), 2026-12-26 02:53:36, 30 steps, 8 threads, 8 workers, checkpoint on, 96 files restored
+[ 1] design                             up to date
+[ 2] tests                              running ...
+Running TestBounds
+......
+Done TestBounds
+__________
+
+Running TestBumper
+..........
+Done TestBumper
+__________
+
+Running TestCalib
+.......... ..
+Done TestCalib
+__________
+
+Running TestDoa
+.......... ........
+Done TestDoa
+__________
+
+Running TestEval
+.........
+Done TestEval
+__________
+
+Running TestFrontend
+2019_04_09_synthetic1: 1 of 2 done, 2 s
+2019_04_09_synthetic1: 2 of 2 done, 2 s
+.......... .......... .........
+Done TestFrontend
+__________
+
+Running TestImpair
+........
+Done TestImpair
+__________
+
+Running TestPartcal
+..........
+Done TestPartcal
+__________
+
+Running TestReal
+.......... .
+Done TestReal
+__________
+
+Running TestScene
+.....
+Done TestScene
+__________
+
+Running TestSignal
+.......
+Done TestSignal
+__________
+
+Running TestTdm
+........
+Done TestTdm
+__________
+
+Running TestUtil
+..
+Done TestUtil
+__________
+
+tests: 135 passed, 0 failed, 0 incomplete (skipped)
+[ 2] tests                              done in 14.3 s
+[ 3] sim_estimators:settings_choice     up to date
+[ 4] sim_estimators:rmse_vs_snr         up to date
+[ 5] sim_estimators:rmse_vs_snapshots   up to date
+[ 6] sim_estimators:resolution          up to date
+[ 7] sim_estimators:resolution_vs_phase up to date
+[ 8] sim_tdm                            up to date
+[ 9] sim_imperfections                  up to date
+[10] sim_calibration:vs_pilots          up to date
+[11] sim_calibration:vs_snr             up to date
+[12] sim_calibration:unstructured_truth up to date
+[13] sim_bumper:transmission            up to date
+[14] sim_bumper:error                   up to date
+[15] sim_bumper:calibration             up to date
+[16] sim_partcal:bounds                 up to date
+[17] sim_partcal:offset                 up to date
+[18] sim_partcal:snr                    up to date
+[19] sim_partcal:speed                  up to date
+[20] sim_partcal:wraps                  up to date
+[21] sim_partcal:wraps_vs_separation    up to date
+[22] timing                             up to date
+[23] real_fetch                         running ...
+Automotive.zip: 22 recordings, 19754 radar frames (source: parts)
+[23] real_fetch                         done in 1.3 s
+[24] real_extract                       up to date
+[25] real_calibration                   up to date
+[26] real_receiver_mismatch             up to date
+[27] real_evaluate                      up to date
+[28] real_scene                         running ...
+real_scene: 2019_04_09_pms2000 frame 890, 389 cells, labels at -8.6 and 6.8 deg
+[28] real_scene                         done in 4.8 s
+[29] figures                            running ...
+saved arrays.png (47 KB)
+arrays.png                         PASS    virtual antennas on the azimuth line: 8, 4, 8
+saved estimators_rmse_vs_snr.png (77 KB)
+estimators_rmse_vs_snr.png         PASS    
+saved estimators_rmse_vs_snapshots.png (49 KB)
+estimators_rmse_vs_snapshots.png   PASS    
+saved estimators_resolution.png (128 KB)
+estimators_resolution.png          PASS    
+saved estimators_phase.png (118 KB)
+estimators_phase.png               PASS    
+saved estimators_runtime.png (59 KB)
+estimators_runtime.png             PASS    
+saved tdm_motion_phase.png (70 KB)
+tdm_motion_phase.png               PASS    
+saved imperfections.png (73 KB)
+imperfections.png                  PASS    
+saved calibration_pilots.png (81 KB)
+calibration_pilots.png             PASS    
+saved bumper_transmission.png (61 KB)
+bumper_transmission.png            PASS    
+saved bumper_error.png (77 KB)
+bumper_error.png                   PASS    
+saved bumper_calibration.png (80 KB)
+bumper_calibration.png             PASS    
+saved partcal_offset.png (248 KB)
+partcal_offset.png                 PASS    
+saved partcal_speed.png (124 KB)
+partcal_speed.png                  PASS    
+saved partcal_joint.png (150 KB)
+partcal_joint.png                  PASS    Recordings layout, 2 TX, 
+saved real_spectra.png (107 KB)
+real_spectra.png                   PASS    3 detections, 8 antennas each
+saved real_calibration.png (108 KB)
+real_calibration.png               PASS    3601 moving detections, 11 speed bins with 20 or more
+saved real_errors.png (57 KB)
+real_errors.png                    PASS    401 quantiles per estimator and data
+saved real_two_objects.png (66 KB)
+real_two_objects.png               PASS    
+saved real_receiver_mismatch.png (49 KB)
+real_receiver_mismatch.png         PASS    
+saved real_example_pair.png (60 KB)
+real_example_pair.png              PASS    example pair 10 deg apart
+demo_frame_*.png                   PASS    9 frames of 900 x 390 pixels, joined into assets/demo.gif (0.3 MB)
+hero.png                           PASS    2019_04_09_pms2000 frame 890 (a tuning day), copied to assets/hero.png
+social-preview.png                 PASS    2019_04_09_pms2000 frame 890 (a tuning day), 1280 x 640 pixels, copied to assets/social-preview.png
+24 of 24 figures drawn, 0 skipped, 0 failed
+[29] figures                            done in 2.7 min
+[30] check_outputs                      running ...
+output check: every file passed
+[30] check_outputs                      done in 0.6 s
+run_all('full') finished: every step done or up to date
+
+run_all('full'), 2026-12-26 03:06:20, 30 steps, 8 threads, 8 workers, checkpoint on, 0 files restored
+[ 1] design                             up to date
+[ 2] tests                              up to date
+[ 3] sim_estimators:settings_choice     up to date
+[ 4] sim_estimators:rmse_vs_snr         up to date
+[ 5] sim_estimators:rmse_vs_snapshots   up to date
+[ 6] sim_estimators:resolution          up to date
+[ 7] sim_estimators:resolution_vs_phase up to date
+[ 8] sim_tdm                            up to date
+[ 9] sim_imperfections                  up to date
+[10] sim_calibration:vs_pilots          up to date
+[11] sim_calibration:vs_snr             up to date
+[12] sim_calibration:unstructured_truth up to date
+[13] sim_bumper:transmission            up to date
+[14] sim_bumper:error                   up to date
+[15] sim_bumper:calibration             up to date
+[16] sim_partcal:bounds                 up to date
+[17] sim_partcal:offset                 up to date
+[18] sim_partcal:snr                    up to date
+[19] sim_partcal:speed                  up to date
+[20] sim_partcal:wraps                  up to date
+[21] sim_partcal:wraps_vs_separation    up to date
+[22] timing                             up to date
+[23] real_fetch                         running ...
+Automotive.zip: 22 recordings, 19754 radar frames (source: parts)
+[23] real_fetch                         done in 0.0 s
+[24] real_extract                       up to date
+[25] real_calibration                   up to date
+[26] real_receiver_mismatch             up to date
+[27] real_evaluate                      up to date
+[28] real_scene                         up to date
+[29] figures                            running ...
+saved arrays.png (47 KB)
+arrays.png                         PASS    virtual antennas on the azimuth line: 8, 4, 8
+saved estimators_rmse_vs_snr.png (77 KB)
+estimators_rmse_vs_snr.png         PASS    
+saved estimators_rmse_vs_snapshots.png (49 KB)
+estimators_rmse_vs_snapshots.png   PASS    
+saved estimators_resolution.png (128 KB)
+estimators_resolution.png          PASS    
+saved estimators_phase.png (118 KB)
+estimators_phase.png               PASS    
+saved estimators_runtime.png (59 KB)
+estimators_runtime.png             PASS    
+saved tdm_motion_phase.png (70 KB)
+tdm_motion_phase.png               PASS    
+saved imperfections.png (73 KB)
+imperfections.png                  PASS    
+saved calibration_pilots.png (81 KB)
+calibration_pilots.png             PASS    
+saved bumper_transmission.png (61 KB)
+bumper_transmission.png            PASS    
+saved bumper_error.png (77 KB)
+bumper_error.png                   PASS    
+saved bumper_calibration.png (80 KB)
+bumper_calibration.png             PASS    
+saved partcal_offset.png (248 KB)
+partcal_offset.png                 PASS    
+saved partcal_speed.png (124 KB)
+partcal_speed.png                  PASS    
+saved partcal_joint.png (150 KB)
+partcal_joint.png                  PASS    Recordings layout, 2 TX, 
+saved real_spectra.png (107 KB)
+real_spectra.png                   PASS    3 detections, 8 antennas each
+saved real_calibration.png (108 KB)
+real_calibration.png               PASS    3601 moving detections, 11 speed bins with 20 or more
+saved real_errors.png (57 KB)
+real_errors.png                    PASS    401 quantiles per estimator and data
+saved real_two_objects.png (66 KB)
+real_two_objects.png               PASS    
+saved real_receiver_mismatch.png (49 KB)
+real_receiver_mismatch.png         PASS    
+saved real_example_pair.png (60 KB)
+real_example_pair.png              PASS    example pair 10 deg apart
+demo_frame_*.png                   PASS    9 frames of 900 x 390 pixels, joined into assets/demo.gif (0.3 MB)
+hero.png                           PASS    2019_04_09_pms2000 frame 890 (a tuning day), copied to assets/hero.png
+social-preview.png                 PASS    2019_04_09_pms2000 frame 890 (a tuning day), 1280 x 640 pixels, copied to assets/social-preview.png
+24 of 24 figures drawn, 0 skipped, 0 failed
+[29] figures                            done in 2.5 min
+[30] check_outputs                      up to date
+run_all('full') finished: every step done or up to date

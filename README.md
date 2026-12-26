@@ -9,9 +9,9 @@ With one snapshot at 10 dB, maximum likelihood separates two targets 8° apart i
 [![CI](https://github.com/Adan-Khalid/mimo-radar-doa-calibration/actions/workflows/ci.yml/badge.svg)](https://github.com/Adan-Khalid/mimo-radar-doa-calibration/actions/workflows/ci.yml)
 
 <p align="center">
-  <img src="assets/hero.png" alt="Three panels: probability of resolving two targets against their separation, angle error of a moving target against speed, and angle error behind a tilted bumper against calibration angle spacing" width="900">
+  <img src="assets/hero.png" alt="One recorded moment in three panels: a camera picture of two people walking side by side, the angle FFT map where their echoes merge into one long arc, and the SBL map with a separate spot for each person" width="900">
 </p>
-<p align="center"><em>Three problems of the radar in simulation, each method against its baseline: two close targets in one snapshot, a moving target while the transmitters take turns, and a bumper tilted 5° in front of the antennas. Bands are 95 % intervals.</em></p>
+<p align="center"><em>One radar frame from the recordings: two people walking about 15° apart, seen from above with the angle FFT and with SBL, both after the same calibration. I picked this moment, on a tuning day, because it shows the difference; how often it happens is measured on 100 pairs per separation (<a href="#on-recorded-road-scenes">below</a>). Recording: <a href="https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection">Gao et al.</a>, CC BY 4.0, cropped, faces blurred.</em></p>
 
 **Scope.** Most results are from simulation, where the truth is known. The recorded part uses public raw data of the same kind of radar: calibration is fitted on two recording days, and two other days are scored once by this code, under settings and criteria fixed before the run (an earlier version of this project had already scored those days once: see [Limitations](#limitations-and-next-steps)). Maximum likelihood was added after that evaluation was fixed, so it has simulation results only.
 
@@ -100,7 +100,7 @@ The front end finds 25,858 label-matched detections in the recordings, mostly of
 
 **Checked against known truth.** Before any comparison, the code is checked where the answer is known ([docs/05_verification.md](docs/05_verification.md)):
 
-- 130 unit tests in 12 classes compare each block with a closed form or a noise-free case, and all pass in the release run ([reports/tests/test_results.csv](reports/tests/test_results.csv)).
+- 135 unit tests in 13 classes compare each block with a closed form or a noise-free case, and all pass in the latest full run ([reports/tests/test_results.csv](reports/tests/test_results.csv)).
 - With one snapshot from 10 dB on, maximum likelihood stays within 0.99 to 1.05 times the Cramer-Rao bound and ESPRIT within 1.03 to 1.15; with 64 snapshots at 10 dB, maximum likelihood (0.0804°), SBL (0.0807°) and ESPRIT (0.0858°) sit on the stochastic bound (0.0806°), which lies inside their intervals.
 - The design step predicted that the measured-Doppler correction fails above 8.11 m/s on the 2 TX layout; it holds 0.33 to 0.40° (90th percentile) up to 8 m/s and fails from 9 m/s on. The wrap hypothesis test picks the true wrap count in every trial.
 - A flat bumper parallel to the array gives no angle error (largest 3e-7°, rounding). Unknown block phases raise the one-target bound 2.05 times on the 2 TX line, and estimating them from the snapshot reaches that bound (0.42 to 0.47° against 0.44 to 0.45°).
@@ -197,7 +197,7 @@ The measured part uses the University of Washington raw ADC recordings of a TI A
 | --- | --- | --- | --- |
 | [Raw ADC Data of 77GHz MMWave radar for Automotive Object Detection](https://github.com/Xiangyu-Gao/Raw_ADC_radar_dataset_for_automotive_object_detection) | about 16 GB zipped | CC BY 4.0 | Gao, Luo, Xing, Roy, Liu, IEEE DataPort, 2022, doi 10.21227/xm40-jx59 |
 
-Its radar settings are copied, with their source, into `configs/radar.json`. The front end uses the final settings of my [FMCW processing chain](https://github.com/Adan-Khalid/fmcw-radar-pipeline) on the same recordings. Download steps, the front end and the checks are in [data/README.md](data/README.md), and source, licence and known limits in [docs/DATA_CARD.md](docs/DATA_CARD.md). No recordings are in this repository; the snapshot file made from them (one 8-channel snapshot per detection, 4.7 MB) is attached to the v1.0.0 release, so the measured results can be checked without the 16 GB archive.
+Its radar settings are copied, with their source, into `configs/radar.json`. The front end uses the final settings of my [FMCW processing chain](https://github.com/Adan-Khalid/fmcw-radar-pipeline) on the same recordings. Download steps, the front end and the checks are in [data/README.md](data/README.md), and source, licence and known limits in [docs/DATA_CARD.md](docs/DATA_CARD.md). No recordings are in this repository, apart from one camera picture (cropped, faces blurred) in the figure at the top; the snapshot file made from them (one 8-channel snapshot per detection, 4.7 MB) is attached to the v1.0.0 release, so the measured results can be checked without the 16 GB archive.
 
 ## Limitations and next steps
 
@@ -221,7 +221,7 @@ Its radar settings are copied, with their source, into `configs/radar.json`. The
 
 - **MATLAB (base, no toolboxes):** array model, six estimators, Cramer-Rao bounds, calibration and bumper model, written from the equations ([src/+mimo](src/+mimo)).
 - **Raw radar data:** range and Doppler FFTs, OS-CFAR and label matching on 22 recordings, downloaded one at a time by byte range ([src/+mimo/+frontend](src/+mimo/+frontend), [reports/real/extraction.csv](reports/real/extraction.csv)).
-- **matlab.unittest:** 130 tests in 12 classes, checked against closed forms and noise-free cases, all passing in the release run ([tests/](tests), results in [reports/tests/test_results.csv](reports/tests/test_results.csv)).
+- **matlab.unittest:** 135 tests in 13 classes, checked against closed forms and noise-free cases, all passing in the latest full run ([tests/](tests), results in [reports/tests/test_results.csv](reports/tests/test_results.csv)).
 - **Monte Carlo with reproducible random streams:** one `mrg32k3a` substream per trial, so results do not depend on the order trials run in ([studies/private/trial_stream.m](studies/private/trial_stream.m)).
 - **Bootstrap and Wilson intervals:** 95 % intervals on RMSE, probabilities of resolution and 90th percentile errors, resampling whole trials or draws where errors share them ([src/+mimo/+eval](src/+mimo/+eval)).
 - **Parallel runs on thread workers:** independent sweep points on `backgroundPool` ([src/+mimo/+util/run_points.m](src/+mimo/+util/run_points.m)).

@@ -1,0 +1,20 @@
+{
+  "_about": "The recorded moment drawn in the README picture and the social preview (studies/real_scene.m). It is an illustration: no result, choice or score uses it. It was picked by eye on a tuning day because two people walk side by side about 15 degrees apart, close to the resolution limit of the angle FFT, and the methods differ clearly there. How often they differ is measured on the test days (reports/real/two_objects.csv).",
+  "recording": "2019_04_09_pms2000",
+  "frame": 890,
+  "range_nfft": 512,
+  "_range_nfft_note": "The range FFT is zero-padded from 128 samples to 512 points, for a smoother picture only; every other front-end setting is that of configs/frontend.json.",
+  "range_m": [5.0, 14.2],
+  "limit_deg": 40,
+  "step_deg": 0.5,
+  "static_bins": 3,
+  "_static_note": "Doppler bins at most this far from zero speed are left out: parked cars and the ground.",
+  "threshold": 30,
+  "_threshold_note": "A range-Doppler cell is used when its power, summed over the 8 virtual antennas, is above this many times the median cell power of the frame.",
+  "targets": 2,
+  "crop_px": [484, 392, 432, 432],
+  "_crop_note": "Part of the 1440 x 1080 camera image that is shown: left, top, width, height, in pixels from 0.",
+  "faces_px": [[590, 478, 18, 22], [811, 483, 18, 22]],
+  "face_blur_px": 7,
+  "_faces_note": "The two faces are blurred before the crop is saved: ellipse centre x, y and half-widths in pixels of the full image, and the standard deviation of the blur."
+}

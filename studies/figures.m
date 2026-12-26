@@ -12,11 +12,12 @@ function rows = figures(mode, outRoot)
 %   FAIL and the others still run. Once all are tried, any FAIL raises an error that
 %   names them, so run_all marks the step as failed.
 %
-%   In 'full' mode the hero figure and the social preview (exactly 1280 x 640 pixels),
-%   both drawn from the simulation tables, are copied to assets/hero.png and
-%   assets/social-preview.png, and the demo frames of the recordings (900 x 390 pixels
-%   each) are joined into assets/demo.gif (1.6 s a frame, 3 s on the last), which must
-%   stay under 8 MB. In 'quick' mode they stay in the figures folder. Base MATLAB only.
+%   The hero figure and the social preview (exactly 1280 x 640 pixels) show the recorded
+%   moment that studies/real_scene.m saved in reports/real, in both modes. In 'full' mode
+%   they are copied to assets/hero.png and assets/social-preview.png, and the demo frames
+%   of the recordings (900 x 390 pixels each) are joined into assets/demo.gif (1.6 s a
+%   frame, 3 s on the last), which must stay under 8 MB. In 'quick' mode they stay in the
+%   figures folder. Base MATLAB only.
 arguments
     mode {mustBeMember(mode, {'quick', 'full'})} = 'quick'
     outRoot {mustBeText} = ''
@@ -47,7 +48,7 @@ end
 rep = @(varargin) cellfun(@(p) [ctx.rel, '/', p], varargin, 'UniformOutput', false);
 estimators = {'configs/studies/estimators.json'};
 demo = rep('real/demo_pairs.csv', 'real/demo_snapshots.csv', 'real/two_objects.csv');
-hero = rep('sim/resolution.csv', 'tdm/tdm_vs_speed.csv', 'bumper/calibration.csv');
+scene = strcat('reports/real/', {'scene.json', 'scene_maps.csv', 'scene_camera.png'});
 jobs = {
     'arrays.png', {'configs/arrays.json'}, @fig_arrays
     'estimators_rmse_vs_snr.png', rep('sim/rmse_vs_snr.csv'), @fig_rmse_vs_snr
@@ -77,8 +78,8 @@ jobs = {
     'real_receiver_mismatch.png', rep('real/receiver_mismatch.csv'), @fig_receiver_mismatch
     'real_example_pair.png', demo, @fig_real_example
     'demo_frame_*.png', demo, @fig_demo_frames
-    'hero.png', hero, @fig_hero
-    'social-preview.png', hero, @fig_social
+    'hero.png', scene, @fig_hero
+    'social-preview.png', [scene, rep('real/two_objects.csv')], @fig_social
     };
 
 n = size(jobs, 1);
@@ -938,19 +939,34 @@ for i = 1:size(groups, 1)
 end
 end
 
-% Hero figure and social preview, from the simulation tables
+% Hero figure and social preview: one recorded moment, from studies/real_scene.m
 
 function note = fig_hero(ctx, name)
-% Three problems of the radar, each method against its baseline: two targets close
-% together in one snapshot, a moving target when the transmitters take turns, and a
-% tilted bumper in front of the array.
-S = ctx.S;
-[fig, tl] = mimo.report.new_figure(S, px(9.6), px(3.3), 1, 3);
-hero_resolution(new_axes(tl, S), ctx, 'northwest');
-hero_motion(new_axes(tl, S), ctx);
-hero_bumper(new_axes(tl, S), ctx);
-save_one(fig, ctx, name);
-note = 'resolution at 10 dB, motion phase with 2 TX, bumper tilted 5 deg';
+% Two people walking side by side: the camera picture and the power from above with the
+% angle FFT and with SBL, from the same calibrated snapshots of one radar frame.
+D = mimo.report.dark_style();
+scene = mimo.scene.read_scene(fullfile(ctx.root, 'reports', 'real'));
+[widthPx, heightPx, margin, side] = deal(1200, 462, 14, 380);
+fig = dark_figure(D, widthPx, heightPx);
+scene_row(fig, D, scene, [margin, heightPx - margin - side, side, 16], 15);
+% The key: one colour bar for both maps, in the strip below the panels.
+bar = axes(fig, 'Position', [806 / widthPx, 40 / heightPx, 380 / widthPx, 12 / heightPx]);
+image(bar, [-20, 0], [0, 1], repmat(reshape(D.heat, 1, [], 3), 2, 1));
+set(bar, 'XLim', [-20, 0], 'YLim', [-0.5, 1.5], 'Visible', 'off');
+ends = {'left', 'center', 'right'};
+names = {'-20 dB', '-10 dB', 'strongest'};
+for i = 1:3
+    text(bar, (i - 1) / 2, -0.4, names{i}, 'Units', 'normalized', 'FontSize', 10, 'Color', ...
+        D.tick, 'HorizontalAlignment', ends{i}, 'VerticalAlignment', 'top');
+end
+ax = blank_axes(fig);
+line_of_text(ax, margin / widthPx, 48 / heightPx, ['Two people walking, one radar frame, ', ...
+    'seen from above with the radar below.'], 12, D.text, 0.66);
+line_of_text(ax, margin / widthPx, 22 / heightPx, ['Dashed: their directions from the ', ...
+    'camera labels. Recording: Gao et al., CC BY 4.0, faces blurred.'], 12, D.tick, 0.66);
+mimo.report.save_exact(fig, fullfile(ctx.figDir, name), 1.5 * widthPx, 1.5 * heightPx);
+close(fig);
+note = scene_note(scene);
 if ctx.full
     copy_asset(ctx, name);
     note = [note, ', copied to assets/hero.png'];
@@ -958,138 +974,79 @@ end
 end
 
 function note = fig_social(ctx, name)
-% The 1280 x 640 image shown when the repository is shared: the title, three results read
-% from the simulation tables, and the resolution panel of the hero figure.
-S = ctx.S;
+% The 1280 x 640 image shown when the repository is shared: the title, the recorded moment,
+% and the share of measured pairs separated on the test days.
+D = mimo.report.dark_style();
+scene = mimo.scene.read_scene(fullfile(ctx.root, 'reports', 'real'));
+sep = 10;
+W = report_table(ctx, 'real/two_objects.csv');
+W = W(W.separation_deg == sep, :);
+pSbl = one_value(W(strcmp(W.data, 'calibrated'), :), 'estimator', 'sbl', 'p_resolved');
+pFft = one_value(W(strcmp(W.data, 'raw'), :), 'estimator', 'fft', 'p_resolved');
+[widthPx, heightPx, margin] = deal(1280, 640, 38);
+fig = dark_figure(D, widthPx, heightPx);
+scene_row(fig, D, scene, [margin, 144, 390, 17], 19);
+ax = blank_axes(fig);
+left = margin / widthPx;
+right = 1 - left;
+h = line_of_text(ax, left, 580 / heightPx, 'MIMO radar direction finding and calibration', ...
+    33, D.text, right);
+h.FontWeight = 'bold';
+h = line_of_text(ax, left, 78 / heightPx, sprintf('%.0f %% against %.0f %%', 100 * pSbl, ...
+    100 * pFft), 33, D.accent, right);
+h.FontWeight = 'bold';
+next = h.Extent(1) + h.Extent(3) + 0.022;
 deg = char(176);
-sep = 8;
-snr = 10;
-spacing = 2;  % 61 calibration angles, the setting of the SNR and estimator sweeps
-R = report_table(ctx, 'sim/resolution.csv');
-R = R(strcmp(R.('case'), 'single') & R.snr_db == snr & R.separation_deg == sep, :);
-pSbl = one_value(R, 'method', 'sbl', 'p_resolved');
-pFft = one_value(R, 'method', 'fft', 'p_resolved');
-D = report_table(ctx, 'tdm/tdm_vs_speed.csv');
-D = D(strcmp(D.layout, 'uw_2x4') & strcmp(D.('case'), 'hypotheses'), :);
-if isempty(D)
-    error('figures:social', 'no uw_2x4 hypotheses rows in tdm_vs_speed.csv');
-end
-B = report_table(ctx, 'bumper/calibration.csv');
-B = B(strcmp(B.sweep, 'angles') & strcmp(B.('case'), 'tilt_5') & B.spacing_deg == spacing, :);
-bNone = one_value(B, 'method', 'none', 'rms_deg');
-% The calibration with the lowest RMS error at this spacing.
-keys = {'boresight', 'global', 'table', 'fourier', 'global+gp'};
-phrases = {'a gain-phase fit at 0 deg', 'one full matrix', 'a lookup table', ...
-    'a Fourier series', 'a matrix plus GP residual'};
-C = B(ismember(B.method, keys), :);
-[bBest, iBest] = min(C.rms_deg);
-phrase = phrases{strcmp(keys, C.method{iBest})};
-results = {
-    sprintf('Two targets %g%s apart in one snapshot (%g dB):', sep, deg, snr)
-    sprintf('SBL separates %.0f %%, the angle FFT %.0f %%', 100 * pSbl, 100 * pFft)
-    ''
-    sprintf('Moving targets up to %g m/s, 2 transmitters:', max(D.speed_mps))
-    sprintf('angle error at most %.2f%s (90th percentile)', max(D.p90_abs_deg), deg)
-    ''
-    sprintf('Bumper tilted 5%s, calibrated every %g%s:', deg, spacing, deg)
-    sprintf('RMS error %.2f%s without, %.2f%s with %s', bNone, deg, bBest, deg, phrase)};
-% Undocked first: a docked figure ignores its Position, which would change the size.
-fig = figure('WindowStyle', 'normal', 'Units', 'pixels', 'Position', [20, 20, 1280, 640], ...
-    'Color', S.surface, 'InvertHardcopy', 'off', 'Tag', 'mimo-figure');
-axT = axes(fig, 'Position', [0, 0, 1, 1], 'Visible', 'off', 'XLim', [0, 1], 'YLim', [0, 1]);
-text(axT, 0.05, 0.88, 'MIMO radar direction finding and calibration', 'FontSize', 30, ...
-    'FontWeight', 'bold', 'VerticalAlignment', 'top', 'Color', S.text, 'Interpreter', 'none');
-text(axT, 0.05, 0.76, 'A 77 GHz car radar with 8 virtual antennas, in simulation', ...
-    'FontSize', 16, 'VerticalAlignment', 'top', 'Color', S.tick, 'Interpreter', 'none');
-text(axT, 0.05, 0.62, results, 'FontSize', 14, 'VerticalAlignment', 'top', 'Color', S.text, ...
-    'Interpreter', 'none');
-text(axT, 0.05, 0.08, 'Adan Khalid', 'FontSize', 14, 'Color', S.tick, 'Interpreter', 'none');
-ax = axes(fig, 'Position', [0.62, 0.15, 0.34, 0.47]);
-mimo.report.style_axes(ax, S);
-lg = hero_resolution(ax, ctx, 'northwest');
-set(ax, 'FontSize', 11, 'LabelFontSizeMultiplier', 1, 'TitleFontSizeMultiplier', 12 / 11);
-lg.FontSize = 10;
-mimo.report.save_exact(fig, fullfile(ctx.figDir, name), 1280, 640);
+line_of_text(ax, next, 98 / heightPx, sprintf(['of measured pairs %g%s apart separated: ', ...
+    'SBL against the angle FFT'], sep, deg), 18, D.text, right);
+apart = abs(diff([scene.info.labels.direction_deg]));
+line_of_text(ax, next, 62 / heightPx, sprintf(['Above: one recorded moment, two people ', ...
+    '%.0f%s apart. Dashed: camera labels.'], apart, deg), 15, D.tick, right);
+line_of_text(ax, next, 26 / heightPx, 'Recording: Gao et al., CC BY 4.0, faces blurred', 11, ...
+    D.muted, right);
+mimo.report.save_exact(fig, fullfile(ctx.figDir, name), widthPx, heightPx);
 close(fig);
-note = '1280 x 640 pixels';
+note = [scene_note(scene), ', 1280 x 640 pixels'];
 if ctx.full
     copy_asset(ctx, name);
     note = [note, ', copied to assets/social-preview.png'];
 end
 end
 
-function lg = hero_resolution(ax, ctx, where)
-% Probability of resolving two sources in one snapshot at 10 dB: the angle FFT against
-% ESPRIT and SBL, with 95 % intervals.
-S = ctx.S;
-snr = 10;
-T = report_table(ctx, 'sim/resolution.csv');
-T = T(strcmp(T.('case'), 'single') & T.snr_db == snr, :);
-if isempty(T)
-    error('figures:hero', 'no one-snapshot rows at %g dB in resolution.csv', snr);
-end
-styles = S.methods(ismember({S.methods.key}, {'fft', 'esprit', 'sbl'}));
-% Short names, so that the legend fits in the corner the curves leave free.
-short = struct('fft', 'Angle FFT', 'esprit', 'ESPRIT', 'sbl', 'SBL');
-for k = 1:numel(styles)
-    styles(k).label = short.(styles(k).key);
-end
-h = method_lines(ax, T, styles, 'method', 'separation_deg', 'p_resolved', {'p_lo', 'p_hi'});
-set(ax, 'YLim', [-0.02, 1.02]);
-xlab(ax, S, 'Separation of the two targets (deg)');
-ylab(ax, S, 'Probability of resolution');
-ttl(ax, S, sprintf('Two targets, one snapshot, %g dB', snr));
-lg = leg_in(ax, S, h, where);
+function fig = dark_figure(D, widthPx, heightPx)
+% Undocked: a docked figure ignores its Position, which would change the size.
+fig = figure('WindowStyle', 'normal', 'Units', 'pixels', 'Position', ...
+    [20, 20, widthPx, heightPx], 'Color', D.surface, 'InvertHardcopy', 'off', 'Tag', ...
+    'mimo-figure');
 end
 
-function hero_motion(ax, ctx)
-% 90th percentile angle error of a moving target with 2 transmitters taking turns, against
-% radial speed: no correction, the measured (wrapped) Doppler, and the measured Doppler
-% with the wrap hypothesis test.
-S = ctx.S;
-T = report_table(ctx, 'tdm/tdm_vs_speed.csv');
-T = T(strcmp(T.layout, 'uw_2x4'), :);
-if isempty(T)
-    error('figures:hero', 'no uw_2x4 rows in tdm_vs_speed.csv');
+function scene_row(fig, D, scene, box, fontSize)
+% Camera, angle FFT and SBL side by side; box is [left, bottom, side, gap] in pixels.
+full = fig.Position(3:4);
+panels = {'camera', 'fft', 'sbl'};
+for i = 1:numel(panels)
+    corner = [box(1) + (i - 1) * (box(3) + box(4)), box(2)];
+    mimo.scene.panel(fig, D, scene, panels{i}, [corner ./ full, box(3) ./ full], ...
+        'fontSize', fontSize);
 end
-styles = S.tdm;
-[styles.label] = deal('No correction', 'Measured Doppler', 'Doppler + wrap test');
-h = method_lines(ax, T, styles, 'case', 'speed_mps', 'p90_abs_deg', {'p90_lo', 'p90_hi'});
-vmax = T.vmax_mps(1);
-span_lines(ax, S, vmax, max(T.speed_mps));
-set(ax, 'YScale', 'log');
-nice_log(ax, 'Y');
-% Down to 0.1 deg as in the motion phase figure, so the v_max label sits under the curves.
-ax.YLim = [min(0.1, ax.YLim(1)), ax.YLim(2)];
-nice_log(ax, 'Y');
-yl = ax.YLim;
-text(ax, vmax, yl(1) * (yl(2) / yl(1))^0.04, ' v_max', 'Color', S.tick, 'FontSize', 7.5, ...
-    'Interpreter', 'none', 'VerticalAlignment', 'bottom');
-xlab(ax, S, 'Radial speed (m/s)');
-ylab(ax, S, '90th percentile angle error (deg)');
-ttl(ax, S, 'Moving target, 2 TX taking turns');
-leg_in(ax, S, h, 'east');
 end
 
-function hero_bumper(ax, ctx)
-% RMS angle error on held-out angles behind a flat bumper tilted 5 deg, against the
-% spacing of the calibration angles: no calibration, one full matrix, the lookup table.
-S = ctx.S;
-T = report_table(ctx, 'bumper/calibration.csv');
-T = T(strcmp(T.sweep, 'angles') & strcmp(T.('case'), 'tilt_5'), :);
-if isempty(T)
-    error('figures:hero', 'no tilt_5 rows in calibration.csv');
+function ax = blank_axes(fig)
+% Invisible axes over the whole figure, for text at normalised positions.
+ax = axes(fig, 'Position', [0, 0, 1, 1], 'Visible', 'off', 'XLim', [0, 1], 'YLim', [0, 1]);
 end
-styles = S.calBumper(ismember({S.calBumper.key}, {'none', 'global', 'table'}));
-h = method_lines(ax, T, styles, 'method', 'spacing_deg', 'rms_deg', {'rms_lo', 'rms_hi'});
-ticks = [1, 1.5, 2, 3, 5, 7.5, 15];
-set(ax, 'XScale', 'log', 'YScale', 'log', 'XTick', ticks, 'XTickLabel', num_labels(ticks), ...
-    'XDir', 'reverse');
-nice_log(ax, 'Y');
-xlab(ax, S, 'Calibration angle spacing (deg)');
-ylab(ax, S, 'RMS angle error (deg)');
-ttl(ax, S, 'Behind a bumper tilted 5 deg');
-leg_in(ax, S, h, 'southwest');
+
+function h = line_of_text(ax, x, y, txt, fontSize, colour, right)
+% One line of text, made smaller when it would pass the given right edge.
+h = text(ax, x, y, txt, 'FontSize', fontSize, 'Color', colour, 'VerticalAlignment', ...
+    'middle', 'Interpreter', 'none');
+while h.Extent(1) + h.Extent(3) > right && h.FontSize > 7
+    h.FontSize = h.FontSize - 0.5;
+end
+end
+
+function note = scene_note(scene)
+note = sprintf('%s frame %d (a tuning day)', scene.info.recording, scene.info.frame);
 end
 
 function v = one_value(T, keyCol, key, valueCol)

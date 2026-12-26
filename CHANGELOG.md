@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The picture at the top of the README and the social preview now show one recorded moment (camera, angle FFT, SBL) instead of simulation charts: `studies/real_scene.m`, `configs/scene.json` and the `mimo.scene` package, with 5 unit tests.
+
 ## v1.0.0
 
 First public version: the simulation studies and an evaluation on recorded road scenes.
