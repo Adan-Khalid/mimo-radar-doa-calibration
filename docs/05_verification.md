@@ -70,6 +70,6 @@ Some study outputs have an exact answer and serve as checks of the whole study c
 The recordings have no exact truth, so these are checks of consistency, not of accuracy.
 
 - **Transmitter geometry (RD1).** Of six assumed distances between the transmitters, the four half wavelengths of the 8-antenna line fit best: mean resultant length 0.83 (0.76 to 0.89), against 0.61 (0.50 to 0.71) for the next best (`reports/real/tuning_checks.json`).
-- **Motion phase (RD2).** This check does not come out as theory predicts: 0.057 rad per m/s (0.039 to 0.104) against 0.194. The cause is open.
-- **Receiver mismatch (RD5).** Both criteria fixed before the run hold on the test days (`reports/real/receiver_mismatch.json`, section 6.8 of the results).
+- **Motion phase (RD2).** The fit gives 0.057 rad per m/s (0.039 to 0.104) against 0.194 in theory. It removes the labelled angle first, so with labels that carry the radar's own uncorrected angle it would show 0.046 for a full motion phase. This check can neither confirm nor contradict the theory; one without labels is needed.
+- **Receiver mismatch (RD5).** Both criteria fixed before the run hold on the test days (`reports/real/receiver_mismatch.json`, section 6.8 of the results). They would also hold for a pure transmitter offset if the labels carry the radar's own angle, so the cause of the jump is open. The field `supported` in that file only says that both criteria hold.
 - **What was scored.** `reports/real/test_scored.json` stores the SHA-256 of the frozen chain and of the front-end settings, equal to those in `reports/real/frozen_chain.json`, the recordings scored, the one without a detection, and the date. The file stops a second scoring.

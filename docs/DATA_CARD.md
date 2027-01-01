@@ -42,7 +42,7 @@ Citations requested by the authors:
 | Chirp settings | 77 GHz start, 21 MHz/us slope, 128 complex samples at 4 Msps, 255 loops of 2 chirps of 60 us, 30 frames per second | dataset `config.py`, copied with its source into `configs/radar.json` |
 | Frame file | one MAT file per frame, variable `adcData`, 128 samples x 255 loops x 4 RX x 2 TX | dataset README |
 | Labels | one CSV per frame: uid, class, px (lateral, m), py (forward, m), wid, len | dataset README |
-| Label source | camera detector with a depth estimate and manual correction (RAMP-CNN paper): reference positions with their own error, not survey truth | RAMP-CNN paper |
+| Label source | camera detector with a depth estimate and manual correction (RAMP-CNN paper): reference positions with their own error, not survey truth, and not to be treated as independent of the radar in angle: the checks on the tuning days come out as if the labels carry the radar's own uncorrected angle ([06_results.md](06_results.md), section 6.8) | RAMP-CNN paper |
 
 ### How this repo uses them
 
@@ -56,6 +56,6 @@ Citations requested by the authors:
 - Daytime, one campus area, 2019; one radar board, so calibration results describe this board.
 - Horizontal virtual array only: no elevation in the recordings. The 3 TX x 4 RX layout with elevation is simulation only.
 - Which two of the board's three transmitters were used is not documented (dataset GitHub issue #9). The documented layout, one line of 8 virtual antennas, matches the board's TX1 and TX3 (an inference), and my FMCW processing chain's angle checks against labels support it. Both possible geometries are fitted on the tuning days; the fit of each is in `reports/real/tuning_checks.json`.
-- No corner reflector or known pilot target in the recordings: a "pilot" on real data means labelled road users, whose camera-based angles carry their own error.
+- No corner reflector or known pilot target in the recordings: a "pilot" on real data means labelled road users, whose labelled angles carry their own error and may carry the radar's own uncorrected angle.
 - Most detections hold one object per range-Doppler cell, so two-object resolution on real data is tested by adding two measured snapshots from different frames (they can show the same road user at different times). Each snapshot has an SNR of at least 20 dB and is scaled to unit norm, and the two labels lie within 1 degree of the chosen separation. The array is linear, so the sum is what two equal-power objects in one cell would give, with twice the noise power.
 - Research and education use.
