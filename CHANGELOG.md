@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v1.0.1
+
+- Corrected: version 1.0.0 took the labelled angles of the recordings as an independent reference. The checks do not support that. Withdrawn: "the motion phase is much weaker than theory", "the phase jump is mostly receiver mismatch", and the use of the single-object numbers as accuracy. The measured numbers, the two-object rates and all simulation results are unchanged. The derivation is in `docs/01_theory.md`, section 1.16.
+- Narrowed: the rule that counts two objects as separated is lenient, and the share reached by an answer that separates nothing was not measured, so the shares alone are no proof of separation. The text now says so. The social preview picture still shows 49 % against 7 % without this condition; it will be redrawn.
+- Corrected: the angle FFT also has a peak near each person in the opening picture; the order of lookup table and GP residual behind the bumper tilted 10° is not settled; one function name in the block diagram.
 
 - The picture at the top of the README and the social preview now show one recorded moment (camera, angle FFT, SBL) instead of simulation charts: `studies/real_scene.m`, `configs/scene.json` and the `mimo.scene` package, with 5 unit tests.
 

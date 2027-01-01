@@ -37,7 +37,7 @@ ordered transmitter-major: virtual antenna $k = t N_{rx} + r$. With elevation $\
 - **Recordings (2 TX x 4 RX):** transmitters at 0 and 4, receivers at 0, 1, 2, 3. The sums fill 0 to 7: one filled line of 8 antennas.
 - **Radar board (3 TX x 4 RX):** transmitters at (0, 0), (2, 1), (4, 0). The outer two fill the line 0 to 7; the middle one, raised half a wavelength, adds four antennas at $x = 2..5$ one row up, whose phase against the line carries $\pi \sin\phi$.
 
-The angular resolution of a line of $M$ half-wavelength-spaced antennas is about its beamwidth, $\Delta u \approx 2/M$ between the first nulls, or $0.886 \cdot 2/M$ at half power. For $M = 8$ at broadside the null-to-null half width is $\arcsin(2/8) \approx 14.5°$. Spacing of half a wavelength keeps every direction in $[-90°, 90°]$ free of grating lobes.
+The angular resolution of a line of $M$ half-wavelength-spaced antennas is about its beamwidth, $\Delta u \approx 2/M$ from the peak to the first null, or $0.886 \cdot 2/M$ at half power. For $M = 8$ at broadside the null-to-null half width is $\arcsin(2/8) \approx 14.5°$. Spacing of half a wavelength keeps every direction in $[-90°, 90°]$ free of grating lobes.
 
 ## 1.3 The motion phase of time-division MIMO
 
@@ -109,7 +109,7 @@ The noise power is learned from the part of the data outside the $K$ largest pea
 
 ## 1.10 Resolution and intervals
 
-Two sources are **resolved** when a method returns two angles and each lies within half the separation of its source. This criterion applies to every method alike, with or without a spectrum. A probability estimated as $k/n$ gets a **Wilson score interval**:
+Two sources are **resolved** when a method returns two angles and each lies within half the separation of its source. This criterion applies to every method alike, with or without a spectrum. It is common and lenient: an answer that puts its two angles a little to each side of a single peak can pass it without telling two echoes apart. The RMS error against the bound is the stricter test. A probability estimated as $k/n$ gets a **Wilson score interval**:
 
 $$\frac{\hat p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \qquad z = 1.96,$$
 
@@ -185,6 +185,12 @@ Robustness costs the aperture between the blocks, but it also covers offsets tha
 - **Choice of chain:** calibration chains are compared by leaving one tuning recording out at a time; a more complex chain must beat a simpler one by more than 0.02°. The chosen chain is frozen before this code scores the test days, which it does once.
 
 Labels have their own errors, so the error against labels combines radar error and label error. Calibrating against labels also absorbs any fixed offset between the label frame and the radar.
+
+**When the labels are not independent.** Suppose the labelled angle is the radar's own uncorrected angle. A phase step $\phi$ between the two transmitter blocks (a motion phase or a transmitter offset) then moves the label too. A line fitted to the phases of 8 antennas $m = 0, \dots, 7$ picks up the slope
+
+$$\phi \thinspace \frac{\sum_{m \ge 4} (m - 3.5)}{\sum_m (m - 3.5)^2} = \frac{8}{42} \thinspace \phi = \frac{4}{21} \thinspace \phi$$
+
+per antenna, and for small steps the peak of the angle FFT follows this line. The blocks lie four antennas apart, so removing the labelled angle removes $16/21$ of the step and the block phase keeps $5/21$ of it. For the motion phase that is $5/21 \times 0.194 = 0.046$ rad per m/s. The same tilt inside each block reads as receiver phases that differ by $12/21 \thinspace \phi$ between receivers 1 and 4, and removing those also leaves $5/21$ of the jump between virtual antennas 4 and 5, when both come from the same detections. Such a fit cannot tell a weak step from a full one, or a transmitter offset from receiver mismatch. A step measured with the angle seen inside each block needs no label.
 
 ## 1.17 Maximum likelihood for one or two sources
 
